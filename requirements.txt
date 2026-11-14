@@ -1,0 +1,15 @@
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+seaborn
+plotly
+mlxtend
+joblib
+ucimlrepo
+jupyter
+pytest
+fastapi
+uvicorn[standard]
+pydantic

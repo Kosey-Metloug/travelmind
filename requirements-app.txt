@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+pydantic
+numpy
+pandas
+scikit-learn      # MUST match the version used for training
+joblib
