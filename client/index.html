@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TravelMind — find the city that fits the way you travel</title>
+    <meta
+      name="description"
+      content="TravelMind turns nine travel interests into four city types and an explainable top-five. Explore 560 cities, the clustering model and every score behind your matches."
+    />
+    <meta name="theme-color" content="#F5F0E6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1413" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TravelMind" />
+    <meta property="og:title" content="TravelMind — find the city that fits the way you travel" />
+    <meta
+      property="og:description"
+      content="A live, explainable city recommender built from a real unsupervised-learning notebook. 560 cities, 9 interests, 4 city types."
+    />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:alt" content="TravelMind — four city types mapped across the world" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TravelMind — find the city that fits the way you travel" />
+    <meta
+      name="twitter:description"
+      content="A live, explainable city recommender built from a real unsupervised-learning notebook."
+    />
+    <meta name="twitter:image" content="/og.png" />
+
+    <script src="/theme-init.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "TravelMind",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "Any",
+        "description": "An explainable city recommender built from an unsupervised clustering model over 560 cities.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      TravelMind needs JavaScript to run the live recommender. The underlying model and methodology
+      are documented in the project README.
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

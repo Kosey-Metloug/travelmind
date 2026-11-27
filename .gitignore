@@ -1,6 +1,15 @@
-data/raw/*.csv
-.ipynb_checkpoints/
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.venv/
 __pycache__/
-data/raw/*.csv
+*.pyc
 .ipynb_checkpoints/
-__pycache__/
+
+# Raw data is provided by hand; generated artefacts in data/processed are committed.
+data/raw/*.csv

@@ -1,0 +1,43 @@
+{
+  "name": "travelmind",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TravelMind — a live, explainable city recommender built from an unsupervised ML notebook.",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev -w @travelmind/server",
+    "dev:client": "npm run dev -w @travelmind/client",
+    "build": "npm run build -w @travelmind/client && npm run build -w @travelmind/server",
+    "start": "npm run start -w @travelmind/server",
+    "test": "npm run test -w @travelmind/server",
+    "test:watch": "npm run test:watch -w @travelmind/server",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "npm run typecheck -w @travelmind/server && npm run typecheck -w @travelmind/client",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "export": "python3 scripts/export_artifacts.py",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.26",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.73.0"
+  }
+}
