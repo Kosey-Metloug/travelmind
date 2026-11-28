@@ -1,0 +1,109 @@
+
+----- cell 1 -----
+cities: 560 | Model 2 params: {'eps': 0.35, 'minSamples': 5}
+
+----- cell 2 -----
+                       name  cities
+-1          Unusual climate      36
+ 0  Cold-winter continental       8
+ 1           Mild temperate     210
+ 2              Warm stable     306
+
+Model 1 type x Model 2 climate (counts)
+col_0                                      Cold-winter continental  Mild temperate  Unusual climate  Warm stable
+type_r                                                                                                          
+Calm heritage towns                                              5              66               12           80
+Coastal and island getaways                                      0              18                2           84
+Lively culture, food and nightlife cities                        3             100                6           83
+Wild nature and adventure escapes                                0              26               16           59
+
+----- cell 4 -----
+
+----- cell 5 -----
+A1  no-temp requests identical to v1 : 100/100
+A1b month+temp, rescue off, identical: 100/100
+
+----- cell 7 -----
+
+----- cell 9 -----
+
+=== group: month_temp
+                            climate_fit  within3  interest_dist  budget_fit  countries  types  climates  rescue_rate  jaccard_vs_v1
+v1                                0.951    0.986          1.619       0.980       4.55   1.68      1.55          0.0          1.000
+v2 no rescue                      0.951    0.986          1.619       0.980       4.55   1.68      1.55          0.0          1.000
+v2 rescue None                    0.951    0.986          1.619       0.980       4.55   1.68      1.55          0.0          1.000
+v2 rescue None + blend 0.3        0.938    0.970          1.578       0.985       4.60   1.68      1.58          0.0          0.684
+
+=== group: temp_only
+                            climate_fit  within3  interest_dist  budget_fit  countries  types  climates  rescue_rate  jaccard_vs_v1
+v1                                0.723    0.646          1.027       0.998       4.65   1.69      2.16          0.0          1.000
+v2 no rescue                      0.955    1.000          1.333       0.992       4.49   1.58      1.69          0.0          0.164
+v2 rescue None                    0.955    1.000          1.333       0.992       4.49   1.58      1.69          0.0          0.164
+v2 rescue None + blend 0.3        0.941    1.000          1.292       0.994       4.47   1.58      1.61          0.0          0.176
+
+----- cell 11 -----
+         group  tolerance  rescue_rate  interest_loss  climate_gain  within3_gain  country_change  jaccard_vs_v1
+0   month_temp        NaN         0.00          0.000         0.000         0.000            0.00          1.000
+1   month_temp       0.00         0.23          0.022         0.008         0.014           -0.16          0.826
+2   month_temp       0.02         0.41          0.024         0.009         0.014           -0.19          0.747
+3   month_temp       0.05         0.72          0.031         0.012         0.014           -0.17          0.641
+4   month_temp       0.08         0.87          0.033         0.012         0.014           -0.14          0.621
+5   month_temp       0.12         0.90          0.033         0.012         0.014           -0.14          0.615
+6    temp_only        NaN         0.00          0.306         0.232         0.354           -0.16          0.164
+7    temp_only       0.00         0.14          0.311         0.234         0.354           -0.18          0.138
+8    temp_only       0.02         0.32          0.322         0.236         0.354           -0.16          0.132
+9    temp_only       0.05         0.67          0.318         0.236         0.354           -0.17          0.126
+10   temp_only       0.08         0.85          0.320         0.237         0.354           -0.18          0.126
+11   temp_only       0.12         0.89          0.320         0.237         0.354           -0.18          0.126
+
+----- cell 13 -----
+month_temp  share of the ungated combined top 5 recovered:  v1 0.710   v2 0.710
+temp_only   share of the ungated combined top 5 recovered:  v1 0.196   v2 0.756
+
+----- cell 15 -----
+                              case  temp  month  identical  jaccard rescued_types
+0           notebook-beach-culture   NaN    NaN       True      1.0            []
+1            notebook-beach-foodie  warm    7.0       True      1.0            []
+2                   notebook-hiker   NaN    NaN       True      1.0            []
+3              notebook-city-party   NaN    NaN       True      1.0            []
+4         notebook-wellness-nature   NaN    NaN       True      1.0            []
+5             notebook-quiet-beach   NaN    NaN       True      1.0            []
+6             notebook-all-rounder   NaN    NaN       True      1.0            []
+7          notebook-only-seclusion   NaN    NaN       True      1.0            []
+8          notebook-only-low-urban   NaN    NaN       True      1.0            []
+9   notebook-nature-high-urban-low   NaN    NaN       True      1.0            []
+10         notebook-culture-budget   NaN    NaN       True      1.0            []
+11          notebook-hiker-weather  cool    9.0       True      1.0            []
+12      notebook-city-party-luxury  mild    4.0       True      1.0            []
+13  notebook-beach-culture-weather  warm    7.0       True      1.0            []
+14     tolerance-0.5-beach-culture   NaN    NaN       True      1.0            []
+15       tolerance-0-beach-culture   NaN    NaN       True      1.0            []
+16              budget-only-budget   NaN    NaN       True      1.0            []
+17            budget-only-midrange   NaN    NaN       True      1.0            []
+18              budget-only-luxury   NaN    NaN       True      1.0            []
+19            weather-warm-january  warm    1.0       True      1.0            []
+20               weather-warm-july  warm    7.0       True      1.0            []
+21              foodie-and-culture   NaN    NaN       True      1.0            []
+22          quiet-beach-budget-hot   hot    2.0       True      1.0            []
+23        urban-nightlife-midrange  warm    8.0       True      1.0            []
+24                 all-ratings-low  cool    1.0       True      1.0            []
+25                all-ratings-high  mild   12.0       True      1.0            []
+26         top-ten-culture-cuisine   NaN    NaN       True      1.0            []
+27              month-without-temp   NaN    7.0       True      1.0            []
+28              temp-without-month  warm    NaN      False      0.0            []
+29             single-low-interest   NaN    NaN       True      1.0            []
+identical: 29 / 30
+changed requests that have no temp (must be 0): 0
+
+----- cell 17 -----
+Chosen RESCUE_TOLERANCE = 0.08
+                                   rule   pass
+0  A1  no-temp requests identical to v1   True
+1  A1b v2 matches v1 when rescue is off   True
+2              A2  climate gain >= 0.02  False
+3             A3  interest loss <= 0.25   True
+4    A4  distinct countries drop <= 0.2   True
+
+OVERALL: FAIL, keep v1 as the only engine and review the failed rules
+
+DONE

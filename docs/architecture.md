@@ -7,12 +7,16 @@ the JSON API and the built React client.
 flowchart LR
   subgraph Offline["Offline · Python (not deployed)"]
     CSV[data/raw/Worldwide_Travel_Cities.csv] --> EXP[scripts/export_artifacts.py]
+    CSV --> CEXP[scripts/export_climate.py]
     NB[notebooks/model.ipynb] -. defines .-> EXP
+    CNB[notebooks/climate_model.ipynb] -. defines .-> CEXP
     EXP --> ART[data/processed/*.json]
+    CEXP --> CART[data/processed/climate_*.json]
   end
 
   subgraph Runtime["Runtime · Node.js"]
     ART --> REPO[repositories]
+    CART --> REPO
     REPO --> SVC[services]
     SVC --> CTRL[controllers]
     CTRL --> ROUTES[Express routes + Zod]
@@ -33,8 +37,8 @@ server/src/
   schemas/               Zod request/query schemas
   middleware/            validation, rate limits, 404, error handler, request logging
   controllers/           HTTP parsing and response shaping only
-  services/              recommend_r3, city filtering, type profiles, metrics
-  repositories/          load and index JSON once at startup
+  services/              recommend v1/v2, city filtering, type profiles, metrics, climate
+  repositories/          load and index JSON once at startup (Model 1 and climate caches)
   lib/                   errors, text normalisation, formatting, TS port of notebook math
 ```
 
@@ -56,21 +60,22 @@ artefacts, which is what makes the golden-parity tests possible.
 
 ```
 client/src/
-  pages/                 Landing, Recommend, Types, Explore, Methodology, Limitations, 404
+  pages/                 Landing, Recommend, Types, Climate, Explore, Methodology, Limitations, 404
   components/
     layout/              header, footer, logo, skip link
     recommend/           interest panel, result cards, score breakdown, type quality
     explore/             filters, scatter, table, detail panel
+    climate/             climate curves, month heatmap, crosstab, best-months block
     charts/              Recharts radar and supporting charts
     map/                 lazy Leaflet map (Esri/CARTO tiles + fallback)
-    methodology/         K selection, stability, distribution, correlation charts
+    methodology/         K selection, stability, distribution, correlation, climate charts
     ui/                  buttons, cards, skeletons, empty/error states, score ring
   hooks/                 API hooks, debounced value, theme, SEO
   lib/                   API client, URL state, formatting, types
   i18n/en.ts             all English copy in one place
 ```
 
-- **Routing:** React Router with six product routes plus a catch-all 404.
+- **Routing:** React Router with seven product routes plus a catch-all 404.
 - **State:** recommender and explorer state live in URL search params, so every result is shareable
   and back/forward works. Requests are debounced (280 ms).
 - **Performance:** the Leaflet map and heavy chart bundles are lazy-loaded per route; Vite splits
@@ -88,10 +93,14 @@ client/src/
 | `cities_final.json` | city list/detail, projections, borderline/unusual, recommender pool |
 | `type_profiles.json` | types pages, landing personas, type-quality panel |
 | `model_metrics.json` | methodology charts, limitations, health metadata |
+| `climate_profiles.json` | climate page, per-city climate block, recommender filter |
+| `climate_metrics.json` | Model 2 methodology section and `climate_golden` tests |
 | `golden_cases.json` | parity tests and `/api/meta` counts |
 
 Artefacts are committed so `npm install && npm run build && npm start` is enough to run the product.
-`npm run export` regenerates them deterministically from the raw CSV with pinned scikit-learn 1.9.0.
+`npm run export` regenerates Model 1 deterministically from the raw CSV with pinned scikit-learn
+1.9.0; `npm run export:climate` regenerates the two climate artefacts and re-runs the Model 1 size
+guard before writing anything.
 
 ## Deployment
 
