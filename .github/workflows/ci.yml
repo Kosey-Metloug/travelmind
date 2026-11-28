@@ -36,4 +36,6 @@ jobs:
       - run: pip install -r requirements.txt
       - run: npm ci
       - run: npm run export
+      - run: npm run export:climate
+      - run: npm run export:fusion
       - run: npm test

@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import type { Rating } from "@travelmind/shared";
 import { copy } from "../i18n";
 import { Seo } from "../hooks/useSeo";
-import { useBorderline, useMetrics, useRecommend, useUnusual } from "../hooks/useApi";
-import { formatNumber, typeColor } from "../lib/format";
+import { useBorderline, useClimateMetrics, useMetrics, useRecommend, useUnusual } from "../hooks/useApi";
+import { formatNumber, formatShare, typeColor } from "../lib/format";
 import { Deferred } from "../components/Deferred";
 import { Skeleton } from "../components/ui/Skeleton";
 import { ErrorState } from "../components/ui/States";
@@ -32,6 +32,21 @@ const CorrelationHeatmap = lazy(() =>
     default: module.CorrelationHeatmap,
   })),
 );
+const ClimateComparisonChart = lazy(() =>
+  import("../components/methodology/MethodologyCharts").then((module) => ({
+    default: module.ClimateComparisonChart,
+  })),
+);
+const ClimateKDistanceChart = lazy(() =>
+  import("../components/methodology/MethodologyCharts").then((module) => ({
+    default: module.ClimateKDistanceChart,
+  })),
+);
+const ClimateGridHeatmap = lazy(() =>
+  import("../components/methodology/MethodologyCharts").then((module) => ({
+    default: module.ClimateGridHeatmap,
+  })),
+);
 
 const TOC = [
   ["pipeline", copy.methodology.sections.pipeline],
@@ -45,6 +60,7 @@ const TOC = [
   ["unusual", copy.methodology.sections.unusual],
   ["scoring", copy.methodology.sections.scoring],
   ["history", copy.methodology.sections.history],
+  ["climate", copy.methodology.sections.climate],
 ] as const;
 
 const WORKED_REQUEST = {
@@ -55,6 +71,7 @@ const WORKED_REQUEST = {
 
 export default function MethodologyPage() {
   const metrics = useMetrics();
+  const climateMetrics = useClimateMetrics();
   const borderline = useBorderline(10);
   const unusual = useUnusual(10);
   const worked = useRecommend(WORKED_REQUEST, true);
@@ -75,6 +92,7 @@ export default function MethodologyPage() {
   }, [metrics.data]);
 
   const data = metrics.data;
+  const climate = climateMetrics.data;
   const top = worked.data?.results[0];
   const finalAtK = data?.finalFeatureSet.rows.find((row) => row.k === 4);
   const exploratoryAtK = data?.exploratoryAllFeatures.rows.find((row) => row.k === 4);
@@ -622,6 +640,242 @@ export default function MethodologyPage() {
                 {copy.nav.cta}
               </ButtonLink>
             </div>
+          </Section>
+
+          <Section
+            id="climate"
+            index="12"
+            title={copy.methodology.climate.title}
+            body={copy.methodology.climate.body}
+          >
+            {climateMetrics.isError ? (
+              <ErrorState onRetry={() => void climateMetrics.refetch()} />
+            ) : !climate ? (
+              <Skeleton className="h-80 w-full" />
+            ) : (
+              <div className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="card p-5">
+                    <h3 className="text-sm font-bold">
+                      {copy.methodology.climate.compactTitle}
+                    </h3>
+                    <p className="mt-1.5 text-[0.75rem] leading-relaxed text-muted">
+                      {copy.methodology.climate.compactBody}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-1">
+                      {climate.featureSets.compactSix.features.map((feature) => (
+                        <span key={feature} className="chip bg-surface-2 text-[0.625rem]">
+                          {feature}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="mt-3 text-[0.6875rem] font-semibold text-muted">
+                      {copy.methodology.climate.featureLabel}:{" "}
+                      {climate.featureSets.compactFour.features.join(", ")}
+                    </p>
+                  </div>
+                  <div className="card p-5">
+                    <h3 className="text-sm font-bold">{copy.methodology.climate.rawTitle}</h3>
+                    <p className="mt-1.5 text-[0.75rem] leading-relaxed text-muted">
+                      {copy.methodology.climate.rawBody}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-1">
+                      {climate.featureSets.rawCurves.features.map((feature) => (
+                        <span key={feature} className="chip bg-surface-2 text-[0.625rem]">
+                          {feature}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="mt-3 text-[0.6875rem] font-semibold text-muted">
+                      {copy.methodology.climate.kmeans}: K ={" "}
+                      {climate.featureSetComparison.compactFour.bestK} ·{" "}
+                      {copy.methodology.climate.silhouette}{" "}
+                      {climate.featureSetComparison.compactFour.silhouette.toFixed(3)} ·{" "}
+                      {copy.methodology.climate.rawCurves}: K ={" "}
+                      {climate.featureSetComparison.rawCurves.bestK} ·{" "}
+                      {climate.featureSetComparison.rawCurves.silhouette.toFixed(3)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-[1fr_15rem]">
+                  <div className="card p-4 sm:p-5">
+                    <h3 className="text-sm font-bold">
+                      {copy.methodology.climate.comparisonTitle}
+                    </h3>
+                    <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
+                      {copy.methodology.climate.comparisonBody}
+                    </p>
+                    <Deferred minHeight={280}>
+                      <Suspense fallback={<Skeleton className="h-[280px] w-full" />}>
+                        <ClimateComparisonChart rows={climate.kmeansWard} />
+                      </Suspense>
+                    </Deferred>
+                  </div>
+                  <dl className="grid grid-cols-2 gap-2 lg:grid-cols-1">
+                    <Stat
+                      label={copy.methodology.climate.chosenParams}
+                      value={`${climate.chosen.eps} / ${climate.chosen.minSamples}`}
+                    />
+                    <Stat
+                      label={copy.methodology.climate.clusters}
+                      value={String(climate.chosen.clusters)}
+                    />
+                    <Stat
+                      label={copy.methodology.climate.noise}
+                      value={`${climate.chosen.noise} (${formatShare(
+                        climate.chosen.noiseShare,
+                      )})`}
+                    />
+                    <Stat
+                      label={copy.methodology.climate.largest}
+                      value={formatShare(climate.chosen.largestShare)}
+                    />
+                    <Stat
+                      label={copy.methodology.climate.silhouette}
+                      value={climate.chosen.silhouette.toFixed(3)}
+                    />
+                    <Stat
+                      label={copy.methodology.climate.stability}
+                      value={climate.stability.mean.toFixed(3)}
+                    />
+                  </dl>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+                  <div className="card p-4 sm:p-5">
+                    <h3 className="text-sm font-bold">
+                      {copy.methodology.climate.kdistanceTitle}
+                    </h3>
+                    <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
+                      {copy.methodology.climate.kdistanceBody(
+                        climate.kDistance.minSamples,
+                      )}
+                    </p>
+                    <Deferred minHeight={260}>
+                      <Suspense fallback={<Skeleton className="h-[260px] w-full" />}>
+                        <ClimateKDistanceChart
+                          distances={climate.kDistance.distances}
+                          minSamples={climate.kDistance.minSamples}
+                        />
+                      </Suspense>
+                    </Deferred>
+                  </div>
+                  <div className="card p-5">
+                    <h3 className="text-sm font-bold">
+                      {copy.methodology.climate.stability}
+                    </h3>
+                    <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
+                      {copy.methodology.climate.stabilityBody}
+                    </p>
+                    <dl className="mt-4 space-y-2">
+                      <Stat
+                        label={copy.methodology.climate.stability}
+                        value={climate.stability.mean.toFixed(3)}
+                      />
+                      <Stat
+                        label={copy.methodology.climate.worst}
+                        value={climate.stability.worst.toFixed(3)}
+                      />
+                      <Stat
+                        label={copy.methodology.climate.subsamples}
+                        value={String(climate.stability.subsamples)}
+                      />
+                    </dl>
+                  </div>
+                </div>
+
+                <div className="card p-4 sm:p-5">
+                  <h3 className="text-sm font-bold">{copy.methodology.climate.gridTitle}</h3>
+                  <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
+                    {copy.methodology.climate.gridBody}
+                  </p>
+                  <div className="mt-3">
+                    <ClimateGridHeatmap
+                      rows={climate.dbscanGrid}
+                      chosen={climate.chosen}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="card p-5">
+                    <h3 className="text-sm font-bold">
+                      {copy.methodology.climate.fallbacksTitle}
+                    </h3>
+                    <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
+                      {copy.methodology.climate.fallbacksBody}
+                    </p>
+                    <div className="mt-3 overflow-x-auto">
+                      <table className="w-full min-w-[24rem] text-sm">
+                        <thead>
+                          <tr className="border-b border-line">
+                            {[
+                              copy.methodology.climate.attempt,
+                              copy.methodology.climate.passing,
+                              copy.methodology.climate.bestPassing,
+                            ].map((label) => (
+                              <th
+                                key={label}
+                                scope="col"
+                                className="px-2 py-2 text-left text-[0.5625rem] font-extrabold tracking-wide text-muted uppercase"
+                              >
+                                {label}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {climate.attempts.map((attempt) => (
+                            <tr key={attempt.name} className="border-b border-line last:border-0">
+                              <th scope="row" className="px-2 py-2 text-left text-[0.6875rem] font-bold">
+                                {attempt.name}
+                                <span className="mt-0.5 block text-[0.625rem] font-normal text-muted">
+                                  {attempt.features.length} {copy.climate.features.toLowerCase()}
+                                </span>
+                              </th>
+                              <td className="px-2 py-2 text-[0.75rem] font-extrabold tabular-nums">
+                                {attempt.passing}
+                              </td>
+                              <td className="px-2 py-2 text-[0.6875rem] font-semibold tabular-nums">
+                                {attempt.bestPassing
+                                  ? `eps ${attempt.bestPassing.eps} · min ${attempt.bestPassing.minSamples}`
+                                  : copy.methodology.climate.none}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div className="card p-5">
+                    <h3 className="text-sm font-bold">{copy.methodology.climate.whyTitle}</h3>
+                    <p className="mt-1.5 text-[0.75rem] leading-relaxed text-muted">
+                      {copy.methodology.climate.whyBody}
+                    </p>
+                    <dl className="mt-4 grid grid-cols-2 gap-2">
+                      <Stat
+                        label={copy.methodology.climate.chiSquare}
+                        value={climate.crosstab.chiSquare.toFixed(2)}
+                      />
+                      <Stat
+                        label={copy.methodology.climate.pValue}
+                        value={climate.crosstab.pValue.toExponential(2)}
+                      />
+                    </dl>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <ButtonLink to="/climate" variant="secondary" size="sm">
+                        {copy.nav.climate}
+                      </ButtonLink>
+                    </div>
+                    <p className="mt-4 border-t border-line pt-3 text-[0.6875rem] leading-relaxed text-muted">
+                      {copy.methodology.climate.limitsBody}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </Section>
 
           {data ? (

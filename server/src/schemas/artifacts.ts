@@ -250,6 +250,57 @@ export const goldenCasesArtifactSchema = z.object({
     .min(1),
 });
 
+export const goldenCasesV2ArtifactSchema = z.object({
+  generatedBy: z.string(),
+  pythonVersion: z.string().optional(),
+  sklearnVersion: z.string(),
+  rescueTolerance: z.number().nullable(),
+  caseCount: z.number().int(),
+  cases: z
+    .array(
+      z.object({
+        name: z.string(),
+        note: z.string(),
+        request: z.object({
+          interests: z.partialRecord(z.enum(RATINGS), z.number()),
+          budget: budget.nullable(),
+          month: z.number().int().nullable(),
+          temp: z.enum(WEATHER_OPTIONS).nullable(),
+          climate: z.number().int().nullable().optional(),
+          n: z.number().int(),
+          tolerance: z.number(),
+        }),
+        expected: z.object({
+          engine: z.string().optional(),
+          mode: z.string().nullable().optional(),
+          gate: z
+            .object({
+              v1Types: z.array(z.number().int()),
+            })
+            .nullable()
+            .optional(),
+          typesUsed: z.array(
+            z.object({
+              id: z.number().int(),
+              name: z.string(),
+              quality: z.number(),
+            }),
+          ),
+          typeQualities: z.array(
+            z.object({
+              id: z.number().int(),
+              name: z.string(),
+              quality: z.number(),
+              chosen: z.boolean(),
+            }),
+          ),
+          results: z.array(z.unknown()).min(1),
+        }),
+      }),
+    )
+    .min(1),
+});
+
 export type GoldenCasesArtifact = z.infer<typeof goldenCasesArtifactSchema>;
 export type GoldenCase = GoldenCasesArtifact["cases"][number];
 export type ValidatedCity = z.infer<typeof citySchema>;

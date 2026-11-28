@@ -1,21 +1,32 @@
-import type { CityRatings, Recommendation } from "@travelmind/shared";
+import {
+  WEATHER_META,
+  type CityClimate,
+  type CityRatings,
+  type Recommendation,
+  type Weather,
+} from "@travelmind/shared";
 import { copy } from "../../i18n";
 import { formatTemp, typeColor, typeName } from "../../lib/format";
 import { MONTH_LABEL } from "../../lib/recommendState";
 import { ScoreRing } from "../ui/ScoreRing";
 import { ScoreBreakdown } from "./ScoreBreakdown";
 import { CityRadar } from "../charts/CityRadar";
+import { BestMonthsBlock } from "../climate/BestMonthsBlock";
 
 export function ResultCard({
   result,
   rank,
   wishes,
   month,
+  temp,
+  climate,
 }: {
   result: Recommendation;
   rank: number;
   wishes: Partial<CityRatings>;
   month?: number;
+  temp?: Weather;
+  climate?: CityClimate;
 }) {
   const color = typeColor(result.typeId);
 
@@ -59,6 +70,16 @@ export function ResultCard({
                 {result.typeName}
               </span>
               <span className="chip bg-surface-2">{result.budgetLevel}</span>
+              {(result.climate ?? climate) ? (
+                <span
+                  className="chip bg-surface-2"
+                  title={(result.climate ?? climate)!.climateName}
+                  style={(result.climate ?? climate)!.isNoise ? { color: "var(--muted)" } : undefined}
+                >
+                  {(result.climate ?? climate)!.climateName}
+                  {(result.climate ?? climate)!.isNoise ? ` · ${copy.recommend.card.climateNoise}` : ""}
+                </span>
+              ) : null}
               {result.tempInMonth !== null ? (
                 <span className="chip bg-surface-2">
                   {formatTemp(result.tempInMonth)}
@@ -84,6 +105,21 @@ export function ResultCard({
               </span>
             ))}
           </div>
+        ) : null}
+
+        {temp && !month && result.climate?.bestMonths?.length ? (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
+              {copy.recommend.card.bestMonthsFor(WEATHER_META[temp].label)}
+            </span>
+            {result.climate.bestMonths.map((m) => (
+              <span key={m} className="chip bg-surface-2 text-[0.6875rem]">
+                {MONTH_LABEL(m)}
+              </span>
+            ))}
+          </div>
+        ) : climate ? (
+          <BestMonthsBlock climate={climate} temp={temp} compact />
         ) : null}
 
         <details className="group mt-4 border-t border-line pt-3">

@@ -22,7 +22,7 @@ Every error uses one envelope:
 | `400` | `VALIDATION_ERROR` | Zod rejected the body, query or params |
 | `400` | `INVALID_JSON` | Malformed JSON body |
 | `403` | `CORS_ORIGIN` | Browser origin is not in `CLIENT_ORIGIN` |
-| `404` | `NOT_FOUND` | Unknown route, city or type |
+| `404` | `NOT_FOUND` | Unknown route, city, type or climate id |
 | `429` | `RATE_LIMITED` | Per-IP rate limit exceeded |
 | `500` | `INTERNAL_ERROR` | Unexpected failure (message is generic in production) |
 
@@ -55,8 +55,10 @@ Body (`.strict()`, unknown keys rejected):
 | --- | --- | --- | --- |
 | `interests` | `{ [rating]: 1–5 }` | yes | At least one rating; unknown ratings rejected |
 | `budget` | `Budget` \| `Mid-range` \| `Luxury` | no | Adds an asymmetric penalty |
-| `month` | integer `1–12` | no | Requires `temp` |
-| `temp` | `hot` \| `warm` \| `mild` \| `cool` | no | Requires `month` |
+| `month` | integer `1–12` | no | Used with `temp`; without `month`, v2 uses best months |
+| `temp` | `hot` \| `warm` \| `mild` \| `cool` | no | Weather preference; triggers v2 climate fit when `engine=v2` |
+| `climate` | integer ≥ `-1` | no | Optional DBSCAN climate id; `-1` means “unusual climate”. Off by default |
+| `engine` | `"v1"` \| `"v2"` | no | Defaults to `v1` for API callers. The web app always sends `v2`; v2 falls back to v1 ranking when `temp` is not set |
 | `n` | integer `1–20` | no | Defaults to `5` |
 | `tolerance` | number `0–5` | no | Defaults to `0.3` |
 
@@ -117,10 +119,14 @@ Response (abbreviated, real values):
 
 Behaviour notes:
 
-- Only interests you supply receive weight; unset ratings cost nothing.
-- `budget` contributes a full weight; one level away halves that component, two levels away zeroes it.
-- Weather contributes a full weight and decays linearly from the ideal temperature for `temp`.
-- `month` or `temp` alone produces a warning and no weather term.
+- `engine` defaults to `v1` on the API for backward compatibility. The TravelMind web app always sends `engine="v2"`. v2 is only active when `temp` is set; otherwise it follows the v1 path.
+- v1: `month` or `temp` alone produces a warning and no weather term (unchanged).
+- v2 with `temp` and `month`: climate fit uses that month average, as in v1 weather.
+- v2 with `temp` and no `month`: climate fit is the mean fit over the city's 3 `bestMonths[temp]`
+  from Model 2. The response includes `mode: "best-months"` and per-result `climate.bestMonths`.
+- v2 gate keeps the v1 interest-quality type band (`v1Types`); no type-rescue is applied in the shipped TS path. Rescue was evaluated offline in `notebooks/03_fusion_eval.ipynb` and rejected (see model card).
+- v2 response adds optional `engine`, `mode`, `gate` and per-result `climate`. v1 responses remain unchanged.
+- `climate` hard filter keeps working in both engines.
 - Scores are relative to the query, pool and tolerance — not absolute quality.
 - Identical inputs always produce identical output (no randomness at request time).
 
@@ -169,6 +175,45 @@ Returns `404 NOT_FOUND` for unknown ids.
 
 `GET /api/types/:id` accepts a slug or numeric id and returns `{ type, cities }` with the type's full
 member list as city summaries.
+
+## `GET /api/climate`
+
+Model 2 overview. The response contains `algorithm`, `params` (`eps`, `minSamples`), `clusters`
+(each with 12-point `meanCurve`/`minCurve`/`maxCurve`, size, share, regions and typical cities),
+the `noise` summary, the travel-type × climate-type `crosstab`, and a `cities` map keyed by city id
+with each city's climate id, name, noise flag, seasonality and best months. The cluster count is
+never hard-coded; it is whatever the current artefacts contain.
+
+## `GET /api/climate/:id`
+
+`id` must match `/^-?\d+$/`. Returns `{ cluster, cities }` for one climate type. `-1` returns the
+noise cluster (its curves are synthesised from the member cities' temperatures); `abc` returns
+`400 VALIDATION_ERROR`, an unknown numeric id returns `404 NOT_FOUND`.
+
+## `GET /api/cities/:id/climate`
+
+```json
+{
+  "cityId": "…",
+  "climateId": 2,
+  "climateName": "Warm stable",
+  "isNoise": false,
+  "seasonality": 8.4,
+  "seasonalityNorm": 0.31,
+  "bestMonths": { "hot": [6, 7, 8], "warm": [5, 6, 9], "mild": [4, 10, 11], "cool": [1, 2, 12] }
+}
+```
+
+`bestMonths` follows the same `TEMP_IDEAL` as Model 1 (`hot 29`, `warm 25`, `mild 20`, `cool 12`):
+the three months with the smallest absolute difference, sorted by month. Unknown cities return
+`404 NOT_FOUND`.
+
+## `GET /api/model/climate-metrics`
+
+The full contents of `climate_metrics.json`: data audit, compact and raw feature sets, K-Means and
+Ward rows for `K = 2..8`, the complete DBSCAN grid, the k-distance curve, the pre-registered
+selection rule, chosen parameters and reason, fallback attempts, stability ARI, feature-set
+comparison, cluster sanity checks, the crosstab with chi-square, and the `climate_golden` cases.
 
 ## `GET /api/model/metrics`
 

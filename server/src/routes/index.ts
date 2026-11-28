@@ -9,6 +9,12 @@ import { recommendController } from "../controllers/recommend.controller.js";
 import { citiesController, cityController } from "../controllers/city.controller.js";
 import { typeController, typesController } from "../controllers/type.controller.js";
 import {
+  cityClimateController,
+  climateClusterController,
+  climateMetricsController,
+  climateOverviewController,
+} from "../controllers/climate.controller.js";
+import {
   borderlineController,
   metricsController,
   projectionController,
@@ -29,9 +35,14 @@ apiRouter.post(
 
 apiRouter.get("/cities", validateQuery(cityQuerySchema), citiesController);
 apiRouter.get("/cities/:id", cityController);
+apiRouter.get("/cities/:id/climate", cityClimateController);
 
 apiRouter.get("/types", typesController);
 apiRouter.get("/types/:id", typeController);
+
+apiRouter.get("/climate", climateOverviewController);
+apiRouter.get("/climate/:id", climateClusterController);
+apiRouter.get("/model/climate-metrics", climateMetricsController);
 
 apiRouter.get("/model/metrics", metricsController);
 apiRouter.get("/model/projection", projectionController);

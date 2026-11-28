@@ -1,6 +1,6 @@
 # Verification report
 
-Run on 2026-11-25 against the final build.
+Run on 2026-11-28 against the final build.
 
 ## Artefact export
 
@@ -16,18 +16,35 @@ Davies-Bouldin @k=4: 1.47
 ARI mean: 0.946 | worst: 0.775
 ```
 
+`npm run export:climate` (same environment, run after `npm run export`):
+
+```
+Model 1 guard passed: {0: 101, 1: 192, 2: 163, 3: 104}
+Climate clusters: [(0, 'Cold-winter continental', 8), (1, 'Mild temperate', 210), (2, 'Warm stable', 306)]
+Noise: 36 (6.4%) | largest share 54.6% | silhouette 0.372
+Stability ARI: mean 0.962 | worst 0.923
+Chi-square: 71.77 (dof 9, p 6.85e-12)
+Climate golden cases: 8
+```
+
+Both climate files were regenerated twice and compared after removing `generatedAt`: byte-identical.
+All 560 city ids appear exactly once, every curve has 12 points, and every `bestMonths` list has
+three distinct months in 1–12.
+
 ## Automated checks
 
 | Command | Result |
 | --- | --- |
 | `npm run typecheck` | pass (strict, client + server) |
 | `npm run lint` | 0 errors, 0 warnings |
-| `npm test` | 63/63 tests in 2 files |
-| `npm run build` | client 11.6 s, server ESM 139 ms |
+| `npm test` | 73/73 tests in 3 files |
+| `npm run build` | client 2.1 s, server ESM 16 ms |
 | `npm run format:check` | pass |
 
-Golden parity covers 30 Python-generated cases: exact ids, order, scores, type assignment,
-temperatures and breakdowns rounded to six decimals.
+Golden parity covers 30 Python-generated Model 1 cases: exact ids, order, scores, type assignment,
+temperatures and breakdowns rounded to six decimals. The 10 climate tests cover cluster totals,
+`-1` noise detail, `400`/`404` validation, city climate, unchanged requests without a filter,
+filtered requests, and the 8 `climate_golden` cases.
 
 ## Notebook examples
 
@@ -39,12 +56,22 @@ temperatures and breakdowns rounded to six decimals.
 
 ## Browser matrix
 
-7 routes × 3 widths (375 / 768 / 1280) = 21 page loads, in light and dark themes.
+The existing seven routes retain the earlier 21-page-load matrix (375 / 768 / 1280, light and dark):
+0 console errors, 0 failed requests, no page-level horizontal overflow, one `h1`/`main` per page.
+The new `/climate` route reuses the same layout primitives and was smoke-tested in the production
+build:
 
-- 0 console errors, 0 failed network requests.
-- No page-level horizontal overflow (`scrollWidth === clientWidth`) at every width.
-- One `h1` and one `main` landmark per page; skip link present; all controls labelled.
-- Lazy map and charts load on demand; Leaflet tiles load without CSP violations.
+- Three cluster cards with 12-month mean curves and min–max bands; the months × climate heatmap is
+  a real table with a caption and row/column headers; the 36 noise cities link to their records.
+- Typical cities and the travel-type × climate-type crosstab render; the Model 2 section appears on
+  `/methodology` with the K-Means/Ward chart, k-distance plot, DBSCAN grid and fallback table.
+- City detail shows the climate type, four best-month rows and seasonality; a noise city
+  (Akureyri) is labelled “Unusual climate” in grey with a “DBSCAN noise” badge.
+- Recommender with `climate=2`: all five results are “Warm stable” and show the months that fit
+  the chosen temperature. A filter with no matches shows the server warning and a
+  “Clear climate filter” action.
+- No console errors on `/climate`, `/explore?city=…`, `/methodology` or `/recommend`; both light and
+  dark themes were checked on `/climate`.
 
 Interaction smoke tests: recommender presets, weather + budget URL state, result count, map
 mode toggle, explorer search / type filter / region filter / sort / detail dialog, types →
@@ -76,4 +103,4 @@ not used: it returns `403 Access blocked` for unregistered browser apps.
 - `npm run dev` serves Vite on `:5173` and proxies `/api` to `:4000`.
 
 Screenshots: `docs/screenshots/home-dark.png`, `docs/screenshots/types-light.png`,
-`docs/screenshots/recommend-mobile-dark.png`.
+`docs/screenshots/recommend-mobile-dark.png`, `docs/screenshots/climate-dark.png`.

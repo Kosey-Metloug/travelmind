@@ -72,10 +72,12 @@ export function ScoreBreakdown({
         applied={Boolean(breakdown.weather)}
         detail={
           breakdown.weather
-            ? `${copy.recommend.breakdown.weatherDetail(
-                breakdown.weather.tempInMonth,
-                breakdown.weather.ideal,
-              )}${month ? ` · ${formatTemp(breakdown.weather.tempInMonth)}` : ""}`
+            ? breakdown.weather.tempInMonth !== null
+              ? `${copy.recommend.breakdown.weatherDetail(
+                  breakdown.weather.tempInMonth,
+                  breakdown.weather.ideal,
+                )}${month ? ` · ${formatTemp(breakdown.weather.tempInMonth)}` : ""}`
+              : `${copy.recommend.breakdown.bestMonthsMode} · ideal ${breakdown.weather.ideal} °C`
             : undefined
         }
       />

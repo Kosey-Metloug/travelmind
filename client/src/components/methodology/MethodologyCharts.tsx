@@ -13,6 +13,8 @@ import {
 } from "recharts";
 import {
   RATING_META,
+  type ClimateDbscanRow,
+  type ClimateKMeansRow,
   type ModelMetricRow,
   type ModelMetrics,
 } from "@travelmind/shared";
@@ -150,6 +152,225 @@ export function StabilityChart({
           />
         </BarChart>
       </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function ClimateComparisonChart({
+  rows,
+}: {
+  rows: ClimateKMeansRow[];
+}) {
+  const best = Math.max(
+    0.1,
+    ...rows.map((row) => Math.max(row.kmeansSilhouette, row.wardSilhouette)),
+  );
+  return (
+    <div
+      className="h-[280px]"
+      role="img"
+      aria-label={copy.methodology.climate.comparisonAria}
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+          <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" vertical={false} />
+          <XAxis
+            dataKey="k"
+            tick={{ fill: "var(--muted)", fontSize: 10 }}
+            stroke="var(--line)"
+            tickLine={false}
+            label={{
+              value: copy.methodology.climate.k,
+              position: "insideBottomRight",
+              offset: -2,
+              fill: "var(--muted)",
+              fontSize: 10,
+            }}
+          />
+          <YAxis
+            domain={[0, Math.ceil((best + 0.05) * 10) / 10]}
+            tick={{ fill: "var(--muted)", fontSize: 10 }}
+            stroke="var(--line)"
+            tickLine={false}
+            tickFormatter={(value: number) => value.toFixed(2)}
+          />
+          <Tooltip
+            contentStyle={tooltipStyle}
+            labelFormatter={(value) => `K = ${value}`}
+            formatter={(value) => Number(value).toFixed(3)}
+          />
+          <Legend wrapperStyle={{ fontSize: 11, fontWeight: 700 }} />
+          <Line
+            type="monotone"
+            dataKey="kmeansSilhouette"
+            name={copy.methodology.climate.kmeans}
+            stroke="var(--brand)"
+            strokeWidth={2.2}
+            dot={{ r: 2.5, fill: "var(--brand)" }}
+            isAnimationActive={false}
+          />
+          <Line
+            type="monotone"
+            dataKey="wardSilhouette"
+            name={copy.methodology.climate.ward}
+            stroke="var(--accent)"
+            strokeWidth={2}
+            strokeDasharray="5 3"
+            dot={false}
+            isAnimationActive={false}
+          />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function ClimateKDistanceChart({
+  distances,
+  minSamples,
+}: {
+  distances: number[];
+  minSamples: number;
+}) {
+  const data = distances.map((distance, index) => ({
+    rank: index + 1,
+    distance,
+  }));
+  return (
+    <div
+      className="h-[260px]"
+      role="img"
+      aria-label={copy.methodology.climate.kdistanceAria}
+    >
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+          <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" vertical={false} />
+          <XAxis
+            dataKey="rank"
+            tick={{ fill: "var(--muted)", fontSize: 10 }}
+            stroke="var(--line)"
+            tickLine={false}
+            tickFormatter={(value: number) => String(value)}
+          />
+          <YAxis
+            tick={{ fill: "var(--muted)", fontSize: 10 }}
+            stroke="var(--line)"
+            tickLine={false}
+            tickFormatter={(value: number) => value.toFixed(1)}
+          />
+          <Tooltip
+            contentStyle={tooltipStyle}
+            labelFormatter={(value) => `City ${value}`}
+            formatter={(value) => [`${Number(value).toFixed(3)}`, `k = ${minSamples}`]}
+          />
+          <Line
+            type="monotone"
+            dataKey="distance"
+            stroke="var(--brand)"
+            strokeWidth={2.2}
+            dot={false}
+            isAnimationActive={false}
+          />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function ClimateGridHeatmap({
+  rows,
+  chosen,
+}: {
+  rows: ClimateDbscanRow[];
+  chosen: { eps: number; minSamples: number };
+}) {
+  const epsValues = [...new Set(rows.map((row) => row.eps))].sort((a, b) => a - b);
+  const sampleValues = [...new Set(rows.map((row) => row.minSamples))].sort(
+    (a, b) => a - b,
+  );
+  const byKey = new Map(rows.map((row) => [`${row.eps}-${row.minSamples}`, row]));
+  const maxSilhouette = Math.max(
+    0.01,
+    ...rows.map((row) => row.silhouette ?? 0),
+  );
+
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+      <table className="w-full min-w-[56rem] border-collapse text-sm">
+        <caption className="sr-only">{copy.methodology.climate.gridAria}</caption>
+        <thead>
+          <tr className="border-b border-line">
+            <th
+              scope="col"
+              className="sticky left-0 z-10 bg-surface px-2 py-2 text-left text-[0.5625rem] font-extrabold tracking-wide text-muted uppercase"
+            >
+              {copy.methodology.climate.minSamples}
+            </th>
+            {epsValues.map((eps) => (
+              <th
+                key={eps}
+                scope="col"
+                className="px-0.5 py-2 text-center text-[0.5rem] font-extrabold tracking-wide text-muted tabular-nums"
+              >
+                {eps.toFixed(2)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {sampleValues.map((minSamples) => (
+            <tr key={minSamples} className="border-b border-line last:border-0">
+              <th
+                scope="row"
+                className="sticky left-0 z-10 bg-surface px-2 py-1 text-left text-[0.625rem] font-extrabold tabular-nums"
+              >
+                {minSamples}
+              </th>
+              {epsValues.map((eps) => {
+                const row = byKey.get(`${eps}-${minSamples}`);
+                const silhouette = row?.silhouette ?? null;
+                const isChosen =
+                  eps === chosen.eps && minSamples === chosen.minSamples;
+                const intensity =
+                  silhouette === null
+                    ? 0
+                    : 10 + (Math.max(0, silhouette) / maxSilhouette) * 78;
+                return (
+                  <td key={eps} className="px-0.5 py-0.5 text-center">
+                    <span
+                      className="mx-auto grid h-7 w-full min-w-7 place-items-center rounded text-[0.5625rem] font-extrabold tabular-nums"
+                      style={{
+                        backgroundColor:
+                          silhouette === null
+                            ? "var(--surface-2)"
+                            : `color-mix(in srgb, var(--brand) ${intensity}%, var(--surface))`,
+                        color:
+                          silhouette !== null && intensity > 52
+                            ? "#ffffff"
+                            : "var(--ink)",
+                        boxShadow: isChosen ? "0 0 0 2px var(--brand)" : undefined,
+                      }}
+                      title={
+                        row
+                          ? `eps ${row.eps} · min_samples ${row.minSamples}: ${
+                              row.clusters
+                            } clusters, ${(row.noiseShare * 100).toFixed(1)}% noise, ${
+                              row.silhouette === null
+                                ? copy.methodology.climate.none
+                                : row.silhouette.toFixed(3)
+                            } silhouette`
+                          : copy.methodology.climate.none
+                      }
+                    >
+                      {silhouette === null ? "—" : silhouette.toFixed(2)}
+                    </span>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

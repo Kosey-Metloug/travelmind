@@ -1,12 +1,17 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import {
+  CLIMATE_NOISE_ID,
   RATING_META,
+  TEMP_IDEAL,
+  WEATHER_OPTIONS,
+  WEATHER_META,
   type BudgetLevel,
+  type ClimateCluster,
   type MetaResponse,
   type Rating,
-  type Weather,
 } from "@travelmind/shared";
 import type { RecommendState } from "../../lib/recommendState";
+import { MONTH_LABEL } from "../../lib/recommendState";
 import { copy } from "../../i18n";
 
 const PRESETS: Array<{
@@ -36,6 +41,8 @@ const PRESETS: Array<{
 export function InterestPanel({
   state,
   meta,
+  climates,
+  noiseCount,
   onChange,
   onReset,
   onShare,
@@ -43,11 +50,20 @@ export function InterestPanel({
 }: {
   state: RecommendState;
   meta?: MetaResponse;
+  climates?: ClimateCluster[];
+  noiseCount?: number;
   onChange: (patch: Partial<RecommendState>) => void;
   onReset: () => void;
   onShare: () => void;
   shareMessage: string | null;
 }) {
+  const climateDetailsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (state.climate !== undefined && climateDetailsRef.current) {
+      climateDetailsRef.current.open = true;
+    }
+  }, [state.climate]);
   const activeCount = Object.keys(state.interests).length;
 
   const setInterest = (rating: Rating, value: number) => {
@@ -66,6 +82,19 @@ export function InterestPanel({
       budget: preset.budget,
     });
   };
+
+  const monthSummary = state.month ? MONTH_LABEL(state.month) : null;
+  const weatherSummary = !state.temp
+    ? state.month
+      ? copy.recommend.panel.weatherSummary.monthWithoutWeather
+      : copy.recommend.panel.weatherSummary.noWeather
+    : state.month
+      ? copy.recommend.panel.weatherSummary.monthTemp(monthSummary!, TEMP_IDEAL[state.temp])
+      : copy.recommend.panel.weatherSummary.bestMonths(TEMP_IDEAL[state.temp]);
+
+  const climateOptions = [...(climates ?? [])]
+    .sort((a, b) => a.avgMean - b.avgMean)
+    .map((cluster) => ({ ...cluster, optionLabel: copy.recommend.panel.climateOption(cluster.name, cluster.size) }));
 
   return (
     <div className="card overflow-hidden">
@@ -162,8 +191,60 @@ export function InterestPanel({
         </div>
       </fieldset>
 
-      <div className="grid gap-4 border-t border-line px-5 py-4 sm:grid-cols-2 sm:px-6">
-        <div>
+      <fieldset className="border-t border-line px-5 py-4 sm:px-6">
+        <div className="flex items-center justify-between gap-2">
+          <legend className="label mb-0">{copy.recommend.panel.weather}</legend>
+          {state.temp ? (
+            <button
+              type="button"
+              className="text-[0.6875rem] font-bold text-muted transition-colors hover:text-danger"
+              onClick={() => onChange({ temp: undefined, month: undefined })}
+            >
+              {copy.recommend.panel.clearWeather}
+            </button>
+          ) : null}
+        </div>
+        <div
+          role="radiogroup"
+          aria-label={copy.recommend.panel.weather}
+          className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"
+        >
+          {WEATHER_OPTIONS.map((weather) => (
+            <WeatherOption
+              key={weather}
+              label={`${WEATHER_META[weather].label} ${TEMP_IDEAL[weather]}°`}
+              checked={state.temp === weather}
+              onSelect={() => onChange({ temp: weather })}
+            />
+          ))}
+        </div>
+
+        <div className="mt-4">
+          <label htmlFor="month" className="label">
+            {copy.recommend.panel.month}
+          </label>
+          <select
+            id="month"
+            className="field"
+            value={state.month ?? ""}
+            disabled={!state.temp}
+            onChange={(event) =>
+              onChange({ month: event.target.value ? Number(event.target.value) : undefined })
+            }
+          >
+            <option value="">{copy.recommend.panel.anyMonth}</option>
+            {meta?.months.map((month) => (
+              <option key={month.value} value={month.value}>
+                {month.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-muted">
+            {!state.temp ? copy.recommend.panel.pickWeatherFirst : weatherSummary}
+          </p>
+        </div>
+
+        <div className="mt-4">
           <label htmlFor="budget" className="label">
             {copy.recommend.panel.budget}
           </label>
@@ -185,51 +266,61 @@ export function InterestPanel({
             ))}
           </select>
         </div>
+      </fieldset>
 
-        <div>
-          <label htmlFor="month" className="label">
-            {copy.recommend.panel.month}
+      <details
+        ref={climateDetailsRef}
+        className="group border-t border-line"
+        open={state.climate !== undefined}
+      >
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-4 text-[0.8125rem] font-bold sm:px-6">
+          {copy.recommend.panel.climate}
+          <svg
+            viewBox="0 0 20 20"
+            className="h-4 w-4 text-muted transition-transform group-open:rotate-180"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="m5 8 5 5 5-5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </summary>
+        <div className="px-5 pb-5 sm:px-6">
+          <label htmlFor="climate" className="label">
+            {copy.recommend.panel.climate}
           </label>
           <select
-            id="month"
+            id="climate"
             className="field"
-            value={state.month ?? ""}
+            value={state.climate ?? ""}
             onChange={(event) =>
-              onChange({ month: event.target.value ? Number(event.target.value) : undefined })
+              onChange({
+                climate: event.target.value ? Number(event.target.value) : undefined,
+              })
             }
           >
-            <option value="">{copy.recommend.panel.anyMonth}</option>
-            {meta?.months.map((month) => (
-              <option key={month.value} value={month.value}>
-                {month.label}
+            <option value="">{copy.recommend.panel.anyClimate}</option>
+            {climateOptions.map((cluster) => (
+              <option key={cluster.id} value={cluster.id}>
+                {cluster.optionLabel}
               </option>
             ))}
+            {typeof noiseCount === "number" ? (
+              <option value={CLIMATE_NOISE_ID}>
+                {copy.recommend.panel.climateNoise(noiseCount)}
+              </option>
+            ) : null}
           </select>
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted">
+            {copy.recommend.panel.climateHint}
+          </p>
         </div>
-      </div>
-
-      <fieldset className="border-t border-line px-5 py-4 sm:px-6">
-        <legend className="label">{copy.recommend.panel.weather}</legend>
-        <div className="grid grid-cols-2 gap-2">
-          <WeatherOption
-            label={copy.recommend.panel.anyWeather}
-            checked={!state.temp}
-            onSelect={() => onChange({ temp: undefined })}
-          />
-          {meta?.weather.map((weather) => (
-            <WeatherOption
-              key={weather.value}
-              label={weather.label}
-              hint={weather.description}
-              checked={state.temp === weather.value}
-              onSelect={() => onChange({ temp: weather.value as Weather })}
-            />
-          ))}
-        </div>
-        <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted">
-          {copy.recommend.panel.weatherHint}
-        </p>
-      </fieldset>
+      </details>
 
       <details className="group border-t border-line">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-4 text-[0.8125rem] font-bold sm:px-6">
@@ -324,18 +415,16 @@ export function InterestPanel({
 
 function WeatherOption({
   label,
-  hint,
   checked,
   onSelect,
 }: {
   label: string;
-  hint?: string;
   checked: boolean;
   onSelect: () => void;
 }) {
   return (
     <label
-      className={`flex cursor-pointer flex-col items-center rounded-xl border px-2 py-2 text-center transition-colors ${
+      className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center transition-colors ${
         checked
           ? "border-brand bg-brand/10 text-brand"
           : "border-line bg-surface text-ink-soft hover:border-brand/40 hover:bg-surface-2"
@@ -349,7 +438,6 @@ function WeatherOption({
         onChange={onSelect}
       />
       <span className="text-[0.75rem] font-bold">{label}</span>
-      {hint ? <span className="mt-0.5 text-[0.625rem] text-muted">{hint}</span> : null}
     </label>
   );
 }

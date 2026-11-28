@@ -2,8 +2,12 @@ import type {
   ApiErrorBody,
   BorderlineResponse,
   City,
+  CityClimateResponse,
   CityListResponse,
   CityQuery,
+  ClimateDetailResponse,
+  ClimateMetricsResponse,
+  ClimateOverviewResponse,
   MetaResponse,
   ModelMetrics,
   ProjectionResponse,
@@ -84,6 +88,22 @@ export const api = {
 
   type: (id: string, signal?: AbortSignal) =>
     apiFetch<TypeDetailResponse>(`/types/${encodeURIComponent(id)}`, { signal }),
+
+  climate: (signal?: AbortSignal) =>
+    apiFetch<ClimateOverviewResponse>("/climate", { signal }),
+
+  climateCluster: (id: number | string, signal?: AbortSignal) =>
+    apiFetch<ClimateDetailResponse>(`/climate/${encodeURIComponent(String(id))}`, {
+      signal,
+    }),
+
+  cityClimate: (id: string, signal?: AbortSignal) =>
+    apiFetch<CityClimateResponse>(`/cities/${encodeURIComponent(id)}/climate`, {
+      signal,
+    }),
+
+  climateMetrics: (signal?: AbortSignal) =>
+    apiFetch<ClimateMetricsResponse>("/model/climate-metrics", { signal }),
 
   metrics: (signal?: AbortSignal) =>
     apiFetch<ModelMetrics>("/model/metrics", { signal }),
