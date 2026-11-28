@@ -333,7 +333,15 @@ export interface RecommendBreakdown {
   scoreRaw: number;
   interests: ScorePart & { distance: number };
   budget: (ScorePart & { diff: number }) | null;
-  weather: (ScorePart & { tempInMonth: number; ideal: number }) | null;
+  weather: (ScorePart & { tempInMonth: number | null; ideal: number; mode?: "month" | "best-months" }) | null;
+}
+
+export interface RecommendationClimate {
+  climateId: number;
+  climateName: string;
+  isNoise: boolean;
+  fit?: number;
+  bestMonths?: number[];
 }
 
 export interface Recommendation {
@@ -355,7 +363,10 @@ export interface Recommendation {
   idealDurations: string[];
   pca: PcaPoint;
   breakdown: RecommendBreakdown;
+  climate?: RecommendationClimate;
 }
+
+export type RecommendationTypeOrigin = "interests";
 
 export interface TypeUsed {
   id: number;
@@ -367,13 +378,21 @@ export interface TypeQuality extends TypeUsed {
   chosen: boolean;
 }
 
+export type RecommendEngine = "v1" | "v2";
+
 export interface RecommendRequest {
   interests: Partial<Record<Rating, number>>;
   budget?: BudgetLevel;
   month?: number;
   temp?: Weather;
+  climate?: number;
+  engine?: RecommendEngine;
   n?: number;
   tolerance?: number;
+}
+
+export interface RecommendGate {
+  v1Types: number[];
 }
 
 export interface RecommendResponse {
@@ -392,6 +411,9 @@ export interface RecommendResponse {
     formula: string;
   };
   warnings: string[];
+  engine?: RecommendEngine;
+  mode?: "month" | "best-months" | null;
+  gate?: RecommendGate;
 }
 
 export type CitySort = "city" | "country" | "region" | "budget" | "type";
@@ -567,3 +589,5 @@ export interface HealthResponse {
     metricsLoaded: boolean;
   };
 }
+
+export * from "./climate";

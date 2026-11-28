@@ -26,6 +26,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "export": "python3 scripts/export_artifacts.py",
+    "export:climate": "python3 scripts/export_climate.py",
+    "export:fusion": "python3 scripts/export_fusion_golden.py",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "devDependencies": {

@@ -37,6 +37,24 @@ export function typeShortName(typeId: number): string {
   return TYPE_BY_ID[typeId]?.shortName ?? "Unknown";
 }
 
+const CLIMATE_COLORS = [
+  "#2E7C9B",
+  "#C0563F",
+  "#3F7D58",
+  "#A67C2E",
+  "#7A5C9E",
+  "#B56576",
+  "#4F6D7A",
+  "#8A6F3E",
+];
+
+/** Stable palette indexed by climate id; noise is always grey. */
+export function climateColor(climateId: number): string {
+  if (climateId === -1) return "var(--muted)";
+  const index = ((climateId % CLIMATE_COLORS.length) + CLIMATE_COLORS.length) % CLIMATE_COLORS.length;
+  return CLIMATE_COLORS[index] ?? "var(--brand)";
+}
+
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
   return count === 1 ? singular : plural;
 }

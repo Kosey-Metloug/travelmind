@@ -13,3 +13,10 @@ __pycache__/
 
 # Raw data is provided by hand; generated artefacts in data/processed are committed.
 data/raw/*.csv
+
+.venv/
+client/dist/
+__pycache__/
+.ipynb_checkpoints/
+.env
+.DS_Store

@@ -22,6 +22,7 @@ export function Footer() {
           <FooterColumn title={copy.footer.exploreTitle}>
             <Link to="/recommend">{copy.nav.recommend}</Link>
             <Link to="/types">{copy.nav.types}</Link>
+            <Link to="/climate">{copy.nav.climate}</Link>
             <Link to="/explore">{copy.nav.explore}</Link>
           </FooterColumn>
 

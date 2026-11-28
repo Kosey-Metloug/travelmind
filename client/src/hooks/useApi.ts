@@ -62,6 +62,40 @@ export function useMetrics() {
   });
 }
 
+export function useClimate() {
+  return useQuery({
+    queryKey: ["climate"],
+    queryFn: ({ signal }) => api.climate(signal),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+export function useClimateCluster(id: number | string | null) {
+  return useQuery({
+    queryKey: ["climate-cluster", id],
+    queryFn: ({ signal }) => api.climateCluster(id!, signal),
+    enabled: id !== null,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+export function useCityClimate(id: string | null) {
+  return useQuery({
+    queryKey: ["city-climate", id],
+    queryFn: ({ signal }) => api.cityClimate(id!, signal),
+    enabled: Boolean(id),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+export function useClimateMetrics() {
+  return useQuery({
+    queryKey: ["climate-metrics"],
+    queryFn: ({ signal }) => api.climateMetrics(signal),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
 export function useProjection() {
   return useQuery({
     queryKey: ["projection"],

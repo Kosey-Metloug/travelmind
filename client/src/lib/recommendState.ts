@@ -15,6 +15,7 @@ export interface RecommendState {
   budget?: BudgetLevel;
   month?: number;
   temp?: Weather;
+  climate?: number;
   n: number;
   tolerance: number;
 }
@@ -32,7 +33,9 @@ export function parseRecommendState(params: URLSearchParams): RecommendState {
   const hasAny =
     RATINGS.some((rating) => params.has(rating)) ||
     params.has("cleared") ||
-    ["budget", "month", "temp", "n", "tolerance"].some((key) => params.has(key));
+    ["budget", "month", "temp", "climate", "n", "tolerance"].some((key) =>
+      params.has(key),
+    );
 
   if (!hasAny) return DEFAULT_RECOMMEND_STATE;
 
@@ -57,16 +60,27 @@ export function parseRecommendState(params: URLSearchParams): RecommendState {
   const tempRaw = params.get("temp");
   const temp = tempRaw && weatherSet.has(tempRaw) ? (tempRaw as Weather) : undefined;
 
+  const climateParam = params.get("climate");
+  const climateRaw = Number(climateParam);
+  const climate =
+    climateParam !== null && Number.isInteger(climateRaw) && climateRaw >= -1
+      ? climateRaw
+      : undefined;
+
   const nRaw = Number(params.get("n"));
   const n = Number.isInteger(nRaw) && nRaw >= 1 && nRaw <= 20 ? nRaw : 5;
 
-  const toleranceRaw = Number(params.get("tolerance"));
+  const toleranceParam = params.get("tolerance");
+  const toleranceRaw = Number(toleranceParam);
   const tolerance =
-    Number.isFinite(toleranceRaw) && toleranceRaw >= 0 && toleranceRaw <= 5
+    toleranceParam !== null &&
+    Number.isFinite(toleranceRaw) &&
+    toleranceRaw >= 0 &&
+    toleranceRaw <= 5
       ? toleranceRaw
       : 0.3;
 
-  return { interests, budget, month, temp, n, tolerance };
+  return { interests, budget, month, temp, climate, n, tolerance };
 }
 
 export function toSearchParams(state: RecommendState): URLSearchParams {
@@ -79,6 +93,7 @@ export function toSearchParams(state: RecommendState): URLSearchParams {
   if (state.budget) params.set("budget", state.budget);
   if (state.month) params.set("month", String(state.month));
   if (state.temp) params.set("temp", state.temp);
+  if (state.climate !== undefined) params.set("climate", String(state.climate));
   if (state.n !== 5) params.set("n", String(state.n));
   if (state.tolerance !== 0.3) params.set("tolerance", String(state.tolerance));
   return params;
@@ -90,6 +105,8 @@ export function toRequest(state: RecommendState): RecommendRequest {
     ...(state.budget ? { budget: state.budget } : {}),
     ...(state.month ? { month: state.month } : {}),
     ...(state.temp ? { temp: state.temp } : {}),
+    ...(state.climate !== undefined ? { climate: state.climate } : {}),
+    engine: "v2",
     n: state.n,
     tolerance: state.tolerance,
   };

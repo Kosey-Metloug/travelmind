@@ -8,11 +8,12 @@ import {
   type Rating,
 } from "@travelmind/shared";
 import { copy } from "../../i18n";
-import { useCity } from "../../hooks/useApi";
+import { useCity, useCityClimate } from "../../hooks/useApi";
 import { formatTemp, typeColor, typeName } from "../../lib/format";
 import { Skeleton } from "../ui/Skeleton";
 import { ErrorState } from "../ui/States";
 import { TypeBadge } from "../ui/TypeBadge";
+import { BestMonthsBlock } from "../climate/BestMonthsBlock";
 import { Deferred } from "../Deferred";
 
 const TemperatureChart = lazy(() =>
@@ -31,6 +32,7 @@ function recommendLink(city: City): string {
 
 export function CityDetailPanel({ cityId, onClose }: { cityId: string; onClose: () => void }) {
   const query = useCity(cityId);
+  const climateQuery = useCityClimate(cityId);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -182,6 +184,23 @@ export function CityDetailPanel({ cityId, onClose }: { cityId: string; onClose: 
                       <TemperatureChart temps={city.temps} cityName={city.city} />
                     </Suspense>
                   </Deferred>
+                </div>
+              </section>
+
+              <section aria-labelledby="city-climate">
+                <h3 id="city-climate" className="text-base font-semibold">
+                  {copy.explore.detail.climate}
+                </h3>
+                <div className="mt-2">
+                  {climateQuery.isError ? (
+                    <p className="rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-[0.75rem] font-semibold text-muted">
+                      {copy.explore.detail.climateError}
+                    </p>
+                  ) : !climateQuery.data ? (
+                    <Skeleton className="h-52 w-full" />
+                  ) : (
+                    <BestMonthsBlock climate={climateQuery.data} />
+                  )}
                 </div>
               </section>
 

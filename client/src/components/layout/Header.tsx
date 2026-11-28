@@ -9,6 +9,7 @@ import { ButtonLink } from "../ui/Button";
 const navItems = [
   { to: "/recommend", label: copy.nav.recommend },
   { to: "/types", label: copy.nav.types },
+  { to: "/climate", label: copy.nav.climate },
   { to: "/explore", label: copy.nav.explore },
   { to: "/methodology", label: copy.nav.methodology },
 ];

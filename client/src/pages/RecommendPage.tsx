@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CITY_TYPES, type CityRatings } from "@travelmind/shared";
+import { CITY_TYPES, TEMP_IDEAL, type CityRatings } from "@travelmind/shared";
 import { copy } from "../i18n";
 import { Seo } from "../hooks/useSeo";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { useMeta, useProjection, useRecommend } from "../hooks/useApi";
+import { useMeta, useProjection, useRecommend, useClimate } from "../hooks/useApi";
+import { ApiError } from "../lib/api";
 import {
   DEFAULT_RECOMMEND_STATE,
+  MONTH_LABEL,
   parseRecommendState,
   toRequest,
   toSearchParams,
@@ -35,6 +37,7 @@ export default function RecommendPage() {
   const request = useMemo(() => toRequest(debounced), [debounced]);
   const query = useRecommend(request, Object.keys(debounced.interests).length > 0);
   const projection = useProjection();
+  const climate = useClimate();
   const [mapMode, setMapMode] = useState<MapMode>("matches");
   const [shareMessage, setShareMessage] = useState<string | null>(null);
 
@@ -60,6 +63,25 @@ export default function RecommendPage() {
 
   const results = query.data?.results ?? [];
   const wishes = state.interests as Partial<CityRatings>;
+  const validationDetail =
+    query.error instanceof ApiError && query.error.status < 500 && query.error.details
+      ? (Array.isArray(query.error.details)
+          ? (query.error.details as Array<{ path?: string; message?: string }>)
+              .map((d) => (d.path ? `${d.path}: ${d.message}` : d.message))
+              .filter(Boolean)
+              .join("; ")
+          : null)
+      : null;
+  const errorMessage =
+    query.error instanceof Error
+      ? validationDetail
+        ? `${query.error.message}: ${validationDetail}`
+        : query.error.message
+      : copy.common.errorBody;
+  const climateFilteredCount =
+    state.climate !== undefined && query.data ? query.data.results.length : null;
+  const showClimateCallout =
+    climateFilteredCount !== null && climateFilteredCount < state.n;
   const mapPoints =
     mapMode === "matches"
       ? results.map((result) => ({
@@ -118,6 +140,8 @@ export default function RecommendPage() {
             <InterestPanel
               state={state}
               meta={meta.data}
+              climates={climate.data?.clusters}
+              noiseCount={climate.data?.noise.size}
               onChange={update}
               onReset={() => {
                 setParams(toSearchParams(DEFAULT_RECOMMEND_STATE), { replace: true });
@@ -153,6 +177,14 @@ export default function RecommendPage() {
               </div>
               {query.data ? (
                 <div className="flex flex-wrap items-center gap-1.5">
+                  {state.temp ? (
+                    <span className="chip bg-brand/10 text-brand border-brand/30">
+                      {copy.recommend.results.weatherChip(
+                        state.month ? MONTH_LABEL(state.month) : null,
+                        TEMP_IDEAL[state.temp],
+                      )}
+                    </span>
+                  ) : null}
                   <span className="text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
                     {copy.recommend.results.typesUsed}
                   </span>
@@ -177,6 +209,37 @@ export default function RecommendPage() {
               ) : null}
             </div>
 
+            <div aria-live="polite" className="sr-only">
+              {query.isFetching && activeCount > 0 ? copy.recommend.results.updating : ""}
+            </div>
+
+            {showClimateCallout ? (
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/40 bg-accent-soft/60 px-3.5 py-2.5 text-[0.75rem] font-semibold text-ink-soft">
+                <span>{copy.recommend.results.climateWarning(climateFilteredCount ?? 0)}</span>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => update({ climate: undefined })}
+                >
+                  {copy.recommend.results.clearClimate}
+                </button>
+              </div>
+            ) : null}
+
+            {activeCount > 0 && query.data && query.data.warnings.length > 0 ? (
+              <div className="mb-3 space-y-2">
+                {query.data.warnings.map((warning) => (
+                  <p
+                    key={warning}
+                    className="rounded-xl border border-accent/40 bg-accent-soft/60 px-3.5 py-2.5 text-[0.75rem] leading-relaxed font-semibold text-ink-soft"
+                  >
+                    <span className="font-extrabold">{copy.recommend.results.warnings}: </span>
+                    {warning}
+                  </p>
+                ))}
+              </div>
+            ) : null}
+
             {activeCount === 0 ? (
               <EmptyState
                 title={copy.recommend.results.noInterestsTitle}
@@ -190,10 +253,10 @@ export default function RecommendPage() {
                   {copy.recommend.panel.presetsList.coast}
                 </Button>
               </EmptyState>
-            ) : query.isError ? (
+            ) : query.isError && results.length === 0 ? (
               <ErrorState
                 title={copy.recommend.results.errorTitle}
-                message={query.error instanceof Error ? query.error.message : copy.common.errorBody}
+                message={errorMessage}
                 onRetry={() => void query.refetch()}
               />
             ) : query.isLoading ? (
@@ -207,27 +270,47 @@ export default function RecommendPage() {
               <EmptyState
                 title={copy.recommend.results.noResultsTitle}
                 message={copy.recommend.results.noResultsBody}
-              />
+              >
+                {state.climate !== undefined ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => update({ climate: undefined })}
+                  >
+                    {copy.recommend.results.clearClimate}
+                  </Button>
+                ) : null}
+              </EmptyState>
             ) : (
               <div className="space-y-3">
-                {query.data?.warnings.map((warning) => (
-                  <p
-                    key={warning}
-                    className="rounded-xl border border-accent/40 bg-accent-soft/60 px-3.5 py-2.5 text-[0.75rem] leading-relaxed font-semibold text-ink-soft"
-                  >
-                    <span className="font-extrabold">{copy.recommend.results.warnings}: </span>
-                    {warning}
-                  </p>
-                ))}
-                {results.map((result, index) => (
-                  <ResultCard
-                    key={result.id}
-                    result={result}
-                    rank={index + 1}
-                    wishes={wishes}
-                    month={state.month}
-                  />
-                ))}
+                {query.isError ? (
+                  <div className="rounded-xl border border-danger/30 bg-danger/5 px-3.5 py-3 text-[0.8125rem] text-danger">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-semibold">{errorMessage}</p>
+                      <Button variant="secondary" size="sm" onClick={() => void query.refetch()}>
+                        {copy.common.retry}
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+                <div
+                  className={
+                    query.isFetching
+                      ? "space-y-3 opacity-60 transition-opacity"
+                      : "space-y-3 transition-opacity"
+                  }
+                >
+                  {results.map((result, index) => (
+                    <ResultCard
+                      key={result.id}
+                      result={result}
+                      rank={index + 1}
+                      wishes={wishes}
+                      month={state.month}
+                      temp={state.temp}
+                      climate={climate.data?.cities[result.id]}
+                    />
+                  ))}
+                </div>
               </div>
             )}
 
