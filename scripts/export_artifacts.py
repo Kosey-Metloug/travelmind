@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""Regenerate every runtime artefact from the raw CSV and the final notebook logic.
+"""Regenerate the existing API artefacts from the raw CSV.
 
-The running website never executes Python. This script is the offline bridge between
-`notebooks/model.ipynb` and the TypeScript API.
+This exporter preserves the currently integrated API data until the API-compatible
+association-rule recommendation function is supplied. It is separate from the final
+association-rule model and its training notebook.
 
-Final pipeline (see notebook cells 24-34, 45-47, 52, 55-56):
-  StandardScaler on the 9 ratings -> KMeans(K=4, n_init=20, random_state=42)
-  -> type_names_r -> recommend_r3(interests, budget, month, temp, n, tolerance=0.3)
-
-Pinned scikit-learn 1.9.0 reproduces the notebook's stored cluster labels exactly.
 Run:  python scripts/export_artifacts.py
 """
 from __future__ import annotations
