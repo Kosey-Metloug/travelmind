@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "TravelMind — a live, explainable city recommender built from an unsupervised ML notebook.",
+  "description": "TravelMind — an explainable city recommender using association rules.",
   "workspaces": [
     "shared",
     "server",
@@ -28,6 +28,8 @@
     "export": "python3 scripts/export_artifacts.py",
     "export:climate": "python3 scripts/export_climate.py",
     "export:fusion": "python3 scripts/export_fusion_golden.py",
+    "train:rules": "python3 scripts/association_rules.py",
+    "test:rules": "python3 -m unittest scripts.test_association_rules",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "devDependencies": {

@@ -6,11 +6,14 @@ the JSON API and the built React client.
 ```mermaid
 flowchart LR
   subgraph Offline["Offline · Python (not deployed)"]
-    CSV[data/raw/Worldwide_Travel_Cities.csv] --> EXP[scripts/export_artifacts.py]
+    CSV[data/raw/Worldwide_Travel_Cities.csv] --> AR[scripts/association_rules.py]
+    NB[notebooks/model.ipynb] --> AR
+    AR --> MODEL[data/processed/association_rules_model.json]
+    AR --> REPORT[report, charts and presentation]
+    CSV --> EXP[scripts/export_artifacts.py]
     CSV --> CEXP[scripts/export_climate.py]
-    NB[notebooks/model.ipynb] -. defines .-> EXP
     CNB[notebooks/climate_model.ipynb] -. defines .-> CEXP
-    EXP --> ART[data/processed/*.json]
+    EXP --> ART[existing API artefacts]
     CEXP --> CART[data/processed/climate_*.json]
   end
 
@@ -25,6 +28,10 @@ flowchart LR
     CLIENT --> API
   end
 ```
+
+The association-rule notebook and offline model are the final ML work. The currently integrated
+API and client are unchanged pending the API-compatible recommendation function; the existing
+artefact exporters remain only to support that runtime during the transition.
 
 ## Server layers
 

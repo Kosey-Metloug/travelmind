@@ -4,4 +4,5 @@ numpy==2.4.6
 pandas==3.0.3
 scikit-learn==1.9.0  # MUST match the version used to train and export
 Pillow==12.3.0       # social preview image
-matplotlib==3.11.0   # notebook charts only
+matplotlib==3.11.0   # notebook and association-rule report charts
+python-pptx==1.0.2   # association-rule report presentation

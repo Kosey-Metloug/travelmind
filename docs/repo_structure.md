@@ -10,7 +10,7 @@ travelmind/
 ├── data/
 │   ├── raw/                Source CSV (provided by hand, never edited)
 │   └── processed/          Committed runtime artefacts (generated)
-├── notebooks/              model.ipynb and climate_model.ipynb — the modelling record
+├── notebooks/              model.ipynb (association rules), climate_model.ipynb (existing runtime)
 ├── docs/                   API contract, architecture, model card, build plan
 ├── .github/workflows/      CI: install, typecheck, lint, test, build, export parity
 ├── Dockerfile              Multi-stage production image
@@ -73,7 +73,8 @@ travelmind/
 
 | File | Purpose |
 | --- | --- |
-| `export_artifacts.py` | Reads the raw CSV, reproduces the final notebook branch, writes all JSON artefacts and validates golden parity |
+| `association_rules.py` | Trains Apriori/FP-Growth sessions and generates the association model, report, charts and presentation |
+| `export_artifacts.py` | Keeps the existing API artefacts synchronized until the recommender integration is replaced |
 | `export_climate.py` | Imports the Model 1 loader, re-runs the size guard, fits DBSCAN and writes the two climate artefacts |
 | `export_fusion_golden.py` | Builds v2 golden cases from the Python oracle for TS parity tests |
 | `recommend_v2.py` | Python v2 oracle (climate fit, joint gate, rescue) |
