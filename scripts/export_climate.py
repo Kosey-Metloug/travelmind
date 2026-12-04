@@ -648,5 +648,9 @@ def main() -> None:
     print(f"Climate golden cases: {len(metrics['climate_golden'])}")
 
 
+# The DBSCAN exporter is archived; it must not overwrite the shipped artefacts.
+OUT = Path(__file__).resolve().parents[1] / "reports" / "results" / "archive" / "climate_dbscan"
+
+
 if __name__ == "__main__":
     main()
