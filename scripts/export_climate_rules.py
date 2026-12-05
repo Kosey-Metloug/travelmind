@@ -124,7 +124,7 @@ def _masks(
     return antecedents, consequents
 
 
-def build() -> dict[str, Any]:
+def build_payload() -> dict[str, Any]:
     frame, temps, _temps_max, _temps_min = load_cities()
     features = compute_features(temps.values)
     antecedents, consequents = _masks(frame, features)
@@ -211,17 +211,29 @@ def build() -> dict[str, Any]:
         "rules": [_rule_payload(rule) for rule in rules],
         "features": list(FEATURES),
     }
+    return payload
+
+
+def build() -> dict[str, Any]:
+    payload = build_payload()
     write_json(MODEL_PATH, payload)
     print(
-        f"Climate model: {len(rules)} rules, support {payload['selection']['minSupport']}, "
+        f"Climate model: {len(payload['rules'])} rules, support {payload['selection']['minSupport']}, "
         f"confidence {payload['selection']['minConfidence']}, lift {payload['selection']['minLift']}, "
-        f"coverage {payload['coverage']}, stability {stability['mean']}"
+        f"coverage {payload['coverage']}, stability {payload['stability']['mean']}"
     )
     return payload
 
 
 def check(path: Path = MODEL_PATH) -> None:
     payload = json.loads(path.read_text(encoding="utf-8"))
+    expected = build_payload()
+    # Interpreter and package patch versions are environment stamps, not model output.
+    stored = {key: value for key, value in payload.items() if key != "versions"}
+    fresh = {key: value for key, value in expected.items() if key != "versions"}
+    for key in fresh:
+        assert stored.get(key) == fresh[key], f"climate artefact drifted at {key!r}"
+    assert set(stored) == set(fresh), "climate artefact has unexpected top-level keys"
     assert payload["model"] == "climate_bands_rules"
     assert payload["dataset"]["cities"] > 0
     features = payload["features"]
@@ -245,7 +257,8 @@ def check(path: Path = MODEL_PATH) -> None:
     print(
         f"Climate validation OK: {len(payload['rules'])} rules, "
         f"{payload['significance']['pairsTested']} pairs tested, "
-        f"stability {payload['stability']['mean']}, coverage {payload['coverage']}"
+        f"stability {payload['stability']['mean']}, coverage {payload['coverage']}, "
+        "matches a fresh export"
     )
 
 

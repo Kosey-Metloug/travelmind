@@ -119,7 +119,8 @@ client/src/
 
 Artefacts are committed so `npm install && npm run build && npm start` is enough to run the product.
 `npm run export:all` regenerates them deterministically from the raw CSV; `npm run check:artifacts`
-rebuilds both models in memory and compares them with the committed files.
+rebuilds the climate model and compares every field except version stamps, then replays all golden
+recommendation cases.
 
 ## Deployment
 

@@ -54,11 +54,15 @@ band families:
 `6bac20e08e7cd20cc6f20fe1af0f66baa6c9109479886ac34e2bfff20910e1db`. Exports contain no timestamps,
 so committed files are byte-reproducible.
 
-`npm run check:climate-rules`:
+`npm run check:climate-rules` rebuilds Model 2 in memory and compares every field except the
+interpreter/package version stamps:
 
 ```
-Climate validation OK: 12 rules, 156 pairs tested, stability 0.9378, coverage 1.0
+Climate validation OK: 12 rules, 156 pairs tested, stability 0.9378, coverage 1.0, matches a fresh export
 ```
+
+A separate export to `/tmp` took 14.0 s and produced the same SHA-256 as the committed file
+(`a1be3776…6d034c`), confirming byte-level reproducibility.
 
 Clean-venv `python scripts/export_climate_rules.py --check`: identical output.
 
@@ -78,7 +82,7 @@ Golden validation OK: 49 cases
 | `npm test` | 29/29 tests in 4 files (12.7 s) |
 | `npm run test:rules` | 9/9 Python tests (equivalence, Fisher/BH, stability) |
 | `npm run build` | client built in 7.36 s, server ESM 47.28 KB in 52 ms |
-| `npm run check:artifacts` | both exports reproduce the committed artefacts |
+| `npm run check:artifacts` | climate export matches a fresh recomputation; 49 golden cases replay |
 
 The client build emits lazy chunks for the heavy views: `CityMap` 157.74 kB (46.41 kB gzip),
 `CartesianChart` 76.99 kB (19.39 kB gzip), `RecommendPage` 52.33 kB (15.53 kB gzip). Framework chunk

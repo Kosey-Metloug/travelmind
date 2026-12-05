@@ -120,7 +120,7 @@ All list endpoints return pagination metadata. Errors are `{error: {code, messag
 | Check | Result |
 | --- | --- |
 | `npm run export:all` | 560 cities, 11,514 Model 1 rules, 12 Model 2 rules, 49 golden cases |
-| `npm run check:artifacts` | both exports reproduce the committed artefacts |
+| `npm run check:artifacts` | climate export matches a fresh recomputation; 49 golden cases replay |
 | `npm run test:rules` | Python unit, equivalence, Fisher/BH and stability tests pass |
 | `npm test` | 29/29 server tests, including 49-case Python parity |
 | `npm run typecheck` | client + server clean, strict mode |
