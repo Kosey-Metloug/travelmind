@@ -1,39 +1,39 @@
 import type { Request, Response } from "express";
-import { AppError } from "../lib/errors.js";
-import { formatZodIssues } from "../lib/zod.js";
-import { climateIdParamSchema } from "../schemas/climate.js";
+import type {
+  ClimateBandResponse,
+  ClimateFinderResponse,
+  ClimateMetricsResponse,
+  ClimateRulesResponse,
+} from "@travelmind/shared";
+import type {
+  ClimateFinderQueryInput,
+  ClimateRulesQueryInput,
+} from "../schemas/query.schema.js";
 import {
-  getCityClimate,
-  getClimateCluster,
-  getClimateMetrics,
-  listClimate,
+  findClimate,
+  getBands,
+  getMetrics,
+  listRules,
 } from "../services/climate.service.js";
 
-function climateId(req: Request): number {
-  const result = climateIdParamSchema.safeParse({ id: req.params.id });
-  if (!result.success) {
-    throw new AppError(
-      400,
-      "VALIDATION_ERROR",
-      "Invalid climate id",
-      formatZodIssues(result.error),
-    );
-  }
-  return Number(result.data.id);
+export function climateBandsController(_req: Request, res: Response): void {
+  const body: ClimateBandResponse = getBands();
+  res.json(body);
 }
 
-export function climateOverviewController(_req: Request, res: Response): void {
-  res.json(listClimate());
+export function climateRulesController(_req: Request, res: Response): void {
+  const query = res.locals.validatedQuery as ClimateRulesQueryInput;
+  const body: ClimateRulesResponse = listRules(query);
+  res.json(body);
 }
 
-export function climateClusterController(req: Request, res: Response): void {
-  res.json(getClimateCluster(climateId(req)));
-}
-
-export function cityClimateController(req: Request, res: Response): void {
-  res.json(getCityClimate(String(req.params.id)));
+export function climateFinderController(_req: Request, res: Response): void {
+  const query = res.locals.validatedQuery as ClimateFinderQueryInput;
+  const body: ClimateFinderResponse = findClimate(query);
+  res.json(body);
 }
 
 export function climateMetricsController(_req: Request, res: Response): void {
-  res.json(getClimateMetrics());
+  const body: ClimateMetricsResponse = getMetrics();
+  res.json(body);
 }

@@ -13,9 +13,9 @@ export function healthController(_req: Request, res: Response): void {
     timestamp: new Date().toISOString(),
     artifacts: {
       cities: artifacts.cities.length,
-      types: artifacts.typeProfiles.types.length,
+      rules: artifacts.rules.rules.length,
+      climateRules: artifacts.climate.rules.length,
       goldenCases: artifacts.goldenCases.cases.length,
-      metricsLoaded: Boolean(artifacts.metrics),
     },
   };
   res.json(body);

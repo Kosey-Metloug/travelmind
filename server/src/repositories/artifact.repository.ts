@@ -1,20 +1,22 @@
 import fs from "node:fs";
 import path from "node:path";
-import { CITY_TYPES, type City, type ModelMetrics, type TypeProfilesResponse } from "@travelmind/shared";
+import type { City } from "@travelmind/shared";
 import { env } from "../config/env.js";
 import {
   citiesArtifactSchema,
+  climateArtifactSchema,
   goldenCasesArtifactSchema,
-  modelMetricsArtifactSchema,
-  typeProfilesArtifactSchema,
+  rulesArtifactSchema,
+  type ClimateArtifact,
   type GoldenCasesArtifact,
+  type RulesArtifact,
 } from "../schemas/artifacts.js";
 
 export interface Artifacts {
   cities: City[];
   cityById: Map<string, City>;
-  typeProfiles: TypeProfilesResponse;
-  metrics: ModelMetrics;
+  rules: RulesArtifact;
+  climate: ClimateArtifact;
   goldenCases: GoldenCasesArtifact;
 }
 
@@ -24,7 +26,7 @@ function readJson(file: string): unknown {
   const fullPath = path.join(env.artifactsDir, file);
   if (!fs.existsSync(fullPath)) {
     throw new Error(
-      `Missing artifact ${fullPath}. Run "npm run export" to regenerate data/processed.`,
+      `Missing artifact ${fullPath}. Run "npm run export:all" to regenerate data/processed.`,
     );
   }
   try {
@@ -36,7 +38,11 @@ function readJson(file: string): unknown {
 
 function validate<T>(
   file: string,
-  schema: { safeParse: (value: unknown) => { success: true; data: T } | { success: false; error: { issues: unknown } } },
+  schema: {
+    safeParse: (
+      value: unknown,
+    ) => { success: true; data: T } | { success: false; error: { issues: unknown } };
+  },
   value: unknown,
 ): T {
   const result = schema.safeParse(value);
@@ -51,26 +57,31 @@ function validate<T>(
 export function loadArtifacts(): Artifacts {
   if (cache) return cache;
 
-  const cities = validate(
-    "cities_final.json",
+  const citiesArtifact = validate(
+    "cities.json",
     citiesArtifactSchema,
-    readJson("cities_final.json"),
+    readJson("cities.json"),
   );
-  const typeProfiles = validate(
-    "type_profiles.json",
-    typeProfilesArtifactSchema,
-    readJson("type_profiles.json"),
+  const rules = validate(
+    "association_rules_model.json",
+    rulesArtifactSchema,
+    readJson("association_rules_model.json"),
   );
-  const metrics = validate(
-    "model_metrics.json",
-    modelMetricsArtifactSchema,
-    readJson("model_metrics.json"),
+  const climate = validate(
+    "climate_model.json",
+    climateArtifactSchema,
+    readJson("climate_model.json"),
   );
   const goldenCases = validate(
-    "golden_cases.json",
+    "golden_cases_rules.json",
     goldenCasesArtifactSchema,
-    readJson("golden_cases.json"),
+    readJson("golden_cases_rules.json"),
   );
+
+  const cities = citiesArtifact.cities as City[];
+  if (citiesArtifact.count !== cities.length) {
+    throw new Error("cities.json count does not match cities.length");
+  }
 
   const cityById = new Map<string, City>();
   for (const city of cities) {
@@ -81,26 +92,20 @@ export function loadArtifacts(): Artifacts {
   }
 
   if (goldenCases.caseCount !== goldenCases.cases.length) {
-    throw new Error("golden_cases.json caseCount does not match cases.length");
+    throw new Error("golden_cases_rules.json caseCount does not match cases.length");
+  }
+  if (climate.dataset.cities !== cities.length) {
+    throw new Error(
+      `climate_model.json covers ${climate.dataset.cities} cities but cities.json has ${cities.length}`,
+    );
+  }
+  if (rules.dataset.cities !== cities.length) {
+    throw new Error(
+      `association_rules_model.json covers ${rules.dataset.cities} cities but cities.json has ${cities.length}`,
+    );
   }
 
-  for (const meta of CITY_TYPES) {
-    const profile = typeProfiles.types.find((type) => type.id === meta.id);
-    if (!profile) throw new Error(`Missing type profile for type ${meta.id}`);
-    if (profile.name !== meta.name) {
-      throw new Error(
-        `Type name mismatch for type ${meta.id}: artifact "${profile.name}" vs shared "${meta.name}"`,
-      );
-    }
-  }
-
-  for (const city of cities) {
-    if (!typeProfiles.types.some((type) => type.id === city.typeId)) {
-      throw new Error(`City ${city.city} references unknown type ${city.typeId}`);
-    }
-  }
-
-  cache = { cities, cityById, typeProfiles, metrics, goldenCases };
+  cache = { cities, cityById, rules, climate, goldenCases };
   return cache;
 }
 

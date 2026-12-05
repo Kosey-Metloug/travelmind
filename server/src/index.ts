@@ -12,6 +12,8 @@ const server = app.listen(env.port, () => {
       port: env.port,
       env: env.nodeEnv,
       cities: artifacts.cities.length,
+      rules: artifacts.rules.rules.length,
+      climateRules: artifacts.climate.rules.length,
       goldenCases: artifacts.goldenCases.cases.length,
       artifactsDir: env.artifactsDir,
     },

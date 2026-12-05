@@ -1,183 +1,179 @@
-import type { CitySummary } from "./index";
+import type {
+  CityClimateBands,
+  ClimateBands,
+  ClimateFeature,
+  MonthlyTemp,
+  Rating,
+  Weather,
+} from "./index";
 
-export const CLIMATE_NOISE_ID = -1;
+export interface ClimateRulesQuery {
+  feature?: ClimateFeature;
+  label?: string;
+  consequent?: Rating | "budget";
+  minLift?: number;
+  maxQ?: number;
+  sort?: "lift" | "confidence" | "support" | "qValue";
+  order?: "asc" | "desc";
+  page?: number;
+  pageSize?: number;
+}
 
-export interface ClimateCluster {
-  id: number;
-  name: string;
-  size: number;
+export interface ClimateBand {
+  feature: ClimateFeature;
+  label: string;
+  item: string;
+  lower: number | null;
+  upper: number | null;
+  text: string;
+  count: number;
   share: number;
-  meanCurve: number[];
-  minCurve: number[];
-  maxCurve: number[];
-  avgMean: number;
-  avgRange: number;
-  regions: Record<string, number>;
-  typicalCities: Array<{ id: string; city: string; country: string }>;
 }
 
-export type BestMonths = Record<"hot" | "warm" | "mild" | "cool", number[]>;
-
-export interface CityClimate {
-  climateId: number;
-  climateName: string;
-  isNoise: boolean;
-  seasonality: number;
-  seasonalityNorm: number;
-  bestMonths: BestMonths;
-}
-
-export interface ClimateCrosstab {
-  travelTypes: number[];
-  climateIds: number[];
-  counts: number[][];
-  rowShare: number[][];
-}
-
-export interface ClimateOverviewResponse {
-  algorithm: string;
-  params: { eps: number; minSamples: number };
-  clusters: ClimateCluster[];
-  noise: {
-    size: number;
-    share: number;
-    cities: ClimateCluster["typicalCities"];
+export interface ClimateBandResponse {
+  model: string;
+  version: number;
+  dataset: { cities: number; ratings: number; budgetLevels: number };
+  thresholds: {
+    hotMonthC: number;
+    coldMonthC: number;
+    highRatingThreshold: number;
+    alpha: number;
   };
-  crosstab: ClimateCrosstab;
-  cities: Record<string, CityClimate>;
+  features: ClimateFeature[];
+  bands: ClimateBand[];
 }
 
-export interface ClimateDetailResponse {
-  cluster: ClimateCluster;
-  cities: CitySummary[];
+export interface ClimateRuleAntecedent {
+  item: string;
+  feature: ClimateFeature;
+  label: string;
+  text: string;
 }
 
-export interface CityClimateResponse extends CityClimate {
-  cityId: string;
+export interface ClimateRuleConsequent {
+  kind: "rating" | "budget";
+  item: string;
+  label: string;
+  text: string;
 }
 
-// --------------------------------------------------------------------- metrics
-// Typed view of `data/processed/climate_metrics.json`, used by the methodology page.
-
-export interface ClimateKMeansRow {
-  k: number;
-  kmeansSilhouette: number;
-  kmeansDaviesBouldin: number;
-  kmeansInertia: number;
-  wardSilhouette: number;
-  wardDaviesBouldin: number;
+export interface ClimateRule {
+  antecedent: ClimateRuleAntecedent;
+  consequent: ClimateRuleConsequent;
+  count: number;
+  support: number;
+  confidence: number;
+  lift: number;
+  leverage: number;
+  pValue: number;
+  qValue: number;
 }
 
-export interface ClimateDbscanRow {
-  eps: number;
-  minSamples: number;
-  clusters: number;
-  noise: number;
-  noiseShare: number;
-  largest: number;
-  largestShare: number;
-  silhouette: number | null;
+export interface ClimateRulesResponse {
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  items: ClimateRule[];
 }
 
-export interface ClimateAttempt {
-  name: string;
-  features: string[];
-  passing: number;
-  bestPassing: ClimateDbscanRow | null;
-  note: string;
-}
-
-export interface ClimateBestKMeans {
-  bestK: number;
-  silhouette: number;
-  daviesBouldin: number;
-}
-
-export interface ClimateFeatureSetSummary {
-  features: string[];
-  note: string;
+export interface ClimateGridRow {
+  minSupport: number;
+  minConfidence: number;
+  minLift: number;
+  minCount: number;
+  pairsTested: number;
+  rules: number;
+  coverage: number;
+  meanLift: number;
+  maxQ: number;
+  eligible: boolean;
+  stability: { runs: number; mean: number; min: number; max: number } | null;
 }
 
 export interface ClimateMetricsResponse {
-  generatedAt: string;
-  sklearnVersion: string;
-  pythonVersion: string;
+  model: string;
+  version: number;
   seed: number;
-  dataset: {
-    cities: number;
-    missingTemperatureCells: number;
-    yearMeanMin: number;
-    yearMeanMax: number;
-    citiesBelowMinus5: number;
-    citiesAbove32: number;
+  versions: Record<string, string>;
+  dataset: { cities: number; ratings: number; budgetLevels: number };
+  thresholds: {
+    hotMonthC: number;
+    coldMonthC: number;
+    highRatingThreshold: number;
+    alpha: number;
   };
-  featureSets: {
-    compactSix: ClimateFeatureSetSummary;
-    compactFour: ClimateFeatureSetSummary;
-    rawCurves: ClimateFeatureSetSummary;
+  bands: ClimateBand[];
+  bandsSpec: Record<ClimateFeature, Array<{ label: string; lower: number | null; upper: number | null }>>;
+  grid: ClimateGridRow[];
+  selection: {
+    minSupport: number;
+    minConfidence: number;
+    minLift: number;
+    minCount: number;
+    rules: number;
+    coverage: number;
+    meanLift: number;
+    criterion: string;
   };
-  kmeansWard: ClimateKMeansRow[];
-  dbscanGrid: ClimateDbscanRow[];
-  kDistance: {
-    minSamples: number;
-    distances: number[];
-    quantiles: Record<string, number>;
+  significance: {
+    test: string;
+    correction: string;
+    alpha: number;
+    pairsTested: number;
+    rulesKept: number;
+    maxQ: number;
   };
-  selectionRule: string[];
-  chosen: {
-    eps: number;
-    minSamples: number;
-    clusters: number;
-    noise: number;
-    noiseShare: number;
-    largestShare: number;
-    silhouette: number;
-    reason: string;
-  };
-  attempts: ClimateAttempt[];
-  stability: {
-    subsamples: number;
-    fraction: number;
-    scores: number[];
-    mean: number;
-    worst: number;
-  };
-  featureSetComparison: {
-    compactSix: ClimateBestKMeans;
-    compactFour: ClimateBestKMeans;
-    rawCurves: ClimateBestKMeans;
-    hemisphereMix: Array<{
-      cluster: number;
-      northern: number;
-      southern: number;
-      northernShare: number;
-    }>;
+  stability: { runs: number; mean: number; min: number; max: number };
+  coverage: number;
+  rules: ClimateRule[];
+  features: ClimateFeature[];
+}
+
+export interface CityClimateResponse {
+  cityId: string;
+  city: string;
+  country: string;
+  region: string;
+  bands: CityClimateBands;
+  seasonality: number;
+  bestMonths: Record<Weather, number[]>;
+  temps: MonthlyTemp[];
+  rules: ClimateRule[];
+  months: Array<{ month: number; avg: number; max: number; min: number }>;
+}
+
+export interface ClimateFinderRequest {
+  bands?: ClimateBands;
+  month?: number;
+  temp?: Weather;
+  minLift?: number;
+  n?: number;
+}
+
+export interface ClimateFinderCity {
+  id: string;
+  city: string;
+  country: string;
+  region: string;
+  latitude: number;
+  longitude: number;
+  bands: CityClimateBands;
+  score: number;
+  bestMonths: Record<Weather, number[]>;
+  temps: MonthlyTemp[];
+  matchedRules: ClimateRule[];
+}
+
+export interface ClimateFinderResponse {
+  results: ClimateFinderCity[];
+  rules: ClimateRule[];
+  explanation: {
+    bands: ClimateBands;
+    month: number | null;
+    temp: Weather | null;
+    total: number;
     note: string;
   };
-  clusterSanity: Array<{
-    id: number;
-    name: string;
-    size: number;
-    meanLatitude: number;
-    minLatitude: number;
-    maxLatitude: number;
-    avgMean: number;
-    avgRange: number;
-    regions: Record<string, number>;
-  }>;
-  crosstab: ClimateCrosstab & {
-    chiSquare: number;
-    dof: number;
-    pValue: number;
-  };
-  climate_golden: Array<{
-    cityId: string;
-    city: string;
-    country: string;
-    climateId: number;
-    climateName: string;
-    isNoise: boolean;
-    seasonality: number;
-    bestMonths: BestMonths;
-  }>;
 }

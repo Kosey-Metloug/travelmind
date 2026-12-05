@@ -1,6 +1,4 @@
 import {
-  TYPE_BY_ID,
-  TYPE_BY_SLUG,
   regionLabel,
   type City,
   type CityListResponse,
@@ -23,9 +21,9 @@ function searchText(city: City): string {
       city.country,
       city.region,
       regionLabel(city.region),
-      city.typeName,
       city.budgetLevel,
       city.shortDescription,
+      ...Object.values(city.climate.bands),
     ].join(" "),
   );
 }
@@ -38,19 +36,10 @@ function getSearchIndex(): Map<string, string> {
 }
 
 export function toSummary(city: City): CitySummary {
-  const { temps: _temps, idealDurations: _durations, margin: _margin, unusual: _unusual, ...summary } =
-    city;
+  const { temps: _temps, idealDurations: _durations, ...summary } = city;
   void _temps;
   void _durations;
-  void _margin;
-  void _unusual;
   return summary;
-}
-
-function resolveTypeId(value: string): number | null {
-  if (value in TYPE_BY_SLUG) return TYPE_BY_SLUG[value]!.id;
-  if (/^[0-3]$/.test(value)) return Number(value);
-  return null;
 }
 
 function sortValue(city: City, sort: CitySort): string | number {
@@ -61,26 +50,24 @@ function sortValue(city: City, sort: CitySort): string | number {
       return normalise(regionLabel(city.region));
     case "budget":
       return city.budgetNum;
-    case "type":
-      return city.typeId;
+    case "mean":
+      return city.tempYear;
     case "city":
       return normalise(city.city);
   }
 }
 
 export function listCities(query: CityQueryInput): CityListResponse {
-  const artifacts = getArtifacts();
+  const { cities } = getArtifacts();
   const index = getSearchIndex();
   const search = query.search ? normalise(query.search) : null;
-  const typeId = query.type ? resolveTypeId(query.type) : null;
-  if (query.type && typeId === null) {
-    throw new NotFoundError(`Unknown city type "${query.type}"`);
-  }
 
-  let filtered = artifacts.cities.filter((city) => {
+  let filtered = cities.filter((city) => {
     if (query.region && city.region !== query.region) return false;
     if (query.budget && city.budgetLevel !== query.budget) return false;
-    if (typeId !== null && city.typeId !== typeId) return false;
+    if (query.band && query.bandValue && city.climate.bands[query.band] !== query.bandValue) {
+      return false;
+    }
     if (search) {
       const haystack = index.get(city.id) ?? "";
       if (!haystack.includes(search)) return false;
@@ -107,13 +94,7 @@ export function listCities(query: CityQueryInput): CityListResponse {
   const start = (query.page - 1) * query.pageSize;
   const items = filtered.slice(start, start + query.pageSize).map(toSummary);
 
-  return {
-    items,
-    page: query.page,
-    pageSize: query.pageSize,
-    total,
-    totalPages,
-  };
+  return { items, page: query.page, pageSize: query.pageSize, total, totalPages };
 }
 
 export function getCity(id: string): City {
@@ -124,8 +105,4 @@ export function getCity(id: string): City {
 
 export function allCities(): City[] {
   return getArtifacts().cities;
-}
-
-export function cityTypeMeta(typeId: number) {
-  return TYPE_BY_ID[typeId];
 }

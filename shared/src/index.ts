@@ -15,25 +15,25 @@ export type Rating = (typeof RATINGS)[number];
 export const BUDGET_LEVELS = ["Budget", "Mid-range", "Luxury"] as const;
 export type BudgetLevel = (typeof BUDGET_LEVELS)[number];
 
-export const WEATHER_OPTIONS = ["hot", "warm", "mild", "cool"] as const;
-export type Weather = (typeof WEATHER_OPTIONS)[number];
-
-export const TEMP_IDEAL: Record<Weather, number> = {
-  hot: 29,
-  warm: 25,
-  mild: 20,
-  cool: 12,
-};
-
 export const BUDGET_NUM: Record<BudgetLevel, number> = {
   Budget: 0,
   "Mid-range": 1,
   Luxury: 2,
 };
 
-export const DEFAULT_TOLERANCE = 0.3;
+export const WEATHER_OPTIONS = ["hot", "warm", "mild", "cool"] as const;
+export type Weather = (typeof WEATHER_OPTIONS)[number];
+
+export const TEMP_IDEAL: Record<Weather, number> = {
+  hot: 28,
+  warm: 22,
+  mild: 16,
+  cool: 9,
+};
+
 export const DEFAULT_N = 5;
 export const MAX_N = 20;
+export const HIGH_RATING_THRESHOLD = 4;
 
 export interface RatingMeta {
   id: Rating;
@@ -42,55 +42,19 @@ export interface RatingMeta {
 }
 
 export const RATING_META: readonly RatingMeta[] = [
-  {
-    id: "culture",
-    label: "Culture",
-    description: "Museums, history and local traditions",
-  },
-  {
-    id: "adventure",
-    label: "Adventure",
-    description: "Adrenaline, trails and active days",
-  },
-  {
-    id: "nature",
-    label: "Nature",
-    description: "Landscapes, wildlife and the outdoors",
-  },
-  {
-    id: "beaches",
-    label: "Beaches",
-    description: "Sand, swimming and the sea",
-  },
-  {
-    id: "nightlife",
-    label: "Nightlife",
-    description: "Bars, music and late nights",
-  },
-  {
-    id: "cuisine",
-    label: "Cuisine",
-    description: "Food markets and memorable meals",
-  },
-  {
-    id: "wellness",
-    label: "Wellness",
-    description: "Rest, spas and slow recovery",
-  },
-  {
-    id: "urban",
-    label: "Urban",
-    description: "Big-city energy and convenience",
-  },
-  {
-    id: "seclusion",
-    label: "Seclusion",
-    description: "Quiet, space and fewer crowds",
-  },
+  { id: "culture", label: "Culture", description: "Museums, history and local traditions" },
+  { id: "adventure", label: "Adventure", description: "Adrenaline, trails and active days" },
+  { id: "nature", label: "Nature", description: "Landscapes, wildlife and the outdoors" },
+  { id: "beaches", label: "Beaches", description: "Sand, swimming and the sea" },
+  { id: "nightlife", label: "Nightlife", description: "Bars, music and late nights" },
+  { id: "cuisine", label: "Cuisine", description: "Food markets and memorable meals" },
+  { id: "wellness", label: "Wellness", description: "Rest, spas and slow recovery" },
+  { id: "urban", label: "Urban", description: "Big-city energy and convenience" },
+  { id: "seclusion", label: "Seclusion", description: "Quiet, space and fewer crowds" },
 ];
 
 export const RATING_LABEL: Record<Rating, string> = Object.fromEntries(
-  RATING_META.map((r) => [r.id, r.label]),
+  RATING_META.map((rating) => [rating.id, rating.label]),
 ) as Record<Rating, string>;
 
 export interface MonthOption {
@@ -114,77 +78,88 @@ export const MONTHS: readonly MonthOption[] = [
   { value: 12, label: "December", short: "Dec" },
 ];
 
-export const WEATHER_META: Record<
-  Weather,
-  { label: string; description: string; ideal: number }
-> = {
-  hot: { label: "Hot", description: "Around 29 °C", ideal: 29 },
-  warm: { label: "Warm", description: "Around 25 °C", ideal: 25 },
-  mild: { label: "Mild", description: "Around 20 °C", ideal: 20 },
-  cool: { label: "Cool", description: "Around 12 °C", ideal: 12 },
+export const WEATHER_META: Record<Weather, { label: string; description: string; ideal: number }> = {
+  hot: { label: "Hot", description: "Around 28 °C", ideal: 28 },
+  warm: { label: "Warm", description: "Around 22 °C", ideal: 22 },
+  mild: { label: "Mild", description: "Around 16 °C", ideal: 16 },
+  cool: { label: "Cool", description: "Around 9 °C", ideal: 9 },
 };
 
-export interface CityTypeMeta {
-  id: number;
-  slug: string;
-  name: string;
-  shortName: string;
-  color: string;
-  description: string;
-  tagline: string;
+// ------------------------------------------------------------------ climate bands
+
+export const CLIMATE_FEATURES = ["mean", "range", "hot_months", "cold_months"] as const;
+export type ClimateFeature = (typeof CLIMATE_FEATURES)[number];
+
+export interface ClimateBandMeta {
+  label: string;
+  text: string;
 }
 
-/** One canonical colour per city type, reused in badges, charts and the map. */
-export const CITY_TYPES: readonly CityTypeMeta[] = [
-  {
-    id: 0,
-    slug: "wild-nature",
-    name: "Wild nature and adventure escapes",
-    shortName: "Wild nature",
-    color: "#3F7D58",
-    tagline: "Where the landscape leads",
-    description:
-      "Big landscapes, trails and silence. For travellers who want the outdoors to be the main event, with small towns and raw scenery instead of crowds.",
-  },
-  {
-    id: 1,
-    slug: "lively-culture",
-    name: "Lively culture, food and nightlife cities",
-    shortName: "Lively culture",
-    color: "#C0563F",
-    tagline: "Cities with a pulse",
-    description:
-      "Museums, markets, restaurants and a reason to stay out late. These cities reward curiosity with dense culture, strong food scenes and after-dark energy.",
-  },
-  {
-    id: 2,
-    slug: "calm-heritage",
-    name: "Calm heritage towns",
-    shortName: "Calm heritage",
-    color: "#A67C2E",
-    tagline: "A gentler rhythm",
-    description:
-      "Slow mornings, old streets and a gentler pace. Places to wander without a checklist, where heritage and everyday life sit comfortably together.",
-  },
-  {
-    id: 3,
-    slug: "coastal-island",
-    name: "Coastal and island getaways",
-    shortName: "Coastal escapes",
-    color: "#2E7C9B",
-    tagline: "Follow the water",
-    description:
-      "Salt air, beaches and island time. Coastal cities where the itinerary gives way to the water, long lunches and an unhurried sense of escape.",
-  },
-];
+export interface ClimateFeatureMeta {
+  id: ClimateFeature;
+  label: string;
+  short: string;
+  unit: string;
+  description: string;
+  bands: readonly ClimateBandMeta[];
+}
 
-export const TYPE_BY_ID: Record<number, CityTypeMeta> = Object.fromEntries(
-  CITY_TYPES.map((t) => [t.id, t]),
-) as Record<number, CityTypeMeta>;
+export const CLIMATE_FEATURE_META: Record<ClimateFeature, ClimateFeatureMeta> = {
+  mean: {
+    id: "mean",
+    label: "Yearly mean temperature",
+    short: "Mean",
+    unit: "°C",
+    description: "The average of the twelve monthly means.",
+    bands: [
+      { label: "cold", text: "below 10 °C" },
+      { label: "cool", text: "10 to 13 °C" },
+      { label: "mild", text: "13 to 22 °C" },
+      { label: "hot", text: "22 °C or more" },
+    ],
+  },
+  range: {
+    id: "range",
+    label: "Annual temperature range",
+    short: "Range",
+    unit: "°C",
+    description: "Warmest monthly mean minus coldest monthly mean.",
+    bands: [
+      { label: "low", text: "below 10 °C" },
+      { label: "medium", text: "10 to 24 °C" },
+      { label: "high", text: "24 °C or more" },
+    ],
+  },
+  hot_months: {
+    id: "hot_months",
+    label: "Months at 25 °C or more",
+    short: "Hot months",
+    unit: "months",
+    description: "How many months have a mean of at least 25 °C.",
+    bands: [
+      { label: "none", text: "no month at 25 °C or more" },
+      { label: "some", text: "1 to 4 months at 25 °C or more" },
+      { label: "many", text: "5 or more months at 25 °C or more" },
+    ],
+  },
+  cold_months: {
+    id: "cold_months",
+    label: "Months at 10 °C or less",
+    short: "Cold months",
+    unit: "months",
+    description: "How many months have a mean of at most 10 °C.",
+    bands: [
+      { label: "none", text: "no month at 10 °C or less" },
+      { label: "some", text: "1 to 3 months at 10 °C or less" },
+      { label: "many", text: "4 or more months at 10 °C or less" },
+    ],
+  },
+};
 
-export const TYPE_BY_SLUG: Record<string, CityTypeMeta> = Object.fromEntries(
-  CITY_TYPES.map((t) => [t.slug, t]),
-);
+export type ClimateBands = Partial<Record<ClimateFeature, string>>;
+export type CityClimateBands = Record<ClimateFeature, string>;
+
+// ------------------------------------------------------------------ regions
 
 export const REGIONS = [
   "africa",
@@ -212,11 +187,7 @@ export function regionLabel(region: string): string {
   return REGION_LABELS[region as Region] ?? region.replaceAll("_", " ");
 }
 
-export const TYPE_COLORS: Record<number, string> = Object.fromEntries(
-  CITY_TYPES.map((t) => [t.id, t.color]),
-) as Record<number, string>;
-
-// ------------------------------------------------------------------ API types
+// ------------------------------------------------------------------ catalogue types
 
 export type CityRatings = Record<Rating, number>;
 
@@ -227,9 +198,11 @@ export interface MonthlyTemp {
   min: number;
 }
 
-export interface PcaPoint {
-  x: number;
-  y: number;
+export interface CityClimateInfo {
+  bands: CityClimateBands;
+  seasonality: number;
+  seasonalityNorm: number;
+  bestMonths: Record<Weather, number[]>;
 }
 
 export interface City {
@@ -247,45 +220,34 @@ export interface City {
   temps: MonthlyTemp[];
   tempYear: number;
   tempRange: number;
-  cluster: number;
-  typeId: number;
-  typeName: string;
-  distOwn: number;
-  margin: number;
-  unusual: number;
-  pca: PcaPoint;
+  climate: CityClimateInfo;
 }
 
-export type CitySummary = Omit<
-  City,
-  "temps" | "idealDurations" | "margin" | "unusual"
->;
+export type CitySummary = Omit<City, "temps" | "idealDurations">;
 
-export interface CityTypeProfile {
-  id: number;
-  name: string;
-  size: number;
-  share: number;
-  profile: CityRatings;
-  averageBudgetNum: number;
-  budgetMix: Record<BudgetLevel, number>;
-  averageTempYear: number;
-  typicalCities: Array<{
-    id: string;
-    city: string;
-    country: string;
-    distOwn: number;
-  }>;
+export type CitySort = "city" | "country" | "region" | "budget" | "mean";
+
+export interface CityQuery {
+  region?: string;
+  budget?: BudgetLevel;
+  search?: string;
+  band?: ClimateFeature;
+  bandValue?: string;
+  page?: number;
+  pageSize?: number;
+  sort?: CitySort;
+  order?: "asc" | "desc";
 }
 
-export interface TypeProfilesResponse {
-  typeNames: Record<string, string>;
-  types: CityTypeProfile[];
+export interface Pagination {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
 }
 
-export interface TypeDetailResponse {
-  type: CityTypeProfile;
-  cities: CitySummary[];
+export interface CityListResponse extends Pagination {
+  items: CitySummary[];
 }
 
 export interface DatasetStats {
@@ -308,43 +270,55 @@ export interface MetaResponse {
   budgets: Array<{ value: BudgetLevel; label: string; num: number }>;
   months: MonthOption[];
   weather: Array<{ value: Weather; label: string; description: string; ideal: number }>;
-  types: CityTypeMeta[];
+  regions: Array<{ value: string; label: string }>;
   stats: DatasetStats;
   model: {
     algorithm: string;
-    k: number;
-    seed: number;
-    features: Rating[];
-    toleranceDefault: number;
-    nDefault: number;
-    sklearnVersion: string;
+    minSupport: number;
+    minConfidence: number;
+    highRatingThreshold: number;
+    rules: number;
+    itemsets: number;
+    configurations: number;
+    f1: number;
+    coverage: number;
+    lift: number;
     goldenCases: number;
+    climate: {
+      rules: number;
+      pairsTested: number;
+      stability: number;
+      coverage: number;
+      alpha: number;
+    };
   };
 }
 
-export interface ScorePart {
-  weight: number;
-  raw: number;
-  weighted: number;
+// ------------------------------------------------------------------ recommender types
+
+export interface RuleFired {
+  antecedent: string[];
+  consequent: string[];
+  support: number;
+  confidence: number;
+  lift: number;
+  overlap: string[];
 }
 
-export interface RecommendBreakdown {
-  totalWeight: number;
-  scoreRaw: number;
-  interests: ScorePart & { distance: number };
-  budget: (ScorePart & { diff: number }) | null;
-  weather: (ScorePart & { tempInMonth: number | null; ideal: number; mode?: "month" | "best-months" }) | null;
-}
-
-export interface RecommendationClimate {
-  climateId: number;
-  climateName: string;
-  isNoise: boolean;
-  fit?: number;
-  bestMonths?: number[];
+export interface RecommendComponents {
+  interests: { weight: number; distance: number; raw: number };
+  rules: { weight: number; raw: number; fired: number };
+  budget: { weight: number; raw: number } | null;
+  weather: {
+    weight: number;
+    raw: number;
+    mode: "month" | "best-months";
+    month: number | null;
+  } | null;
 }
 
 export interface Recommendation {
+  rank: number;
   id: string;
   city: string;
   country: string;
@@ -353,220 +327,107 @@ export interface Recommendation {
   latitude: number;
   longitude: number;
   budgetLevel: BudgetLevel;
-  typeId: number;
-  typeName: string;
   score: number;
-  tempInMonth: number | null;
-  rankInType: number;
-  distOwn: number;
   ratings: CityRatings;
   idealDurations: string[];
-  pca: PcaPoint;
-  breakdown: RecommendBreakdown;
-  climate?: RecommendationClimate;
+  temps: MonthlyTemp[];
+  climate: CityClimateInfo;
+  components: RecommendComponents;
+  firedRules: RuleFired[];
+  matchedInterests: Rating[];
 }
-
-export type RecommendationTypeOrigin = "interests";
-
-export interface TypeUsed {
-  id: number;
-  name: string;
-  quality: number;
-}
-
-export interface TypeQuality extends TypeUsed {
-  chosen: boolean;
-}
-
-export type RecommendEngine = "v1" | "v2";
 
 export interface RecommendRequest {
   interests: Partial<Record<Rating, number>>;
   budget?: BudgetLevel;
   month?: number;
   temp?: Weather;
-  climate?: number;
-  engine?: RecommendEngine;
+  climate?: ClimateBands;
   n?: number;
-  tolerance?: number;
-}
-
-export interface RecommendGate {
-  v1Types: number[];
 }
 
 export interface RecommendResponse {
   results: Recommendation[];
-  typesUsed: TypeUsed[];
-  typeQualities: TypeQuality[];
   explanation: {
-    totalWeight: number;
-    tolerance: number;
     n: number;
-    bestQuality: number;
+    highRatingThreshold: number;
     budgetApplied: boolean;
     weatherApplied: boolean;
     month: number | null;
     temp: Weather | null;
+    climate: ClimateBands;
+    totalWeight: number;
     formula: string;
   };
   warnings: string[];
-  engine?: RecommendEngine;
-  mode?: "month" | "best-months" | null;
-  gate?: RecommendGate;
 }
 
-export type CitySort = "city" | "country" | "region" | "budget" | "type";
+// ------------------------------------------------------------------ model types
 
-export interface CityQuery {
-  region?: string;
-  budget?: BudgetLevel;
-  type?: string;
-  search?: string;
+export interface RuleConfigRow {
+  algorithm: string;
+  min_support: number;
+  min_confidence: number;
+  high_threshold: number;
+  frequent_itemsets: number;
+  rules: number;
+  coverage: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  lift: number;
+}
+
+export interface RulesMetricsResponse {
+  model: string;
+  version: number;
+  algorithm: string;
+  parameters: {
+    minSupport: number;
+    minConfidence: number;
+    highRatingThreshold: number;
+  };
+  dataset: { cities: number; items: number };
+  selectionMetrics: {
+    coverage: number;
+    precision: number;
+    recall: number;
+    f1: number;
+    lift: number;
+  };
+  selectionCriterion: string;
+  configurations: RuleConfigRow[];
+  selected: RuleConfigRow;
+  itemsets: number;
+  rulesCount: number;
+  recommender: {
+    weights: Record<string, number>;
+    budgetUnderPenalty: number;
+    budgetOverPenalty: number;
+    tempTolerance: number;
+    maxFiredRules: number;
+  };
+}
+
+export interface RuleItem {
+  antecedent: string[];
+  consequent: string[];
+  support: number;
+  confidence: number;
+  lift: number;
+}
+
+export interface ModelRulesQuery {
+  rating?: Rating;
+  minLift?: number;
+  sort?: "lift" | "confidence" | "support";
+  order?: "asc" | "desc";
   page?: number;
   pageSize?: number;
-  sort?: CitySort;
-  order?: "asc" | "desc";
 }
 
-export interface Pagination {
-  page: number;
-  pageSize: number;
-  total: number;
-  totalPages: number;
-}
-
-export interface CityListResponse extends Pagination {
-  items: CitySummary[];
-}
-
-export interface ModelMetricRow {
-  k: number;
-  kmeansSilhouette: number;
-  hierarchicalSilhouette: number;
-  kmeansDaviesBouldin: number;
-  hierarchicalDaviesBouldin: number;
-  kmeansInertia: number;
-}
-
-export interface AllFeaturesMetricRow {
-  k: number;
-  kmeansSilhouette: number;
-  hierarchicalSilhouette: number;
-  gmmSilhouette: number;
-  kmeansDaviesBouldin: number;
-  hierarchicalDaviesBouldin: number;
-  gmmDaviesBouldin: number;
-  gmmBic: number;
-}
-
-export interface BorderlineCity {
-  id: string;
-  city: string;
-  country: string;
-  typeId: number;
-  typeName: string;
-  margin: number;
-}
-
-export interface UnusualCity {
-  id: string;
-  city: string;
-  country: string;
-  typeId: number;
-  typeName: string;
-  unusual: number;
-}
-
-export interface ModelMetrics {
-  generatedAt: string;
-  sklearnVersion: string;
-  pythonVersion: string;
-  seed: number;
-  dataset: DatasetStats;
-  dataQuality: {
-    rows: number;
-    columns: number;
-    duplicateIds: number;
-    duplicateCityCountry: number;
-    duplicateCityNames: number;
-    citiesWithMissingTemperatures: number;
-    invalidTemperatureJson: number;
-    invalidIdealDurations: number;
-    ratingsOutOfRange: number;
-    unknownBudgetLevels: number;
-    invalidCoordinates: number;
-    missingValues: number;
-    idealDurationVocabulary: Record<string, number>;
-    note: string;
-  };
-  finalFeatureSet: {
-    features: Rating[];
-    rows: ModelMetricRow[];
-    inertia: Array<{ k: number; inertia: number }>;
-    note: string;
-  };
-  exploratoryAllFeatures: {
-    features: string[];
-    rows: AllFeaturesMetricRow[];
-    note: string;
-  };
-  stability: {
-    metric: string;
-    seeds: number[];
-    scores: number[];
-    mean: number;
-    worst: number;
-  };
-  pca: {
-    explainedVarianceRatio: number[];
-    cumulative: number[];
-    explainedVariance2d: number[];
-  };
-  correlation: {
-    labels: Rating[];
-    matrix: number[][];
-  };
-  ratingDistributions: Record<Rating, Record<string, number>>;
-  clusterSizes: Array<{ id: number; name: string; size: number }>;
-  kSelection: {
-    chosenK: number;
-    bestSilhouetteK: number;
-    bestSilhouette: number;
-    chosenSilhouette: number;
-    chosenDaviesBouldin: number;
-    note: string;
-  };
-  borderline: BorderlineCity[];
-  unusual: UnusualCity[];
-}
-
-export interface ProjectionPoint {
-  id: string;
-  city: string;
-  country: string;
-  region: string;
-  budgetLevel: BudgetLevel;
-  typeId: number;
-  typeName: string;
-  x: number;
-  y: number;
-  latitude: number;
-  longitude: number;
-  distOwn: number;
-}
-
-export interface ProjectionResponse {
-  points: ProjectionPoint[];
-  explainedVariance: number[];
-}
-
-export interface BorderlineResponse {
-  items: BorderlineCity[];
-}
-
-export interface UnusualResponse {
-  items: UnusualCity[];
+export interface RulesResponse extends Pagination {
+  items: RuleItem[];
 }
 
 export interface ApiErrorBody {
@@ -584,9 +445,9 @@ export interface HealthResponse {
   timestamp: string;
   artifacts: {
     cities: number;
-    types: number;
+    rules: number;
+    climateRules: number;
     goldenCases: number;
-    metricsLoaded: boolean;
   };
 }
 
