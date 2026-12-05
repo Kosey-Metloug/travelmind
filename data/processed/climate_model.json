@@ -1,0 +1,1163 @@
+{
+  "model": "climate_bands_rules",
+  "version": 2,
+  "seed": 42,
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.16.3"
+  },
+  "dataset": {
+    "cities": 560,
+    "ratings": 9,
+    "budgetLevels": 3
+  },
+  "thresholds": {
+    "hotMonthC": 25.0,
+    "coldMonthC": 10.0,
+    "highRatingThreshold": 4,
+    "alpha": 0.05
+  },
+  "bands": [
+    {
+      "feature": "mean",
+      "label": "cold",
+      "item": "mean=cold",
+      "lower": null,
+      "upper": 10.0,
+      "text": "yearly mean below 10 °C",
+      "count": 71,
+      "share": 0.126786
+    },
+    {
+      "feature": "mean",
+      "label": "cool",
+      "item": "mean=cool",
+      "lower": 10.0,
+      "upper": 13.0,
+      "text": "yearly mean 10 to 13 °C",
+      "count": 86,
+      "share": 0.153571
+    },
+    {
+      "feature": "mean",
+      "label": "mild",
+      "item": "mean=mild",
+      "lower": 13.0,
+      "upper": 22.0,
+      "text": "yearly mean 13 to 22 °C",
+      "count": 218,
+      "share": 0.389286
+    },
+    {
+      "feature": "mean",
+      "label": "hot",
+      "item": "mean=hot",
+      "lower": 22.0,
+      "upper": null,
+      "text": "yearly mean 22 °C or more",
+      "count": 185,
+      "share": 0.330357
+    },
+    {
+      "feature": "range",
+      "label": "low",
+      "item": "range=low",
+      "lower": null,
+      "upper": 10.0,
+      "text": "annual range below 10 °C",
+      "count": 221,
+      "share": 0.394643
+    },
+    {
+      "feature": "range",
+      "label": "medium",
+      "item": "range=medium",
+      "lower": 10.0,
+      "upper": 24.0,
+      "text": "annual range 10 to 24 °C",
+      "count": 282,
+      "share": 0.503571
+    },
+    {
+      "feature": "range",
+      "label": "high",
+      "item": "range=high",
+      "lower": 24.0,
+      "upper": null,
+      "text": "annual range 24 °C or more",
+      "count": 57,
+      "share": 0.101786
+    },
+    {
+      "feature": "hot_months",
+      "label": "none",
+      "item": "hot_months=none",
+      "lower": null,
+      "upper": 1.0,
+      "text": "no month at 25 °C or more",
+      "count": 262,
+      "share": 0.467857
+    },
+    {
+      "feature": "hot_months",
+      "label": "some",
+      "item": "hot_months=some",
+      "lower": 1.0,
+      "upper": 5.0,
+      "text": "1 to 4 months at 25 °C or more",
+      "count": 128,
+      "share": 0.228571
+    },
+    {
+      "feature": "hot_months",
+      "label": "many",
+      "item": "hot_months=many",
+      "lower": 5.0,
+      "upper": null,
+      "text": "5 or more months at 25 °C or more",
+      "count": 170,
+      "share": 0.303571
+    },
+    {
+      "feature": "cold_months",
+      "label": "none",
+      "item": "cold_months=none",
+      "lower": null,
+      "upper": 1.0,
+      "text": "no month at 10 °C or less",
+      "count": 295,
+      "share": 0.526786
+    },
+    {
+      "feature": "cold_months",
+      "label": "some",
+      "item": "cold_months=some",
+      "lower": 1.0,
+      "upper": 4.0,
+      "text": "1 to 3 months at 10 °C or less",
+      "count": 68,
+      "share": 0.121429
+    },
+    {
+      "feature": "cold_months",
+      "label": "many",
+      "item": "cold_months=many",
+      "lower": 4.0,
+      "upper": null,
+      "text": "4 or more months at 10 °C or less",
+      "count": 197,
+      "share": 0.351786
+    }
+  ],
+  "bandsSpec": {
+    "mean": [
+      {
+        "label": "cold",
+        "lower": null,
+        "upper": 10.0
+      },
+      {
+        "label": "cool",
+        "lower": 10.0,
+        "upper": 13.0
+      },
+      {
+        "label": "mild",
+        "lower": 13.0,
+        "upper": 22.0
+      },
+      {
+        "label": "hot",
+        "lower": 22.0,
+        "upper": null
+      }
+    ],
+    "range": [
+      {
+        "label": "low",
+        "lower": null,
+        "upper": 10.0
+      },
+      {
+        "label": "medium",
+        "lower": 10.0,
+        "upper": 24.0
+      },
+      {
+        "label": "high",
+        "lower": 24.0,
+        "upper": null
+      }
+    ],
+    "hot_months": [
+      {
+        "label": "none",
+        "lower": null,
+        "upper": 1.0
+      },
+      {
+        "label": "some",
+        "lower": 1.0,
+        "upper": 5.0
+      },
+      {
+        "label": "many",
+        "lower": 5.0,
+        "upper": null
+      }
+    ],
+    "cold_months": [
+      {
+        "label": "none",
+        "lower": null,
+        "upper": 1.0
+      },
+      {
+        "label": "some",
+        "lower": 1.0,
+        "upper": 4.0
+      },
+      {
+        "label": "many",
+        "lower": 4.0,
+        "upper": null
+      }
+    ]
+  },
+  "consequents": [
+    {
+      "kind": "rating",
+      "item": "culture_high",
+      "label": "Culture",
+      "text": "Culture rated 4 or more"
+    },
+    {
+      "kind": "rating",
+      "item": "adventure_high",
+      "label": "Adventure",
+      "text": "Adventure rated 4 or more"
+    },
+    {
+      "kind": "rating",
+      "item": "nature_high",
+      "label": "Nature",
+      "text": "Nature rated 4 or more"
+    },
+    {
+      "kind": "rating",
+      "item": "beaches_high",
+      "label": "Beaches",
+      "text": "Beaches rated 4 or more"
+    },
+    {
+      "kind": "rating",
+      "item": "nightlife_high",
+      "label": "Nightlife",
+      "text": "Nightlife rated 4 or more"
+    },
+    {
+      "kind": "rating",
+      "item": "cuisine_high",
+      "label": "Cuisine",
+      "text": "Cuisine rated 4 or more"
+    },
+    {
+      "kind": "rating",
+      "item": "wellness_high",
+      "label": "Wellness",
+      "text": "Wellness rated 4 or more"
+    },
+    {
+      "kind": "rating",
+      "item": "urban_high",
+      "label": "Urban",
+      "text": "Urban rated 4 or more"
+    },
+    {
+      "kind": "rating",
+      "item": "seclusion_high",
+      "label": "Seclusion",
+      "text": "Seclusion rated 4 or more"
+    },
+    {
+      "kind": "budget",
+      "item": "budget_budget",
+      "label": "Budget",
+      "text": "Budget budget"
+    },
+    {
+      "kind": "budget",
+      "item": "budget_mid_range",
+      "label": "Mid-range",
+      "text": "Mid-range budget"
+    },
+    {
+      "kind": "budget",
+      "item": "budget_luxury",
+      "label": "Luxury",
+      "text": "Luxury budget"
+    }
+  ],
+  "grid": [
+    {
+      "minSupport": 0.05,
+      "minConfidence": 0.3,
+      "minLift": 1.1,
+      "minCount": 28,
+      "pairsTested": 156,
+      "rules": 42,
+      "coverage": 1.0,
+      "meanLift": 1.3105,
+      "maxQ": 0.039295,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8934,
+        "min": 0.7674,
+        "max": 0.9535
+      }
+    },
+    {
+      "minSupport": 0.05,
+      "minConfidence": 0.3,
+      "minLift": 1.2,
+      "minCount": 28,
+      "pairsTested": 156,
+      "rules": 29,
+      "coverage": 1.0,
+      "meanLift": 1.3798,
+      "maxQ": 0.032501,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8375,
+        "min": 0.6667,
+        "max": 0.9
+      }
+    },
+    {
+      "minSupport": 0.05,
+      "minConfidence": 0.3,
+      "minLift": 1.3,
+      "minCount": 28,
+      "pairsTested": 156,
+      "rules": 16,
+      "coverage": 0.9714,
+      "meanLift": 1.4811,
+      "maxQ": 0.032501,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.77,
+        "min": 0.7368,
+        "max": 0.8235
+      }
+    },
+    {
+      "minSupport": 0.05,
+      "minConfidence": 0.45,
+      "minLift": 1.1,
+      "minCount": 28,
+      "pairsTested": 156,
+      "rules": 27,
+      "coverage": 1.0,
+      "meanLift": 1.2798,
+      "maxQ": 0.035951,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8389,
+        "min": 0.75,
+        "max": 0.8929
+      }
+    },
+    {
+      "minSupport": 0.05,
+      "minConfidence": 0.45,
+      "minLift": 1.2,
+      "minCount": 28,
+      "pairsTested": 156,
+      "rules": 16,
+      "coverage": 1.0,
+      "meanLift": 1.3635,
+      "maxQ": 0.029718,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.6984,
+        "min": 0.5556,
+        "max": 0.7778
+      }
+    },
+    {
+      "minSupport": 0.05,
+      "minConfidence": 0.45,
+      "minLift": 1.3,
+      "minCount": 28,
+      "pairsTested": 156,
+      "rules": 7,
+      "coverage": 0.8071,
+      "meanLift": 1.5067,
+      "maxQ": 0.029718,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.05,
+      "minConfidence": 0.6,
+      "minLift": 1.1,
+      "minCount": 28,
+      "pairsTested": 156,
+      "rules": 17,
+      "coverage": 1.0,
+      "meanLift": 1.1909,
+      "maxQ": 0.035951,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8863,
+        "min": 0.7647,
+        "max": 0.9444
+      }
+    },
+    {
+      "minSupport": 0.05,
+      "minConfidence": 0.6,
+      "minLift": 1.2,
+      "minCount": 28,
+      "pairsTested": 156,
+      "rules": 6,
+      "coverage": 0.9589,
+      "meanLift": 1.2507,
+      "maxQ": 0.011042,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.05,
+      "minConfidence": 0.6,
+      "minLift": 1.3,
+      "minCount": 28,
+      "pairsTested": 156,
+      "rules": 1,
+      "coverage": 0.3946,
+      "meanLift": 1.3367,
+      "maxQ": 0.0,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.1,
+      "minConfidence": 0.3,
+      "minLift": 1.1,
+      "minCount": 56,
+      "pairsTested": 156,
+      "rules": 36,
+      "coverage": 1.0,
+      "meanLift": 1.3108,
+      "maxQ": 0.039295,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8977,
+        "min": 0.8649,
+        "max": 0.9211
+      }
+    },
+    {
+      "minSupport": 0.1,
+      "minConfidence": 0.3,
+      "minLift": 1.2,
+      "minCount": 56,
+      "pairsTested": 156,
+      "rules": 24,
+      "coverage": 1.0,
+      "meanLift": 1.3895,
+      "maxQ": 0.021377,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8729,
+        "min": 0.76,
+        "max": 0.9583
+      }
+    },
+    {
+      "minSupport": 0.1,
+      "minConfidence": 0.3,
+      "minLift": 1.3,
+      "minCount": 56,
+      "pairsTested": 156,
+      "rules": 13,
+      "coverage": 0.8875,
+      "meanLift": 1.5022,
+      "maxQ": 0.00213,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8663,
+        "min": 0.8125,
+        "max": 0.9286
+      }
+    },
+    {
+      "minSupport": 0.1,
+      "minConfidence": 0.45,
+      "minLift": 1.1,
+      "minCount": 56,
+      "pairsTested": 156,
+      "rules": 22,
+      "coverage": 1.0,
+      "meanLift": 1.2735,
+      "maxQ": 0.035951,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.831,
+        "min": 0.8,
+        "max": 0.8696
+      }
+    },
+    {
+      "minSupport": 0.1,
+      "minConfidence": 0.45,
+      "minLift": 1.2,
+      "minCount": 56,
+      "pairsTested": 156,
+      "rules": 12,
+      "coverage": 1.0,
+      "meanLift": 1.3721,
+      "maxQ": 0.021377,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.706,
+        "min": 0.6429,
+        "max": 0.7692
+      }
+    },
+    {
+      "minSupport": 0.1,
+      "minConfidence": 0.45,
+      "minLift": 1.3,
+      "minCount": 56,
+      "pairsTested": 156,
+      "rules": 5,
+      "coverage": 0.8036,
+      "meanLift": 1.5387,
+      "maxQ": 0.000575,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.1,
+      "minConfidence": 0.6,
+      "minLift": 1.1,
+      "minCount": 56,
+      "pairsTested": 156,
+      "rules": 14,
+      "coverage": 1.0,
+      "meanLift": 1.1827,
+      "maxQ": 0.035951,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8924,
+        "min": 0.8667,
+        "max": 0.9333
+      }
+    },
+    {
+      "minSupport": 0.1,
+      "minConfidence": 0.6,
+      "minLift": 1.2,
+      "minCount": 56,
+      "pairsTested": 156,
+      "rules": 4,
+      "coverage": 0.9571,
+      "meanLift": 1.2518,
+      "maxQ": 0.001027,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.1,
+      "minConfidence": 0.6,
+      "minLift": 1.3,
+      "minCount": 56,
+      "pairsTested": 156,
+      "rules": 1,
+      "coverage": 0.3946,
+      "meanLift": 1.3367,
+      "maxQ": 0.0,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.15,
+      "minConfidence": 0.3,
+      "minLift": 1.1,
+      "minCount": 84,
+      "pairsTested": 156,
+      "rules": 25,
+      "coverage": 1.0,
+      "meanLift": 1.283,
+      "maxQ": 0.039295,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.7786,
+        "min": 0.7308,
+        "max": 0.8077
+      }
+    },
+    {
+      "minSupport": 0.15,
+      "minConfidence": 0.3,
+      "minLift": 1.2,
+      "minCount": 84,
+      "pairsTested": 156,
+      "rules": 14,
+      "coverage": 1.0,
+      "meanLift": 1.3876,
+      "maxQ": 0.007544,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.6848,
+        "min": 0.5714,
+        "max": 0.7857
+      }
+    },
+    {
+      "minSupport": 0.15,
+      "minConfidence": 0.3,
+      "minLift": 1.3,
+      "minCount": 84,
+      "pairsTested": 156,
+      "rules": 8,
+      "coverage": 0.8857,
+      "meanLift": 1.4968,
+      "maxQ": 0.000575,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.6889,
+        "min": 0.6667,
+        "max": 0.7778
+      }
+    },
+    {
+      "minSupport": 0.15,
+      "minConfidence": 0.45,
+      "minLift": 1.1,
+      "minCount": 84,
+      "pairsTested": 156,
+      "rules": 17,
+      "coverage": 1.0,
+      "meanLift": 1.2427,
+      "maxQ": 0.007544,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.7429,
+        "min": 0.7,
+        "max": 0.8333
+      }
+    },
+    {
+      "minSupport": 0.15,
+      "minConfidence": 0.45,
+      "minLift": 1.2,
+      "minCount": 84,
+      "pairsTested": 156,
+      "rules": 8,
+      "coverage": 0.9982,
+      "meanLift": 1.3457,
+      "maxQ": 0.007544,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.4465,
+        "min": 0.3333,
+        "max": 0.5556
+      }
+    },
+    {
+      "minSupport": 0.15,
+      "minConfidence": 0.45,
+      "minLift": 1.3,
+      "minCount": 84,
+      "pairsTested": 156,
+      "rules": 4,
+      "coverage": 0.7982,
+      "meanLift": 1.4554,
+      "maxQ": 0.000575,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.15,
+      "minConfidence": 0.6,
+      "minLift": 1.1,
+      "minCount": 84,
+      "pairsTested": 156,
+      "rules": 12,
+      "coverage": 1.0,
+      "meanLift": 1.1756,
+      "maxQ": 0.005045,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.9218,
+        "min": 0.9167,
+        "max": 0.9231
+      }
+    },
+    {
+      "minSupport": 0.15,
+      "minConfidence": 0.6,
+      "minLift": 1.2,
+      "minCount": 84,
+      "pairsTested": 156,
+      "rules": 3,
+      "coverage": 0.9375,
+      "meanLift": 1.2491,
+      "maxQ": 0.001027,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.15,
+      "minConfidence": 0.6,
+      "minLift": 1.3,
+      "minCount": 84,
+      "pairsTested": 156,
+      "rules": 1,
+      "coverage": 0.3946,
+      "meanLift": 1.3367,
+      "maxQ": 0.0,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.2,
+      "minConfidence": 0.3,
+      "minLift": 1.1,
+      "minCount": 112,
+      "pairsTested": 156,
+      "rules": 14,
+      "coverage": 1.0,
+      "meanLift": 1.2113,
+      "maxQ": 0.039295,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.7514,
+        "min": 0.6667,
+        "max": 0.8571
+      }
+    },
+    {
+      "minSupport": 0.2,
+      "minConfidence": 0.3,
+      "minLift": 1.2,
+      "minCount": 112,
+      "pairsTested": 156,
+      "rules": 5,
+      "coverage": 0.9,
+      "meanLift": 1.3343,
+      "maxQ": 0.000441,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.2,
+      "minConfidence": 0.3,
+      "minLift": 1.3,
+      "minCount": 112,
+      "pairsTested": 156,
+      "rules": 2,
+      "coverage": 0.55,
+      "meanLift": 1.4673,
+      "maxQ": 0.0,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.2,
+      "minConfidence": 0.45,
+      "minLift": 1.1,
+      "minCount": 112,
+      "pairsTested": 156,
+      "rules": 11,
+      "coverage": 1.0,
+      "meanLift": 1.1821,
+      "maxQ": 0.005045,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8606,
+        "min": 0.8182,
+        "max": 0.9091
+      }
+    },
+    {
+      "minSupport": 0.2,
+      "minConfidence": 0.45,
+      "minLift": 1.2,
+      "minCount": 112,
+      "pairsTested": 156,
+      "rules": 3,
+      "coverage": 0.8982,
+      "meanLift": 1.279,
+      "maxQ": 3e-06,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.2,
+      "minConfidence": 0.45,
+      "minLift": 1.3,
+      "minCount": 112,
+      "pairsTested": 156,
+      "rules": 1,
+      "coverage": 0.3946,
+      "meanLift": 1.3367,
+      "maxQ": 0.0,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.2,
+      "minConfidence": 0.6,
+      "minLift": 1.1,
+      "minCount": 112,
+      "pairsTested": 156,
+      "rules": 10,
+      "coverage": 1.0,
+      "meanLift": 1.1709,
+      "maxQ": 0.005045,
+      "eligible": true,
+      "stability": {
+        "runs": 5.0,
+        "mean": 0.8673,
+        "min": 0.8,
+        "max": 1.0
+      }
+    },
+    {
+      "minSupport": 0.2,
+      "minConfidence": 0.6,
+      "minLift": 1.2,
+      "minCount": 112,
+      "pairsTested": 156,
+      "rules": 2,
+      "coverage": 0.8982,
+      "meanLift": 1.2717,
+      "maxQ": 0.0,
+      "eligible": false,
+      "stability": null
+    },
+    {
+      "minSupport": 0.2,
+      "minConfidence": 0.6,
+      "minLift": 1.3,
+      "minCount": 112,
+      "pairsTested": 156,
+      "rules": 1,
+      "coverage": 0.3946,
+      "meanLift": 1.3367,
+      "maxQ": 0.0,
+      "eligible": false,
+      "stability": null
+    }
+  ],
+  "selection": {
+    "minSupport": 0.15,
+    "minConfidence": 0.6,
+    "minLift": 1.1,
+    "minCount": 84,
+    "rules": 12,
+    "coverage": 1.0,
+    "meanLift": 1.1756,
+    "criterion": "eligible = at least 8 rules and coverage >= 50%; then highest bootstrap Jaccard stability, then most rules, then highest mean lift, then the most conservative thresholds"
+  },
+  "significance": {
+    "test": "Fisher exact, one-sided greater",
+    "correction": "Benjamini-Hochberg over every tested pair",
+    "alpha": 0.05,
+    "pairsTested": 156,
+    "rulesKept": 12,
+    "maxQ": 0.005045431
+  },
+  "stability": {
+    "runs": 10.0,
+    "mean": 0.9378,
+    "min": 0.9167,
+    "max": 1.0
+  },
+  "coverage": 1.0,
+  "rules": [
+    {
+      "antecedent": {
+        "item": "range=low",
+        "feature": "range",
+        "label": "low",
+        "text": "annual range below 10 °C"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "nature_high",
+        "label": "Nature",
+        "text": "Nature rated 4 or more"
+      },
+      "count": 163,
+      "support": 0.291071,
+      "confidence": 0.737557,
+      "lift": 1.336672,
+      "leverage": 0.073313,
+      "pValue": 0.0,
+      "qValue": 0.0
+    },
+    {
+      "antecedent": {
+        "item": "range=medium",
+        "feature": "range",
+        "label": "medium",
+        "text": "annual range 10 to 24 °C"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "culture_high",
+        "label": "Culture",
+        "text": "Culture rated 4 or more"
+      },
+      "count": 223,
+      "support": 0.398214,
+      "confidence": 0.79078,
+      "lift": 1.20664,
+      "leverage": 0.068195,
+      "pValue": 0.0,
+      "qValue": 2e-10
+    },
+    {
+      "antecedent": {
+        "item": "hot_months=some",
+        "feature": "hot_months",
+        "label": "some",
+        "text": "1 to 4 months at 25 °C or more"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "culture_high",
+        "label": "Culture",
+        "text": "Culture rated 4 or more"
+      },
+      "count": 101,
+      "support": 0.180357,
+      "confidence": 0.789063,
+      "lift": 1.204019,
+      "leverage": 0.030561,
+      "pValue": 0.0001513649,
+      "qValue": 0.001026649
+    },
+    {
+      "antecedent": {
+        "item": "hot_months=some",
+        "feature": "hot_months",
+        "label": "some",
+        "text": "1 to 4 months at 25 °C or more"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "cuisine_high",
+        "label": "Cuisine",
+        "text": "Cuisine rated 4 or more"
+      },
+      "count": 104,
+      "support": 0.185714,
+      "confidence": 0.8125,
+      "lift": 1.194226,
+      "leverage": 0.030204,
+      "pValue": 0.0001284689,
+      "qValue": 0.0009543403
+    },
+    {
+      "antecedent": {
+        "item": "mean=hot",
+        "feature": "mean",
+        "label": "hot",
+        "text": "yearly mean 22 °C or more"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "nature_high",
+        "label": "Nature",
+        "text": "Nature rated 4 or more"
+      },
+      "count": 120,
+      "support": 0.214286,
+      "confidence": 0.648649,
+      "lift": 1.175544,
+      "leverage": 0.031999,
+      "pValue": 0.0007796868,
+      "qValue": 0.0043439694
+    },
+    {
+      "antecedent": {
+        "item": "cold_months=none",
+        "feature": "cold_months",
+        "label": "none",
+        "text": "no month at 10 °C or less"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "nature_high",
+        "label": "Nature",
+        "text": "Nature rated 4 or more"
+      },
+      "count": 190,
+      "support": 0.339286,
+      "confidence": 0.644068,
+      "lift": 1.167243,
+      "leverage": 0.048613,
+      "pValue": 2.5695e-06,
+      "qValue": 3.34035e-05
+    },
+    {
+      "antecedent": {
+        "item": "mean=mild",
+        "feature": "mean",
+        "label": "mild",
+        "text": "yearly mean 13 to 22 °C"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "cuisine_high",
+        "label": "Cuisine",
+        "text": "Cuisine rated 4 or more"
+      },
+      "count": 172,
+      "support": 0.307143,
+      "confidence": 0.788991,
+      "lift": 1.159672,
+      "leverage": 0.04229,
+      "pValue": 6.0325e-06,
+      "qValue": 7.23902e-05
+    },
+    {
+      "antecedent": {
+        "item": "cold_months=many",
+        "feature": "cold_months",
+        "label": "many",
+        "text": "4 or more months at 10 °C or less"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "culture_high",
+        "label": "Culture",
+        "text": "Culture rated 4 or more"
+      },
+      "count": 149,
+      "support": 0.266071,
+      "confidence": 0.756345,
+      "lift": 1.154096,
+      "leverage": 0.035526,
+      "pValue": 0.0001260831,
+      "qValue": 0.0009543403
+    },
+    {
+      "antecedent": {
+        "item": "mean=mild",
+        "feature": "mean",
+        "label": "mild",
+        "text": "yearly mean 13 to 22 °C"
+      },
+      "consequent": {
+        "kind": "budget",
+        "item": "budget_mid_range",
+        "label": "Mid-range",
+        "text": "Mid-range budget"
+      },
+      "count": 151,
+      "support": 0.269643,
+      "confidence": 0.692661,
+      "lift": 1.144218,
+      "leverage": 0.033986,
+      "pValue": 0.0004718298,
+      "qValue": 0.0027261275
+    },
+    {
+      "antecedent": {
+        "item": "mean=mild",
+        "feature": "mean",
+        "label": "mild",
+        "text": "yearly mean 13 to 22 °C"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "culture_high",
+        "label": "Culture",
+        "text": "Culture rated 4 or more"
+      },
+      "count": 162,
+      "support": 0.289286,
+      "confidence": 0.743119,
+      "lift": 1.133915,
+      "leverage": 0.034165,
+      "pValue": 0.0003020292,
+      "qValue": 0.0019631895
+    },
+    {
+      "antecedent": {
+        "item": "hot_months=none",
+        "feature": "hot_months",
+        "label": "none",
+        "text": "no month at 25 °C or more"
+      },
+      "consequent": {
+        "kind": "budget",
+        "item": "budget_mid_range",
+        "label": "Mid-range",
+        "text": "Mid-range budget"
+      },
+      "count": 177,
+      "support": 0.316071,
+      "confidence": 0.675573,
+      "lift": 1.11599,
+      "leverage": 0.032851,
+      "pValue": 0.0009379327,
+      "qValue": 0.005045431
+    },
+    {
+      "antecedent": {
+        "item": "range=medium",
+        "feature": "range",
+        "label": "medium",
+        "text": "annual range 10 to 24 °C"
+      },
+      "consequent": {
+        "kind": "rating",
+        "item": "cuisine_high",
+        "label": "Cuisine",
+        "text": "Cuisine rated 4 or more"
+      },
+      "count": 214,
+      "support": 0.382143,
+      "confidence": 0.758865,
+      "lift": 1.115392,
+      "leverage": 0.039534,
+      "pValue": 4.17112e-05,
+      "qValue": 0.000433796
+    }
+  ],
+  "features": [
+    "mean",
+    "range",
+    "hot_months",
+    "cold_months"
+  ]
+}

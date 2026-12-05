@@ -6,8 +6,8 @@ Each city is one transaction (basket). The items are the strong rating traits an
 budget category. A rating becomes a `*_high` item when its 1–5 value is greater than or equal to
 the configurable high-rating threshold. The budget item is categorical and is not ordinally encoded.
 The model uses association rules only: Apriori or FP-Growth mine frequent itemsets, then rules
-describe co-occurrence patterns such as `cuisine high, culture high -> urban high`. No clustering
-or classifier is part of this model.
+describe co-occurrence patterns such as `cuisine high, culture high -> urban high`. No classifier
+or learned grouping is part of this model.
 
 ## Association-rule measures
 
@@ -118,9 +118,25 @@ This is a reproducible baseline selection rule, not evidence that the scores gen
 | `nightlife high, seclusion high, urban high, wellness high -> cuisine high, culture high, nature high` | 0.266 | 1.000 | 1.122 |
 | `adventure high, nightlife high, seclusion high, urban high -> cuisine high, culture high, nature high` | 0.234 | 1.000 | 1.122 |
 
-Rules can be used to suggest traits compatible with a traveller's stated interests. The application
-endpoint is intentionally not changed in this delivery: its existing request/response contract and
-the API-compatible replacement function are still pending.
+Rules are used at request time to suggest traits compatible with a traveller's stated interests. The
+TypeScript recommender is a faithful port of the Python reference in `scripts/recommend_rules.py`.
+For every city it keeps the rules whose antecedent is contained in the city basket, keeps those whose
+consequent overlaps the desired items, and scores them with
+`sum(confidence × lift × overlap) / (1 + sum(confidence × lift × overlap))`. The selected rules are
+shown in the interface, so a recommendation can be read rule by rule.
+
+## Runtime integration and parity
+
+The shipped API loads `data/processed/association_rules_model.json` once at boot. The TypeScript
+scoring path uses the same constants as Python: interests `0.55`, rules `0.25`, budget `0.10`, weather
+`0.10`, with weights renormalised over the components that apply. Rounding is half away from zero, as
+in `scripts/common.py`. A set of 49 Python-generated request/response cases is compared exactly by the
+server test suite; the API and the Python reference agree on ids, order, scores and the fired-rule
+explanation.
+
+A second, independent association-rule model describes climate with fixed a-priori bands (mean,
+range, hot months, cold months). It is documented in `docs/model_card.md` and served by the
+`/api/climate/*` routes; it does not change Model 1's rules or this report's selection.
 
 ## Limitations
 

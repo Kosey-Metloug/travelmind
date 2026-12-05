@@ -516,8 +516,8 @@ Each city is one transaction (basket). The items are the strong rating traits an
 budget category. A rating becomes a `*_high` item when its 1–5 value is greater than or equal to
 the configurable high-rating threshold. The budget item is categorical and is not ordinally encoded.
 The model uses association rules only: Apriori or FP-Growth mine frequent itemsets, then rules
-describe co-occurrence patterns such as `cuisine high, culture high -> urban high`. No clustering
-or classifier is part of this model.
+describe co-occurrence patterns such as `cuisine high, culture high -> urban high`. No classifier
+or learned grouping is part of this model.
 
 ## Association-rule measures
 
@@ -568,9 +568,25 @@ This is a reproducible baseline selection rule, not evidence that the scores gen
 |---|---:|---:|---:|
 {rule_rows or '| No rules met the selected thresholds. | — | — | — |'}
 
-Rules can be used to suggest traits compatible with a traveller's stated interests. The application
-endpoint is intentionally not changed in this delivery: its existing request/response contract and
-the API-compatible replacement function are still pending.
+Rules are used at request time to suggest traits compatible with a traveller's stated interests. The
+TypeScript recommender is a faithful port of the Python reference in `scripts/recommend_rules.py`.
+For every city it keeps the rules whose antecedent is contained in the city basket, keeps those whose
+consequent overlaps the desired items, and scores them with
+`sum(confidence × lift × overlap) / (1 + sum(confidence × lift × overlap))`. The selected rules are
+shown in the interface, so a recommendation can be read rule by rule.
+
+## Runtime integration and parity
+
+The shipped API loads `data/processed/association_rules_model.json` once at boot. The TypeScript
+scoring path uses the same constants as Python: interests `0.55`, rules `0.25`, budget `0.10`, weather
+`0.10`, with weights renormalised over the components that apply. Rounding is half away from zero, as
+in `scripts/common.py`. A set of 49 Python-generated request/response cases is compared exactly by the
+server test suite; the API and the Python reference agree on ids, order, scores and the fired-rule
+explanation.
+
+A second, independent association-rule model describes climate with fixed a-priori bands (mean,
+range, hot months, cold months). It is documented in `docs/model_card.md` and served by the
+`/api/climate/*` routes; it does not change Model 1's rules or this report's selection.
 
 ## Limitations
 
@@ -645,7 +661,7 @@ def _write_presentation(
     lead.text_frame.paragraphs[0].font.color.rgb = navy
     lead.text_frame.paragraphs[0].alignment = PP_ALIGN.LEFT
     footer = slide.shapes.add_textbox(Inches(0.8), Inches(6.7), Inches(11.8), Inches(0.35))
-    footer.text_frame.text = "Association rules only — no clustering or classifier"
+    footer.text_frame.text = "Association rules only — no learned grouping or classifier"
     footer.text_frame.paragraphs[0].font.size = Pt(13)
     footer.text_frame.paragraphs[0].font.color.rgb = blue
 
@@ -655,7 +671,7 @@ def _write_presentation(
             "Source: Worldwide_Travel_Cities.csv; each record is one city.",
             "Convert each rating at or above the configurable threshold into a *_high item.",
             "Represent budget as one of budget_budget, budget_mid_range, or budget_luxury.",
-            "Keep each city as an independent basket; there is no label, cluster assignment, or class prediction.",
+            "Keep each city as an independent basket; there is no label, learned group, or class prediction.",
         ],
     )
     for heading, key in (
@@ -740,7 +756,7 @@ def _write_presentation(
             f"Holdout: F1 {selected['f1']:.3f}, coverage {selected['coverage']:.3f}, "
             f"lift {selected['lift']:.3f}.",
             "Ratings are editorial descriptions of cities, not actual traveller decisions; rules are not causal.",
-            "Backend integration is pending the API-compatible replacement function; request/response and frontend remain unchanged.",
+            "The TypeScript recommender ports this scoring exactly; 49 Python golden cases are checked on every test run.",
         ],
     )
     if model["rules"]:
@@ -769,6 +785,7 @@ def run() -> dict[str, Path]:
     )
     model: dict[str, object] = {
         "model": "association_rules",
+        "version": 2,
         "algorithm": selected["algorithm"],
         "parameters": {
             "minSupport": selected["min_support"],
@@ -778,6 +795,26 @@ def run() -> dict[str, Path]:
         "dataset": {"cities": len(rows), "items": len(set().union(*all_baskets))},
         "selectionMetrics": {
             key: selected[key] for key in ("coverage", "precision", "recall", "f1", "lift")
+        },
+        "selectionCriterion": (
+            "maximise held-out F1, then coverage, then lift; fewer rules break ties"
+        ),
+        "configurations": sessions,
+        "selected": {
+            key: selected[key]
+            for key in (
+                "algorithm",
+                "min_support",
+                "min_confidence",
+                "high_threshold",
+                "frequent_itemsets",
+                "rules",
+                "coverage",
+                "precision",
+                "recall",
+                "f1",
+                "lift",
+            )
         },
         "itemsets": len(full_itemsets),
         "rules": full_rules,

@@ -1,0 +1,2209 @@
+{
+  "model": "association_rules",
+  "reference": "scripts/recommend_rules.py",
+  "seed": 42,
+  "caseCount": 49,
+  "cases": [
+    {
+      "id": "case-01-beach-and-culture",
+      "input": {
+        "interests": {
+          "beaches": 5,
+          "culture": 4
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "cfa715d4-a4bc-4098-a4a0-4f1908b7d31e",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "1d7edb41-df70-4877-ac88-c1baaa72b923",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d1bd5b72-0b5f-4968-98c8-c7433fc121e3",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "eb5b5644-d743-4bae-861a-99b1f631f095",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "968021b5-7a8a-4e1e-bd31-574dd60a9975",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-02-beach-foodie",
+      "input": {
+        "interests": {
+          "beaches": 5,
+          "cuisine": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "1d7edb41-df70-4877-ac88-c1baaa72b923",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "bf232406-1a85-47a5-9287-6ba81272a3f0",
+          "score": 0.999844,
+          "ruleRaw": 0.999499,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d61c9838-c92c-4619-aa92-5daf546b71df",
+          "score": 0.878386,
+          "ruleRaw": 0.999745,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "cfa715d4-a4bc-4098-a4a0-4f1908b7d31e",
+          "score": 0.878386,
+          "ruleRaw": 0.999745,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "735e5584-4804-4d92-8fa6-98b14964188c",
+          "score": 0.878386,
+          "ruleRaw": 0.999745,
+          "interestDistance": 1.0
+        }
+      ]
+    },
+    {
+      "id": "case-03-hiker",
+      "input": {
+        "interests": {
+          "nature": 5,
+          "adventure": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "28ca3ed6-f676-4afa-aee0-6e51a6d14664",
+          "score": 0.999863,
+          "ruleRaw": 0.999561,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "6ce77f2d-9856-497c-a6d8-7d7c2363e489",
+          "score": 0.999863,
+          "ruleRaw": 0.999561,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "20fa6443-16d9-43a4-8cda-d6c9cc93f5e0",
+          "score": 0.999863,
+          "ruleRaw": 0.999561,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5407caa2-9db7-4bcb-af71-00b5f8146bf0",
+          "score": 0.999863,
+          "ruleRaw": 0.999561,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "be2239a3-3b9f-4d90-bc3a-895bb5bb716c",
+          "score": 0.999737,
+          "ruleRaw": 0.999157,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-04-city-party",
+      "input": {
+        "interests": {
+          "nightlife": 5,
+          "urban": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "3c6506e6-c494-4622-aba3-2ba895530c7a",
+          "score": 0.999862,
+          "ruleRaw": 0.999559,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5aab6f8f-70db-41a8-a1fb-e8d9026e533b",
+          "score": 0.999679,
+          "ruleRaw": 0.998972,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "59358844-732e-44cc-8fc8-fd7266474a8f",
+          "score": 0.999679,
+          "ruleRaw": 0.998972,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "6d8f232e-d34d-4dac-95c4-e01d7983124c",
+          "score": 0.999679,
+          "ruleRaw": 0.998972,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "0a7d0b01-4cdf-4968-81ea-ac4e5d5d2fa1",
+          "score": 0.999668,
+          "ruleRaw": 0.998937,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-05-wellness-nature",
+      "input": {
+        "interests": {
+          "wellness": 5,
+          "nature": 4
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "456e0998-8b34-4b5a-8898-fdd801f472a4",
+          "score": 0.999905,
+          "ruleRaw": 0.999696,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d61c9838-c92c-4619-aa92-5daf546b71df",
+          "score": 0.878423,
+          "ruleRaw": 0.999864,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "cfa715d4-a4bc-4098-a4a0-4f1908b7d31e",
+          "score": 0.878423,
+          "ruleRaw": 0.999864,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "735e5584-4804-4d92-8fa6-98b14964188c",
+          "score": 0.878423,
+          "ruleRaw": 0.999864,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "969d48bd-820e-41da-baef-370028e33139",
+          "score": 0.878423,
+          "ruleRaw": 0.999864,
+          "interestDistance": 1.0
+        }
+      ]
+    },
+    {
+      "id": "case-06-quiet-beach",
+      "input": {
+        "interests": {
+          "beaches": 4,
+          "seclusion": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "1f834fe2-c60c-4806-8880-081a9f7c9b72",
+          "score": 0.978076,
+          "ruleRaw": 0.929842,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "f5d28e62-c1af-48f7-b421-abfc658ec04a",
+          "score": 0.856542,
+          "ruleRaw": 0.929842,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "e10d6c97-8c49-40ca-a97e-231b750532aa",
+          "score": 0.856542,
+          "ruleRaw": 0.929842,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "08f1b340-be30-43d0-a0dd-199157dffb00",
+          "score": 0.856542,
+          "ruleRaw": 0.929842,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "128e077c-0b2e-43dc-a395-59dcb2fdabe7",
+          "score": 0.856542,
+          "ruleRaw": 0.929842,
+          "interestDistance": 1.0
+        }
+      ]
+    },
+    {
+      "id": "case-07-single-interest",
+      "input": {
+        "interests": {
+          "cuisine": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "25a78dc9-fc62-41fb-95db-b2557dacf493",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "1d7edb41-df70-4877-ac88-c1baaa72b923",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "43b173aa-a4f5-4676-9434-bacadf6d49ff",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d45e5eea-27c6-4eda-b78a-50c21079b270",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "33bfc52d-e48e-4738-be09-ddfa3cfb6603",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-08-all-equal",
+      "input": {
+        "interests": {
+          "culture": 3,
+          "adventure": 3,
+          "nature": 3,
+          "beaches": 3,
+          "nightlife": 3,
+          "cuisine": 3,
+          "wellness": 3,
+          "urban": 3,
+          "seclusion": 3
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "8e9cdd1b-520b-4d7c-84d6-ce390886a60d",
+          "score": 0.918963,
+          "ruleRaw": 0.999954,
+          "interestDistance": 1.414214
+        },
+        {
+          "id": "dbd636c4-9ea8-484d-8c03-ddd4afbef234",
+          "score": 0.918963,
+          "ruleRaw": 0.999954,
+          "interestDistance": 1.414214
+        },
+        {
+          "id": "a87511bd-77f4-4afc-977e-730d34c1c7bd",
+          "score": 0.918963,
+          "ruleRaw": 0.999954,
+          "interestDistance": 1.414214
+        },
+        {
+          "id": "9e075378-f479-48c4-ac0c-43a44f822866",
+          "score": 0.918957,
+          "ruleRaw": 0.999934,
+          "interestDistance": 1.414214
+        },
+        {
+          "id": "9cca8483-23d3-4725-b369-ba831d2c16b3",
+          "score": 0.91895,
+          "ruleRaw": 0.999911,
+          "interestDistance": 1.414214
+        }
+      ]
+    },
+    {
+      "id": "case-09-only-low",
+      "input": {
+        "interests": {
+          "culture": 1,
+          "nightlife": 1
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "25b9fbd9-78cb-4b0c-a050-2488c9431275",
+          "score": 0.565966,
+          "ruleRaw": 0.0,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "7b82951d-8bf9-40b7-8a4f-f7c6c33a7839",
+          "score": 0.565966,
+          "ruleRaw": 0.0,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "721438aa-e640-4fea-a704-7c336b9e6994",
+          "score": 0.565966,
+          "ruleRaw": 0.0,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "46c37e19-a316-4859-af1f-ceeb0405c996",
+          "score": 0.565966,
+          "ruleRaw": 0.0,
+          "interestDistance": 1.0
+        },
+        {
+          "id": "4574d558-f5fa-4e6e-bead-e21b8cf0edcc",
+          "score": 0.565966,
+          "ruleRaw": 0.0,
+          "interestDistance": 1.0
+        }
+      ]
+    },
+    {
+      "id": "case-10-no-rule",
+      "input": {
+        "interests": {
+          "seclusion": 5,
+          "wellness": 1
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "3b81e08f-9410-4898-9781-432030bad762",
+          "score": 0.806201,
+          "ruleRaw": 0.929842,
+          "interestDistance": 1.414214
+        },
+        {
+          "id": "9a90f31c-7073-4cdd-a6d1-6a6a1cbb4e8f",
+          "score": 0.806201,
+          "ruleRaw": 0.929842,
+          "interestDistance": 1.414214
+        },
+        {
+          "id": "48a8a9bd-7834-4db5-931e-151691e32ada",
+          "score": 0.806201,
+          "ruleRaw": 0.929842,
+          "interestDistance": 1.414214
+        },
+        {
+          "id": "28e1fcbb-ce3c-418e-bb2d-421e3be81b2f",
+          "score": 0.806201,
+          "ruleRaw": 0.929842,
+          "interestDistance": 1.414214
+        },
+        {
+          "id": "7953a021-a4c4-4fbf-b5a8-92467f8280ed",
+          "score": 0.806201,
+          "ruleRaw": 0.929842,
+          "interestDistance": 1.414214
+        }
+      ]
+    },
+    {
+      "id": "case-11-budget-only",
+      "input": {
+        "interests": {
+          "culture": 4
+        },
+        "budget": "Budget",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "08f1b340-be30-43d0-a0dd-199157dffb00",
+          "score": 0.999877,
+          "ruleRaw": 0.999558,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "40236b15-2f9a-482a-8454-72ebd9dfed1b",
+          "score": 0.999877,
+          "ruleRaw": 0.999558,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "007e1c9a-9bbf-4560-a8d5-4fb17176b300",
+          "score": 0.999803,
+          "ruleRaw": 0.999292,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5a944377-dccf-4cc1-9234-de053e9cc1d2",
+          "score": 0.9998,
+          "ruleRaw": 0.99928,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "3c3ca961-011a-4144-8dff-741dd64d363e",
+          "score": 0.999769,
+          "ruleRaw": 0.999168,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-12-luxury",
+      "input": {
+        "interests": {
+          "cuisine": 5,
+          "nightlife": 4
+        },
+        "budget": "Luxury",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "9bb1538a-f6b4-450f-812f-20d1ebc2c6eb",
+          "score": 0.999825,
+          "ruleRaw": 0.99937,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "155b4225-a616-4f5e-ad82-a692458165d1",
+          "score": 0.999825,
+          "ruleRaw": 0.99937,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "c2f88913-cb3d-480a-9468-539f31cda9f7",
+          "score": 0.999242,
+          "ruleRaw": 0.99727,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "c54acf38-3029-496b-8c7a-8343ad82785c",
+          "score": 0.998815,
+          "ruleRaw": 0.995732,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "43b173aa-a4f5-4676-9434-bacadf6d49ff",
+          "score": 0.988844,
+          "ruleRaw": 0.999839,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-13-mid-range",
+      "input": {
+        "interests": {
+          "nature": 4
+        },
+        "budget": "Mid-range",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "18db3d45-0c86-4da9-b5b4-9fbbba0bf443",
+          "score": 0.999939,
+          "ruleRaw": 0.999782,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "37d8bd6e-fad0-4304-93bd-26975ac8944f",
+          "score": 0.999939,
+          "ruleRaw": 0.999782,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d61c9838-c92c-4619-aa92-5daf546b71df",
+          "score": 0.999939,
+          "ruleRaw": 0.999782,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "cfa715d4-a4bc-4098-a4a0-4f1908b7d31e",
+          "score": 0.999939,
+          "ruleRaw": 0.999782,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "735e5584-4804-4d92-8fa6-98b14964188c",
+          "score": 0.999939,
+          "ruleRaw": 0.999782,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-14-warm-january",
+      "input": {
+        "interests": {
+          "beaches": 5
+        },
+        "month": 1,
+        "temp": "warm",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "9b29ecd2-a840-4fc2-b55e-85a2a99d67b0",
+          "score": 0.721481,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "27486037-4990-4ad3-89a3-0d7cf6d3e065",
+          "score": 0.718519,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "ba3d2dcb-3018-423f-8ede-9d98932aaf84",
+          "score": 0.717778,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "80ed0bdd-62c4-4068-88c6-3eba6e3c4e46",
+          "score": 0.714815,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "fae2433c-c914-436c-9b12-c733c2974ac8",
+          "score": 0.714074,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-15-hot-july",
+      "input": {
+        "interests": {
+          "beaches": 5
+        },
+        "month": 7,
+        "temp": "hot",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "5324f69c-3393-469d-b375-8f6e92fa085a",
+          "score": 0.722222,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "01db5747-b1a8-4398-851b-5f4be4f7e453",
+          "score": 0.720741,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "2302c9dd-263d-434c-8adf-cab28e3ba21d",
+          "score": 0.720741,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "1c1ede32-515d-4a46-8019-15e3196afd18",
+          "score": 0.719259,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5e5eb018-1df0-459c-85d4-46a45c1dcbe9",
+          "score": 0.719259,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-16-mild-april",
+      "input": {
+        "interests": {
+          "culture": 4
+        },
+        "month": 4,
+        "temp": "mild",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "df9d25a4-a439-4fe3-9b2a-1f1caba531b9",
+          "score": 0.999186,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "6234202f-ff97-4d9b-955f-92bccb61c317",
+          "score": 0.998963,
+          "ruleRaw": 0.998934,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "3618d1dc-af2a-4646-94d2-5bc387158dbe",
+          "score": 0.998919,
+          "ruleRaw": 0.998775,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "c2f88913-cb3d-480a-9468-539f31cda9f7",
+          "score": 0.998848,
+          "ruleRaw": 0.995851,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "35de48dc-19c9-4e54-b788-da248d0e45d4",
+          "score": 0.998445,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-17-cool-october",
+      "input": {
+        "interests": {
+          "nature": 4
+        },
+        "month": 10,
+        "temp": "cool",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "88f49e69-1210-4b97-be1e-b906ca0ebcec",
+          "score": 0.999725,
+          "ruleRaw": 0.99901,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "4050b3a8-bc31-4a00-a0bc-74ec708a8022",
+          "score": 0.997613,
+          "ruleRaw": 0.999406,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5c5a1424-5c18-4a8a-b4ec-b8084bfc1003",
+          "score": 0.996852,
+          "ruleRaw": 0.999335,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d0a7fef1-2591-401c-adb2-50b1a432982f",
+          "score": 0.99675,
+          "ruleRaw": 0.998966,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "b27904ec-af5d-44aa-aa43-0b1a133d65af",
+          "score": 0.996111,
+          "ruleRaw": 0.999335,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-18-best-months-hot",
+      "input": {
+        "interests": {
+          "beaches": 5
+        },
+        "temp": "hot",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "0bd12654-ed64-424e-a044-7bc574bcf078",
+          "score": 0.722222,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5324f69c-3393-469d-b375-8f6e92fa085a",
+          "score": 0.721975,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "eb5b5644-d743-4bae-861a-99b1f631f095",
+          "score": 0.721728,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "f64d6a04-bf5b-49e9-860f-665d6e7d6ada",
+          "score": 0.721728,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "91cac04b-ad02-4e41-bc20-ad0bbe5e65a0",
+          "score": 0.721481,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-19-best-months-cool",
+      "input": {
+        "interests": {
+          "adventure": 4
+        },
+        "temp": "cool",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "88f49e69-1210-4b97-be1e-b906ca0ebcec",
+          "score": 0.99904,
+          "ruleRaw": 0.998322,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "2a2808ca-2382-4d3e-b28b-af9837c5a3f7",
+          "score": 0.997079,
+          "ruleRaw": 0.998372,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "f38b9348-e581-4de5-bafa-1efb5c28e458",
+          "score": 0.996623,
+          "ruleRaw": 0.999398,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "82cd6d56-a268-4de2-9339-9471cfd32343",
+          "score": 0.9956,
+          "ruleRaw": 0.999272,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "066b90ea-034a-48e3-9011-d2095c02efaa",
+          "score": 0.994973,
+          "ruleRaw": 0.999679,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-20-month-without-temp",
+      "input": {
+        "interests": {
+          "culture": 4
+        },
+        "month": 5,
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "18db3d45-0c86-4da9-b5b4-9fbbba0bf443",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "37d8bd6e-fad0-4304-93bd-26975ac8944f",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "3a70dff6-b805-4e41-accf-480d43ed6ba7",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "cfa715d4-a4bc-4098-a4a0-4f1908b7d31e",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "933a8b39-e129-41f3-b6ab-3f58d695536b",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-21-climate-hot",
+      "input": {
+        "interests": {
+          "beaches": 5
+        },
+        "climate": {
+          "mean": "hot"
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "db0dcdf1-2bea-470f-935f-2c98bd125592",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "6a0bce48-86be-4f4c-9106-9308a936d565",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "91cac04b-ad02-4e41-bc20-ad0bbe5e65a0",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5324f69c-3393-469d-b375-8f6e92fa085a",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "51be0fb4-70bd-42c9-90d2-1f3d18ac005c",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-22-climate-cold",
+      "input": {
+        "interests": {
+          "nature": 4
+        },
+        "climate": {
+          "mean": "cold"
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "44fb18eb-2641-46ab-b3fa-df6870ba3c74",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "c2ee230d-f1b2-4831-bf1a-36469bc6eb98",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "4050b3a8-bc31-4a00-a0bc-74ec708a8022",
+          "score": 0.999814,
+          "ruleRaw": 0.999406,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "9f3e50a0-752d-42f5-b129-72d7880beab7",
+          "score": 0.999792,
+          "ruleRaw": 0.999335,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5c5a1424-5c18-4a8a-b4ec-b8084bfc1003",
+          "score": 0.999792,
+          "ruleRaw": 0.999335,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-23-climate-low-range",
+      "input": {
+        "interests": {
+          "beaches": 4
+        },
+        "climate": {
+          "range": "low"
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "a62cc361-2d5d-4e24-b6f1-92cb764c348b",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d638194d-3ad6-42fc-a665-1f858787a374",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "f5d28e62-c1af-48f7-b421-abfc658ec04a",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "89a63e37-123a-4dfd-88d2-b7cb58c7b4e4",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "ec2e76e8-1944-4282-962d-276573d0ceef",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-24-climate-many-hot",
+      "input": {
+        "interests": {
+          "beaches": 4
+        },
+        "climate": {
+          "hot_months": "many"
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "0bd0743b-8e3c-49d4-8024-bd412f9732fa",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "a62cc361-2d5d-4e24-b6f1-92cb764c348b",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d638194d-3ad6-42fc-a665-1f858787a374",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "89a63e37-123a-4dfd-88d2-b7cb58c7b4e4",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "ec2e76e8-1944-4282-962d-276573d0ceef",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-25-climate-many-cold",
+      "input": {
+        "interests": {
+          "adventure": 4
+        },
+        "climate": {
+          "cold_months": "many"
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "3a70dff6-b805-4e41-accf-480d43ed6ba7",
+          "score": 0.9999,
+          "ruleRaw": 0.999679,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "8e9cdd1b-520b-4d7c-84d6-ce390886a60d",
+          "score": 0.9999,
+          "ruleRaw": 0.999679,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "066b90ea-034a-48e3-9011-d2095c02efaa",
+          "score": 0.9999,
+          "ruleRaw": 0.999679,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "31c38956-bfd7-49a1-82f6-656ae066db1f",
+          "score": 0.999804,
+          "ruleRaw": 0.999372,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "7b34f40a-0ea8-48d7-b930-c7de11613b93",
+          "score": 0.999598,
+          "ruleRaw": 0.998712,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-26-combo-climate",
+      "input": {
+        "interests": {
+          "beaches": 5,
+          "cuisine": 4
+        },
+        "climate": {
+          "mean": "hot",
+          "range": "low"
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "1c1ede32-515d-4a46-8019-15e3196afd18",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d1bd5b72-0b5f-4968-98c8-c7433fc121e3",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "eb5b5644-d743-4bae-861a-99b1f631f095",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "a9269258-bf5e-4a33-9c09-808b6c94e613",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "80ed0bdd-62c4-4068-88c6-3eba6e3c4e46",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-27-n1",
+      "input": {
+        "interests": {
+          "beaches": 5
+        },
+        "n": 1
+      },
+      "expected": [
+        {
+          "id": "d61c9838-c92c-4619-aa92-5daf546b71df",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-28-n10",
+      "input": {
+        "interests": {
+          "culture": 4
+        },
+        "n": 10
+      },
+      "expected": [
+        {
+          "id": "18db3d45-0c86-4da9-b5b4-9fbbba0bf443",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "37d8bd6e-fad0-4304-93bd-26975ac8944f",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "3a70dff6-b805-4e41-accf-480d43ed6ba7",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "cfa715d4-a4bc-4098-a4a0-4f1908b7d31e",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "933a8b39-e129-41f3-b6ab-3f58d695536b",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "25a78dc9-fc62-41fb-95db-b2557dacf493",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "1d7edb41-df70-4877-ac88-c1baaa72b923",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "7896af24-7851-4897-875f-8cc5a6b0db3d",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "9df51067-3c5a-43b1-adad-bcd6778f096c",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "b83e6115-b517-4e85-b1d9-fecf35d3993c",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-29-n20",
+      "input": {
+        "interests": {
+          "nature": 3
+        },
+        "n": 20
+      },
+      "expected": [
+        {
+          "id": "25a78dc9-fc62-41fb-95db-b2557dacf493",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d1bd5b72-0b5f-4968-98c8-c7433fc121e3",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "edb9bd75-975a-438a-8d19-7b506bae3003",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "43b173aa-a4f5-4676-9434-bacadf6d49ff",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "a87511bd-77f4-4afc-977e-730d34c1c7bd",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "920da6cf-c573-4a7d-94f8-b6f93bccb344",
+          "score": 0.999871,
+          "ruleRaw": 0.999587,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "b5e5c850-d1b7-4e4e-a033-6d3ca99ec5f2",
+          "score": 0.999867,
+          "ruleRaw": 0.999575,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "510ac85b-7867-4b58-bc21-130b533ae441",
+          "score": 0.999857,
+          "ruleRaw": 0.999544,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "a62cc361-2d5d-4e24-b6f1-92cb764c348b",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "50dc5be0-a23e-4da3-aecc-f5f095c26bdb",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "3c6506e6-c494-4622-aba3-2ba895530c7a",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "2e1f1b6c-cf05-4393-b747-151592f27e7a",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "38c4cd22-ea4a-4ae1-961b-939933868829",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "8394f9fd-03fe-4dca-9e73-4598909d2450",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "b4e893fc-27d3-47c4-be88-098db36c1cb7",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "f887e88d-fece-4030-904c-244950c2fbcc",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "03c5ff46-5be3-423a-a2e1-f0ede04ca279",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "ae02cf5f-1483-4054-9122-186c5eb08664",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "0dae5759-947a-40c9-aaea-e2e647f1061e",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "2f634211-0161-41dc-b871-3d405b1b3975",
+          "score": 0.999824,
+          "ruleRaw": 0.999436,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-30-budget-weather",
+      "input": {
+        "interests": {
+          "beaches": 4
+        },
+        "budget": "Mid-range",
+        "month": 8,
+        "temp": "hot",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "613265cd-5dfd-43b3-9488-b02ba5f760bb",
+          "score": 0.999694,
+          "ruleRaw": 0.998777,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "92098031-bc52-4fac-b1df-2dfe76a8de6c",
+          "score": 0.999694,
+          "ruleRaw": 0.998777,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "35de48dc-19c9-4e54-b788-da248d0e45d4",
+          "score": 0.999028,
+          "ruleRaw": 0.998777,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "8394f9fd-03fe-4dca-9e73-4598909d2450",
+          "score": 0.997826,
+          "ruleRaw": 0.993971,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "2756e007-9330-4d8c-8e7c-1cb2bfd5a1fe",
+          "score": 0.997163,
+          "ruleRaw": 0.988654,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-31-full-stack",
+      "input": {
+        "interests": {
+          "beaches": 5,
+          "cuisine": 4,
+          "culture": 3
+        },
+        "budget": "Mid-range",
+        "month": 6,
+        "temp": "warm",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "d61c9838-c92c-4619-aa92-5daf546b71df",
+          "score": 0.999971,
+          "ruleRaw": 0.999883,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "8a08d8b4-53f9-4662-a275-cf3d38a4bccc",
+          "score": 0.999971,
+          "ruleRaw": 0.999883,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "51be0fb4-70bd-42c9-90d2-1f3d18ac005c",
+          "score": 0.999262,
+          "ruleRaw": 0.999716,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "969d48bd-820e-41da-baef-370028e33139",
+          "score": 0.998637,
+          "ruleRaw": 0.999883,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "7b317d9c-9f46-43cc-a3db-5a5072021732",
+          "score": 0.995929,
+          "ruleRaw": 0.999716,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-32-low-budget-luxury-taste",
+      "input": {
+        "interests": {
+          "cuisine": 5,
+          "nightlife": 5
+        },
+        "budget": "Budget",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "e90eff18-779e-4ad9-8f75-944a034c0600",
+          "score": 0.999542,
+          "ruleRaw": 0.998349,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "3c6506e6-c494-4622-aba3-2ba895530c7a",
+          "score": 0.966584,
+          "ruleRaw": 0.999703,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "163cf783-592c-448f-b33c-f28ac7cce617",
+          "score": 0.966458,
+          "ruleRaw": 0.99925,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "59358844-732e-44cc-8fc8-fd7266474a8f",
+          "score": 0.966458,
+          "ruleRaw": 0.99925,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "6d8f232e-d34d-4dac-95c4-e01d7983124c",
+          "score": 0.966458,
+          "ruleRaw": 0.99925,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-33-luxury-budget-low-taste",
+      "input": {
+        "interests": {
+          "seclusion": 5,
+          "nature": 5
+        },
+        "budget": "Luxury",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "cfeb4496-538e-484f-9916-e9b72c6ceb5b",
+          "score": 0.999203,
+          "ruleRaw": 0.997131,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "91cac04b-ad02-4e41-bc20-ad0bbe5e65a0",
+          "score": 0.998718,
+          "ruleRaw": 0.995384,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "4574d558-f5fa-4e6e-bead-e21b8cf0edcc",
+          "score": 0.998718,
+          "ruleRaw": 0.995384,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5de00cf4-d669-44be-936b-707e01d25311",
+          "score": 0.998718,
+          "ruleRaw": 0.995384,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "0bd12654-ed64-424e-a044-7bc574bcf078",
+          "score": 0.998718,
+          "ruleRaw": 0.995384,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-34-urban-everything",
+      "input": {
+        "interests": {
+          "urban": 5,
+          "nightlife": 5,
+          "culture": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "3c6506e6-c494-4622-aba3-2ba895530c7a",
+          "score": 0.999926,
+          "ruleRaw": 0.999762,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5aab6f8f-70db-41a8-a1fb-e8d9026e533b",
+          "score": 0.999825,
+          "ruleRaw": 0.999441,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "59358844-732e-44cc-8fc8-fd7266474a8f",
+          "score": 0.999825,
+          "ruleRaw": 0.999441,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "6d8f232e-d34d-4dac-95c4-e01d7983124c",
+          "score": 0.999825,
+          "ruleRaw": 0.999441,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "45c083b3-fc34-4d42-b74a-cd9dffe4156a",
+          "score": 0.999727,
+          "ruleRaw": 0.999126,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-35-adventure-seclusion",
+      "input": {
+        "interests": {
+          "adventure": 5,
+          "seclusion": 4
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "28ca3ed6-f676-4afa-aee0-6e51a6d14664",
+          "score": 0.999598,
+          "ruleRaw": 0.998712,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5407caa2-9db7-4bcb-af71-00b5f8146bf0",
+          "score": 0.999598,
+          "ruleRaw": 0.998712,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "be2239a3-3b9f-4d90-bc3a-895bb5bb716c",
+          "score": 0.999263,
+          "ruleRaw": 0.99764,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "39cf77ac-c2a3-4cb1-ae25-c7cb07c122ea",
+          "score": 0.999231,
+          "ruleRaw": 0.997538,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "198847d2-1823-4b9d-98dc-c9b9d22eb768",
+          "score": 0.999143,
+          "ruleRaw": 0.997259,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-36-wellness-only",
+      "input": {
+        "interests": {
+          "wellness": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "4c39d806-80b5-4c17-8d65-d669932c6b0a",
+          "score": 0.999806,
+          "ruleRaw": 0.999378,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "456e0998-8b34-4b5a-8898-fdd801f472a4",
+          "score": 0.999806,
+          "ruleRaw": 0.999378,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "3b9ab1a4-a090-45f5-b101-a73f33a67a6c",
+          "score": 0.999789,
+          "ruleRaw": 0.999325,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "0949dd9a-c23e-45c7-b1cf-bdd110a760c8",
+          "score": 0.999624,
+          "ruleRaw": 0.998797,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "c7b3c669-a693-485a-96ec-6b1147b80d11",
+          "score": 0.999585,
+          "ruleRaw": 0.998673,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-37-culture-only",
+      "input": {
+        "interests": {
+          "culture": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "33bfc52d-e48e-4738-be09-ddfa3cfb6603",
+          "score": 0.999918,
+          "ruleRaw": 0.999736,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "510ac85b-7867-4b58-bc21-130b533ae441",
+          "score": 0.999862,
+          "ruleRaw": 0.999558,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "50dc5be0-a23e-4da3-aecc-f5f095c26bdb",
+          "score": 0.999839,
+          "ruleRaw": 0.999484,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "3c6506e6-c494-4622-aba3-2ba895530c7a",
+          "score": 0.999839,
+          "ruleRaw": 0.999484,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "38c4cd22-ea4a-4ae1-961b-939933868829",
+          "score": 0.999839,
+          "ruleRaw": 0.999484,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-38-nature-only",
+      "input": {
+        "interests": {
+          "nature": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "3a70dff6-b805-4e41-accf-480d43ed6ba7",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "933a8b39-e129-41f3-b6ab-3f58d695536b",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "1c1ede32-515d-4a46-8019-15e3196afd18",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "1d7edb41-df70-4877-ac88-c1baaa72b923",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "7aed9c1b-6faa-4177-aea9-2c32c6ca34f9",
+          "score": 0.999917,
+          "ruleRaw": 0.999735,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-39-nightlife-only",
+      "input": {
+        "interests": {
+          "nightlife": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "d1bd5b72-0b5f-4968-98c8-c7433fc121e3",
+          "score": 0.999865,
+          "ruleRaw": 0.999567,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "3c6506e6-c494-4622-aba3-2ba895530c7a",
+          "score": 0.999772,
+          "ruleRaw": 0.99927,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "2e1f1b6c-cf05-4393-b747-151592f27e7a",
+          "score": 0.999772,
+          "ruleRaw": 0.99927,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "08a0957f-5a4f-40f9-aa68-c26f20c88f70",
+          "score": 0.999772,
+          "ruleRaw": 0.99927,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "fae2433c-c914-436c-9b12-c733c2974ac8",
+          "score": 0.999772,
+          "ruleRaw": 0.99927,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-40-beaches-only",
+      "input": {
+        "interests": {
+          "beaches": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "d61c9838-c92c-4619-aa92-5daf546b71df",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "cfa715d4-a4bc-4098-a4a0-4f1908b7d31e",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "db0dcdf1-2bea-470f-935f-2c98bd125592",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "735e5584-4804-4d92-8fa6-98b14964188c",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "6a0bce48-86be-4f4c-9106-9308a936d565",
+          "score": 0.6875,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-41-cuisine-only",
+      "input": {
+        "interests": {
+          "cuisine": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "25a78dc9-fc62-41fb-95db-b2557dacf493",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "1d7edb41-df70-4877-ac88-c1baaa72b923",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "43b173aa-a4f5-4676-9434-bacadf6d49ff",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "d45e5eea-27c6-4eda-b78a-50c21079b270",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "33bfc52d-e48e-4738-be09-ddfa3cfb6603",
+          "score": 0.99992,
+          "ruleRaw": 0.999745,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-42-seclusion-only",
+      "input": {
+        "interests": {
+          "seclusion": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "59d1b605-e2ed-4069-ab3b-b279346d1582",
+          "score": 0.978076,
+          "ruleRaw": 0.929842,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "7a01b324-f2b0-4249-a575-16a5eaa65a33",
+          "score": 0.978076,
+          "ruleRaw": 0.929842,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "01db5747-b1a8-4398-851b-5f4be4f7e453",
+          "score": 0.978076,
+          "ruleRaw": 0.929842,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "1f834fe2-c60c-4806-8880-081a9f7c9b72",
+          "score": 0.978076,
+          "ruleRaw": 0.929842,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "7034c2a1-23a7-4da3-97e6-f6b9a7a886dd",
+          "score": 0.978076,
+          "ruleRaw": 0.929842,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-43-mixed-1-5",
+      "input": {
+        "interests": {
+          "culture": 1,
+          "beaches": 5,
+          "nightlife": 1,
+          "cuisine": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "5de00cf4-d669-44be-936b-707e01d25311",
+          "score": 0.849775,
+          "ruleRaw": 0.995594,
+          "interestDistance": 1.732051
+        },
+        {
+          "id": "4574d558-f5fa-4e6e-bead-e21b8cf0edcc",
+          "score": 0.806461,
+          "ruleRaw": 0.995594,
+          "interestDistance": 2.236068
+        },
+        {
+          "id": "769e57b7-a2fe-4eb9-8d39-4c7a0b940c02",
+          "score": 0.789269,
+          "ruleRaw": 0.999269,
+          "interestDistance": 2.44949
+        },
+        {
+          "id": "fa34b503-34f8-42a2-b918-a96c507e1378",
+          "score": 0.788927,
+          "ruleRaw": 0.998177,
+          "interestDistance": 2.44949
+        },
+        {
+          "id": "604b2249-da94-48ac-aba9-5297e6c7f5c7",
+          "score": 0.788927,
+          "ruleRaw": 0.998177,
+          "interestDistance": 2.44949
+        }
+      ]
+    },
+    {
+      "id": "case-44-all-high",
+      "input": {
+        "interests": {
+          "culture": 5,
+          "adventure": 5,
+          "nature": 5,
+          "beaches": 5,
+          "nightlife": 5,
+          "cuisine": 5,
+          "wellness": 5,
+          "urban": 5,
+          "seclusion": 5
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "968021b5-7a8a-4e1e-bd31-574dd60a9975",
+          "score": 0.809971,
+          "ruleRaw": 0.999954,
+          "interestDistance": 3.316625
+        },
+        {
+          "id": "1d7edb41-df70-4877-ac88-c1baaa72b923",
+          "score": 0.801521,
+          "ruleRaw": 0.999954,
+          "interestDistance": 3.464102
+        },
+        {
+          "id": "31c38956-bfd7-49a1-82f6-656ae066db1f",
+          "score": 0.793403,
+          "ruleRaw": 0.999908,
+          "interestDistance": 3.605551
+        },
+        {
+          "id": "cfa715d4-a4bc-4098-a4a0-4f1908b7d31e",
+          "score": 0.78562,
+          "ruleRaw": 0.999954,
+          "interestDistance": 3.741657
+        },
+        {
+          "id": "933a8b39-e129-41f3-b6ab-3f58d695536b",
+          "score": 0.78562,
+          "ruleRaw": 0.999954,
+          "interestDistance": 3.741657
+        }
+      ]
+    },
+    {
+      "id": "case-45-all-one",
+      "input": {
+        "interests": {
+          "culture": 1,
+          "adventure": 1,
+          "nature": 1,
+          "beaches": 1,
+          "nightlife": 1,
+          "cuisine": 1,
+          "wellness": 1,
+          "urban": 1,
+          "seclusion": 1
+        },
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "721438aa-e640-4fea-a704-7c336b9e6994",
+          "score": 0.444432,
+          "ruleRaw": 0.0,
+          "interestDistance": 4.242641
+        },
+        {
+          "id": "4f691336-e290-4fb8-8f6f-041744450398",
+          "score": 0.412739,
+          "ruleRaw": 0.0,
+          "interestDistance": 4.795832
+        },
+        {
+          "id": "bee0bdaf-43b3-4d6e-80a3-eebf8cccb1cc",
+          "score": 0.401042,
+          "ruleRaw": 0.0,
+          "interestDistance": 5.0
+        },
+        {
+          "id": "2369b939-7343-43a5-939d-8883c2380da4",
+          "score": 0.395369,
+          "ruleRaw": 0.0,
+          "interestDistance": 5.09902
+        },
+        {
+          "id": "976ddd49-62ec-4b58-8ef1-d079b2f6bcdf",
+          "score": 0.395369,
+          "ruleRaw": 0.0,
+          "interestDistance": 5.09902
+        }
+      ]
+    },
+    {
+      "id": "case-46-winter-beach",
+      "input": {
+        "interests": {
+          "beaches": 4
+        },
+        "month": 12,
+        "temp": "warm",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "0bd0743b-8e3c-49d4-8024-bd412f9732fa",
+          "score": 0.717778,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5c470d58-5ad9-4aaa-903b-fa9a2bed3c68",
+          "score": 0.716296,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "aeb41503-ee2c-4678-aa67-33b816e31f68",
+          "score": 0.715556,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "f5d28e62-c1af-48f7-b421-abfc658ec04a",
+          "score": 0.714074,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "27867d01-7251-434e-a743-c50193f8dc86",
+          "score": 0.711111,
+          "ruleRaw": 0.0,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-47-spring-city",
+      "input": {
+        "interests": {
+          "urban": 4,
+          "culture": 4
+        },
+        "month": 3,
+        "temp": "mild",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "968021b5-7a8a-4e1e-bd31-574dd60a9975",
+          "score": 0.999204,
+          "ruleRaw": 0.9998,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "88216c54-79d7-4a01-92ed-307521f5e34a",
+          "score": 0.999002,
+          "ruleRaw": 0.999074,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "7c9a3427-bce5-49c4-ace2-b19967022373",
+          "score": 0.998421,
+          "ruleRaw": 0.999648,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "43bf31e6-e12e-4752-abdf-87472616ead1",
+          "score": 0.99744,
+          "ruleRaw": 0.998783,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "a33298f1-58d1-403d-984e-f7744a8e1746",
+          "score": 0.994717,
+          "ruleRaw": 0.999648,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-48-autumn-hike",
+      "input": {
+        "interests": {
+          "adventure": 5,
+          "nature": 5
+        },
+        "month": 9,
+        "temp": "cool",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "be2239a3-3b9f-4d90-bc3a-895bb5bb716c",
+          "score": 0.996062,
+          "ruleRaw": 0.999157,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "75c6f7c9-5c87-464a-9c28-c91ecd55da98",
+          "score": 0.993106,
+          "ruleRaw": 0.996514,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "44aaa492-d7a7-43bb-a9bf-4f0ecc209def",
+          "score": 0.990365,
+          "ruleRaw": 0.994647,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "5f4cc5c5-4804-4a2c-8ddc-c5166d5b9237",
+          "score": 0.987908,
+          "ruleRaw": 0.999136,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "31f5b626-c19c-4b17-b740-a2316960fad1",
+          "score": 0.984958,
+          "ruleRaw": 0.996514,
+          "interestDistance": 0.0
+        }
+      ]
+    },
+    {
+      "id": "case-49-summer-party",
+      "input": {
+        "interests": {
+          "nightlife": 5,
+          "urban": 5
+        },
+        "month": 7,
+        "temp": "hot",
+        "n": 5
+      },
+      "expected": [
+        {
+          "id": "f7c802c7-e3cb-4922-ae40-a14f5ea56907",
+          "score": 0.997336,
+          "ruleRaw": 0.998411,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "0c2f27fb-d5ed-4047-a16e-05fb872fe7b3",
+          "score": 0.99067,
+          "ruleRaw": 0.998411,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "6d8f232e-d34d-4dac-95c4-e01d7983124c",
+          "score": 0.989344,
+          "ruleRaw": 0.998972,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "e90eff18-779e-4ad9-8f75-944a034c0600",
+          "score": 0.988918,
+          "ruleRaw": 0.997438,
+          "interestDistance": 0.0
+        },
+        {
+          "id": "a81ab0eb-12ab-4dd4-97c6-cc74e1c0cbaa",
+          "score": 0.987642,
+          "ruleRaw": 0.992846,
+          "interestDistance": 0.0
+        }
+      ]
+    }
+  ]
+}

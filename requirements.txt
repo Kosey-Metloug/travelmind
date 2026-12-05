@@ -1,8 +1,9 @@
-# Offline tooling only: artefact generation and the original notebook.
+# Offline tooling only: artefact generation, tests and reports.
 # The running website is Node.js and never imports these.
 numpy==2.4.6
 pandas==3.0.3
-scikit-learn==1.9.0  # MUST match the version used to train and export
+scipy==1.16.3
+mlxtend==0.23.4
 Pillow==12.3.0       # social preview image
-matplotlib==3.11.0   # notebook and association-rule report charts
-python-pptx==1.0.2   # association-rule report presentation
+matplotlib==3.11.0   # report charts
+python-pptx==1.0.2   # report presentation

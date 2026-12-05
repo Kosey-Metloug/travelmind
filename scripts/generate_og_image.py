@@ -13,20 +13,20 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-CITIES = ROOT / "data" / "processed" / "cities_final.json"
+CITIES = ROOT / "data" / "processed" / "cities.json"
 PUBLIC = ROOT / "client" / "public"
 
-TYPE_COLORS = {
-    0: "#3F7D58",
-    1: "#C0563F",
-    2: "#A67C2E",
-    3: "#2E7C9B",
+BAND_COLORS = {
+    "cold": "#2E7C9B",
+    "cool": "#3F7D58",
+    "mild": "#A67C2E",
+    "hot": "#C0563F",
 }
-TYPE_LABELS = {
-    0: "Wild nature",
-    1: "Lively culture",
-    2: "Calm heritage",
-    3: "Coastal escapes",
+BAND_LABELS = {
+    "cold": "Cold",
+    "cool": "Cool",
+    "mild": "Mild",
+    "hot": "Hot",
 }
 
 SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
@@ -58,12 +58,12 @@ def generate_og() -> None:
         draw.line([(0, y), (width, y)], fill=(22, 33, 31, 10), width=1)
 
     # Real cities, projected onto the right half.
-    cities = json.loads(CITIES.read_text())
+    cities = json.loads(CITIES.read_text())["cities"]
     box = (690, 70, 1150, 560)
     draw.rounded_rectangle(box, radius=28, fill=(252, 250, 245, 220), outline=(216, 205, 186, 255), width=2)
     for city in cities:
         x, y = project(city["latitude"], city["longitude"], (box[0] + 18, box[1] + 18, box[2] - 18, box[3] - 18))
-        color = TYPE_COLORS[city["typeId"]]
+        color = BAND_COLORS[city["climate"]["bands"]["mean"]]
         draw.ellipse([x - 3, y - 3, x + 3, y + 3], fill=color + "CC")
 
     # Brand mark.
@@ -80,18 +80,18 @@ def generate_og() -> None:
     draw.text((72, 270), "you travel.", font=font(SERIF_BOLD, 70), fill="#155E55")
 
     body = (
-        "Nine interests. Four city types. 560 real cities.\n"
-        "An explainable recommender built from a K-Means\n"
-        "notebook — with every score shown."
+        "Nine interests. Four fixed climate bands.\n"
+        "560 real cities. Every score explained\n"
+        "by association rules, never hidden."
     )
     draw.multiline_text((74, 382), body, font=font(SANS, 23), fill="#34433F", spacing=10)
 
     # Legend.
     y = 548
     x = 74
-    for type_id in range(4):
-        draw.ellipse([x, y + 6, x + 12, y + 18], fill=TYPE_COLORS[type_id])
-        label = TYPE_LABELS[type_id]
+    for band in ("cold", "cool", "mild", "hot"):
+        draw.ellipse([x, y + 6, x + 12, y + 18], fill=BAND_COLORS[band])
+        label = BAND_LABELS[band]
         draw.text((x + 20, y), label, font=font(SANS_BOLD, 17), fill="#34433F")
         x += 20 + draw.textlength(label, font=font(SANS_BOLD, 17)) + 34
 

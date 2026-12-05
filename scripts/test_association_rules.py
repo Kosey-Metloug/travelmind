@@ -52,6 +52,45 @@ class AssociationRuleTests(unittest.TestCase):
             frozenset({"culture_high", "beaches_high", "urban_high", "budget_mid_range"}),
         )
 
+    def test_in_house_algorithms_match_mlxtend(self) -> None:
+        try:
+            import pandas as pd
+            from mlxtend.frequent_patterns import apriori as ml_apriori
+            from mlxtend.frequent_patterns import association_rules as ml_rules
+            from mlxtend.frequent_patterns import fpgrowth as ml_fpgrowth
+        except ImportError as error:  # pragma: no cover - dependency guard
+            self.skipTest(f"mlxtend is not installed: {error}")
+
+        items = sorted(set().union(*self.baskets))
+        frame = pd.DataFrame(
+            [{item: item in basket for item in items} for basket in self.baskets]
+        )
+
+        def as_sets(table) -> set[frozenset[str]]:
+            return {frozenset(row["itemsets"]) for _, row in table.iterrows()}
+
+        for miner in (ml_apriori, ml_fpgrowth):
+            reference = miner(frame, min_support=0.25, use_colnames=True)
+            ours = apriori(self.baskets, 0.25)
+            self.assertEqual(set(ours), as_sets(reference))
+
+        reference_itemsets = ml_apriori(frame, min_support=0.25, use_colnames=True)
+        reference_rules = ml_rules(
+            reference_itemsets,
+            metric="confidence",
+            min_threshold=0.5,
+        )
+        expected = {
+            (frozenset(row["antecedents"]), frozenset(row["consequents"]))
+            for _, row in reference_rules.iterrows()
+        }
+        ours = generate_rules(apriori(self.baskets, 0.25), len(self.baskets), 0.5)
+        observed = {
+            (frozenset(rule["antecedent"]), frozenset(rule["consequent"]))
+            for rule in ours
+        }
+        self.assertEqual(observed, expected)
+
     def test_suggestions_require_matching_antecedent(self) -> None:
         rules = [
             {
