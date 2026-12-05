@@ -79,9 +79,9 @@ Golden validation OK: 49 cases
 | `npm run typecheck` | pass (strict client + server, no emit) |
 | `npm run lint` | pass, 0 errors, 0 warnings |
 | `npm run format:check` | all matched files use Prettier style |
-| `npm test` | 30/30 tests in 4 files (13.2 s) |
+| `npm test` | 30/30 tests in 4 files (17.0 s) |
 | `npm run test:rules` | 9/9 Python tests (equivalence, Fisher/BH, stability) |
-| `npm run build` | client built in 7.36 s, server ESM 47.28 KB in 52 ms |
+| `npm run build` | client built in 8.40 s, server ESM 47.82 KB in 54 ms |
 | `npm run check:artifacts` | climate export matches a fresh recomputation; 49 golden cases replay |
 
 The client build emits lazy chunks for the heavy views: `CityMap` 157.74 kB (46.41 kB gzip),
@@ -187,6 +187,7 @@ application error is raised. The production CSP allows only the two tile hosts i
 GET /api/health -> 200
 {"status":"ok","artifacts":{"cities":560,"rules":11514,"climateRules":12,"goldenCases":49}}
 GET /climate -> 200 text/html (SPA fallback)
+GET /api/cities/points -> 200 (560 points, 137 KB raw / 32 KB gzip)
 POST /api/recommend {"wishes":{}} -> 400 VALIDATION_ERROR
 ```
 
