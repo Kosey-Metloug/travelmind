@@ -21,7 +21,6 @@ export function Footer() {
 
           <FooterColumn title={copy.footer.exploreTitle}>
             <Link to="/recommend">{copy.nav.recommend}</Link>
-            <Link to="/types">{copy.nav.types}</Link>
             <Link to="/climate">{copy.nav.climate}</Link>
             <Link to="/explore">{copy.nav.explore}</Link>
           </FooterColumn>
@@ -29,7 +28,7 @@ export function Footer() {
           <FooterColumn title={copy.footer.modelTitle}>
             <Link to="/methodology">{copy.nav.methodology}</Link>
             <Link to="/limitations">{copy.nav.limitations}</Link>
-            <Link to="/methodology#scoring">{copy.methodology.sections.scoring}</Link>
+            <Link to="/methodology#scoring">Scoring</Link>
           </FooterColumn>
 
           <FooterColumn title={copy.footer.projectTitle}>

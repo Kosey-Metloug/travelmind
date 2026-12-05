@@ -1,936 +1,421 @@
-import { lazy, Suspense, useMemo, type ReactNode } from "react";
-import { Link } from "react-router-dom";
-import type { Rating } from "@travelmind/shared";
-import { copy } from "../i18n";
+import { useMemo, useState } from "react";
+import {
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Scatter,
+  ScatterChart,
+  Tooltip,
+  XAxis,
+  YAxis,
+  ZAxis,
+} from "recharts";
+import { CLIMATE_FEATURE_META, CLIMATE_FEATURES, RATING_META } from "@travelmind/shared";
 import { Seo } from "../hooks/useSeo";
-import { useBorderline, useClimateMetrics, useMetrics, useRecommend, useUnusual } from "../hooks/useApi";
-import { formatNumber, formatShare, typeColor } from "../lib/format";
-import { Deferred } from "../components/Deferred";
+import { useClimateMetrics, useRulesMetrics } from "../hooks/useApi";
+import { SectionHeading } from "../components/ui/SectionHeading";
+import { Button } from "../components/ui/Button";
 import { Skeleton } from "../components/ui/Skeleton";
 import { ErrorState } from "../components/ui/States";
-import { ButtonLink } from "../components/ui/Button";
-import { ScoreBreakdown } from "../components/recommend/ScoreBreakdown";
-import { CityRadar } from "../components/charts/CityRadar";
-
-const KSelectionChart = lazy(() =>
-  import("../components/methodology/MethodologyCharts").then((module) => ({
-    default: module.KSelectionChart,
-  })),
-);
-const StabilityChart = lazy(() =>
-  import("../components/methodology/MethodologyCharts").then((module) => ({
-    default: module.StabilityChart,
-  })),
-);
-const DistributionChart = lazy(() =>
-  import("../components/methodology/MethodologyCharts").then((module) => ({
-    default: module.DistributionChart,
-  })),
-);
-const CorrelationHeatmap = lazy(() =>
-  import("../components/methodology/MethodologyCharts").then((module) => ({
-    default: module.CorrelationHeatmap,
-  })),
-);
-const ClimateComparisonChart = lazy(() =>
-  import("../components/methodology/MethodologyCharts").then((module) => ({
-    default: module.ClimateComparisonChart,
-  })),
-);
-const ClimateKDistanceChart = lazy(() =>
-  import("../components/methodology/MethodologyCharts").then((module) => ({
-    default: module.ClimateKDistanceChart,
-  })),
-);
-const ClimateGridHeatmap = lazy(() =>
-  import("../components/methodology/MethodologyCharts").then((module) => ({
-    default: module.ClimateGridHeatmap,
-  })),
-);
-
-const TOC = [
-  ["pipeline", copy.methodology.sections.pipeline],
-  ["k", copy.methodology.sections.k],
-  ["algorithms", copy.methodology.sections.algorithms],
-  ["stability", copy.methodology.sections.stability],
-  ["correlation", copy.methodology.sections.correlation],
-  ["distributions", copy.methodology.sections.distributions],
-  ["projection", copy.methodology.sections.projection],
-  ["borderline", copy.methodology.sections.borderline],
-  ["unusual", copy.methodology.sections.unusual],
-  ["scoring", copy.methodology.sections.scoring],
-  ["history", copy.methodology.sections.history],
-  ["climate", copy.methodology.sections.climate],
-] as const;
-
-const WORKED_REQUEST = {
-  interests: { beaches: 5, culture: 5 },
-  n: 5,
-  tolerance: 0.3,
-} as const;
+import { formatNumber, formatPercent, formatPValue } from "../lib/format";
 
 export default function MethodologyPage() {
-  const metrics = useMetrics();
-  const climateMetrics = useClimateMetrics();
-  const borderline = useBorderline(10);
-  const unusual = useUnusual(10);
-  const worked = useRecommend(WORKED_REQUEST, true);
+  const metrics = useRulesMetrics();
+  const climate = useClimateMetrics();
+  const [algorithm, setAlgorithm] = useState<"all" | "Apriori" | "FP-Growth">("all");
+  const [sort, setSort] = useState<"f1" | "coverage" | "lift">("f1");
 
-  const strongest = useMemo(() => {
-    const correlation = metrics.data?.correlation;
-    if (!correlation) return [];
-    const pairs: Array<{ a: Rating; b: Rating; value: number }> = [];
-    for (let row = 0; row < correlation.labels.length; row += 1) {
-      for (let column = row + 1; column < correlation.labels.length; column += 1) {
-        const a = correlation.labels[row];
-        const b = correlation.labels[column];
-        const value = correlation.matrix[row]?.[column];
-        if (a && b && value !== undefined) pairs.push({ a, b, value });
-      }
-    }
-    return pairs.sort((x, y) => Math.abs(y.value) - Math.abs(x.value)).slice(0, 4);
-  }, [metrics.data]);
+  const rows = useMemo(() => {
+    const list = (metrics.data?.configurations ?? []).filter(
+      (row) => algorithm === "all" || row.algorithm === algorithm,
+    );
+    return list.slice().sort((a, b) => b[sort] - a[sort]);
+  }, [metrics.data, algorithm, sort]);
 
-  const data = metrics.data;
-  const climate = climateMetrics.data;
-  const top = worked.data?.results[0];
-  const finalAtK = data?.finalFeatureSet.rows.find((row) => row.k === 4);
-  const exploratoryAtK = data?.exploratoryAllFeatures.rows.find((row) => row.k === 4);
+  const scatter = useMemo(
+    () =>
+      (metrics.data?.configurations ?? []).map((row) => ({
+        x: row.min_support,
+        y: row.f1,
+        z: row.rules,
+        algorithm: row.algorithm,
+        threshold: row.high_threshold,
+      })),
+    [metrics.data],
+  );
 
   return (
     <>
       <Seo
-        title={`${copy.methodology.eyebrow} — ${copy.meta.siteName}`}
-        description={copy.methodology.description}
+        title="Methodology — TravelMind"
+        description="How the association-rule recommender and the climate-band model are trained, selected, tested and explained."
         path="/methodology"
       />
 
       <section className="border-b border-line bg-surface-2/35">
         <div className="container-page py-10 sm:py-14">
           <p className="text-[0.6875rem] font-extrabold tracking-[0.2em] text-brand uppercase">
-            {copy.methodology.eyebrow}
+            Methodology
           </p>
-          <h1 className="text-balance mt-3 max-w-4xl text-4xl leading-[1.02] font-semibold sm:text-5xl">
-            {copy.methodology.title}
+          <h1 className="mt-3 max-w-3xl text-4xl leading-[1.02] font-semibold sm:text-5xl">
+            Two models, every constant in the open.
           </h1>
-          <p className="text-pretty mt-4 max-w-3xl text-[0.9375rem] leading-relaxed text-ink-soft">
-            {copy.methodology.description}
+          <p className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-soft">
+            Clustering was explicitly dropped. Model 1 mines association rules over city traits;
+            Model 2 mines rules over fixed climate bands. This page documents the transactions,
+            the metrics, the selection criteria and the scoring formula.
           </p>
         </div>
       </section>
 
-      <div className="container-page grid gap-10 py-10 xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-14">
-        <aside className="hidden xl:block">
-          <nav aria-label={copy.methodology.onThisPage} className="sticky top-24">
-            <p className="text-[0.625rem] font-extrabold tracking-[0.18em] text-muted uppercase">
-              {copy.methodology.onThisPage}
-            </p>
-            <ol className="mt-3 space-y-1 border-l border-line">
-              {TOC.map(([id, label], index) => (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    className="block border-l-2 border-transparent py-1.5 pl-3 text-[0.75rem] font-semibold text-muted transition-colors hover:border-brand hover:text-ink"
-                  >
-                    <span className="mr-1.5 text-[0.625rem] tabular-nums opacity-60">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    {label}
-                  </a>
-                </li>
+      <section className="container-page py-10" id="transactions">
+        <SectionHeading
+          eyebrow="Model 1 · transactions"
+          title="What a city basket contains"
+          description="Each city is one transaction. The basket has a budget item and one item per rating at or above the high-rating threshold. Nothing is learned to build the basket."
+        />
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Items</h3>
+            <ul className="mt-2 space-y-1 text-[0.8125rem] text-ink-soft">
+              <li>• budget_budget / budget_mid_range / budget_luxury</li>
+              {RATING_META.slice(0, 4).map((rating) => (
+                <li key={rating.id}>• {rating.id}_high</li>
               ))}
-            </ol>
-          </nav>
-        </aside>
-
-        <div className="min-w-0 space-y-14">
-          {metrics.isError ? <ErrorState onRetry={() => void metrics.refetch()} /> : null}
-
-          <Section id="pipeline" index="01" title={copy.methodology.pipeline.title} body={copy.methodology.pipeline.body}>
-            <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {copy.methodology.pipeline.steps.map((step, index) => (
-                <li key={step.title} className="card p-4">
-                  <span className="text-[0.625rem] font-extrabold tabular-nums text-brand">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="mt-1.5 text-sm font-bold">{step.title}</h3>
-                  <p className="mt-1 text-[0.75rem] leading-relaxed text-muted">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-3 rounded-xl border border-accent/30 bg-accent-soft/50 px-3.5 py-2.5 text-[0.75rem] leading-relaxed font-semibold text-ink-soft">
-              {copy.methodology.pipeline.note}
+              <li>• … one item per rating at ≥ {metrics.data?.parameters.highRatingThreshold ?? 4}</li>
+            </ul>
+          </div>
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Example basket</h3>
+            <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 font-mono text-[0.75rem] leading-relaxed">
+              {"{ budget_mid_range,"}
+              <br />
+              {"  beaches_high, cuisine_high,"}
+              <br />
+              {"  culture_high }"}
             </p>
-          </Section>
-
-          <Section id="k" index="02" title={copy.methodology.k.title} body={copy.methodology.k.body}>
-            {!data ? (
-              <Skeleton className="h-[340px] w-full" />
-            ) : (
-              <div className="grid gap-4 lg:grid-cols-[1fr_15rem]">
-                <div className="card p-4 sm:p-5">
-                  <Deferred minHeight={300}>
-                    <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
-                      <KSelectionChart
-                        rows={data.finalFeatureSet.rows}
-                        chosenK={data.kSelection.chosenK}
-                      />
-                    </Suspense>
-                  </Deferred>
-                </div>
-                <dl className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-                  <Stat label={copy.methodology.k.chosen} value={`K = ${data.kSelection.chosenK}`} />
-                  <Stat label={copy.methodology.k.silhouette} value={data.kSelection.chosenSilhouette.toFixed(3)} />
-                  <Stat label={copy.methodology.k.davies} value={data.kSelection.chosenDaviesBouldin.toFixed(2)} />
-                  <Stat
-                    label={`${copy.methodology.k.best} · K=${data.kSelection.bestSilhouetteK}`}
-                    value={data.kSelection.bestSilhouette.toFixed(3)}
-                  />
-                </dl>
-              </div>
-            )}
-          </Section>
-
-          <Section
-            id="algorithms"
-            index="03"
-            title={copy.methodology.algorithms.title}
-            body={copy.methodology.algorithms.body}
-          >
-            {!data || !finalAtK || !exploratoryAtK ? (
-              <Skeleton className="h-64 w-full" />
-            ) : (
-              <div className="grid gap-4 lg:grid-cols-2">
-                <div className="card overflow-hidden">
-                  <div className="border-b border-line px-4 py-3">
-                    <h3 className="text-sm font-bold">{copy.methodology.algorithms.finalTitle}</h3>
-                    <p className="text-[0.625rem] text-muted">{copy.methodology.algorithms.atK}</p>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[22rem] text-sm">
-                      <thead>
-                        <tr className="border-b border-line bg-surface-2/40">
-                          {[
-                            copy.methodology.algorithms.columns.model,
-                            copy.methodology.algorithms.columns.silhouette,
-                            copy.methodology.algorithms.columns.davies,
-                          ].map((label) => (
-                            <th key={label} scope="col" className="px-3 py-2 text-left text-[0.5625rem] font-extrabold tracking-wide text-muted uppercase">
-                              {label}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr className="border-b border-line bg-brand/5">
-                          <th scope="row" className="px-3 py-2.5 text-left text-[0.75rem] font-bold">
-                            {copy.methodology.algorithms.models.kmeans}
-                            <span className="ml-2 chip border-brand/30 bg-brand/10 text-[0.5rem] text-brand">
-                              {copy.methodology.k.chosen}
-                            </span>
-                          </th>
-                          <td className="px-3 py-2.5 text-[0.75rem] font-bold tabular-nums">
-                            {finalAtK.kmeansSilhouette.toFixed(3)}
-                          </td>
-                          <td className="px-3 py-2.5 text-[0.75rem] font-bold tabular-nums">
-                            {finalAtK.kmeansDaviesBouldin.toFixed(3)}
-                          </td>
-                        </tr>
-                        <tr className="border-b border-line last:border-0">
-                          <th scope="row" className="px-3 py-2.5 text-left text-[0.75rem] font-bold">
-                            {copy.methodology.algorithms.models.ward}
-                          </th>
-                          <td className="px-3 py-2.5 text-[0.75rem] tabular-nums">
-                            {finalAtK.hierarchicalSilhouette.toFixed(3)}
-                          </td>
-                          <td className="px-3 py-2.5 text-[0.75rem] tabular-nums">
-                            {finalAtK.hierarchicalDaviesBouldin.toFixed(3)}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <div className="card overflow-hidden">
-                  <div className="border-b border-line px-4 py-3">
-                    <h3 className="text-sm font-bold">{copy.methodology.algorithms.exploratoryTitle}</h3>
-                    <p className="text-[0.625rem] text-muted">{copy.methodology.algorithms.note}</p>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[24rem] text-sm">
-                      <thead>
-                        <tr className="border-b border-line bg-surface-2/40">
-                          {[
-                            copy.methodology.algorithms.columns.model,
-                            copy.methodology.algorithms.columns.silhouette,
-                            copy.methodology.algorithms.columns.davies,
-                            copy.methodology.algorithms.columns.bic,
-                          ].map((label) => (
-                            <th key={label} scope="col" className="px-3 py-2 text-left text-[0.5625rem] font-extrabold tracking-wide text-muted uppercase">
-                              {label}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {[
-                          {
-                            model: copy.methodology.algorithms.models.kmeans,
-                            silhouette: exploratoryAtK.kmeansSilhouette,
-                            davies: exploratoryAtK.kmeansDaviesBouldin,
-                            bic: "—",
-                          },
-                          {
-                            model: copy.methodology.algorithms.models.ward,
-                            silhouette: exploratoryAtK.hierarchicalSilhouette,
-                            davies: exploratoryAtK.hierarchicalDaviesBouldin,
-                            bic: "—",
-                          },
-                          {
-                            model: copy.methodology.algorithms.models.gmm,
-                            silhouette: exploratoryAtK.gmmSilhouette,
-                            davies: exploratoryAtK.gmmDaviesBouldin,
-                            bic: formatNumber(exploratoryAtK.gmmBic),
-                          },
-                        ].map((row) => (
-                          <tr key={row.model} className="border-b border-line last:border-0">
-                            <th scope="row" className="px-3 py-2.5 text-left text-[0.75rem] font-bold">
-                              {row.model}
-                            </th>
-                            <td className="px-3 py-2.5 text-[0.75rem] tabular-nums">
-                              {row.silhouette.toFixed(3)}
-                            </td>
-                            <td className="px-3 py-2.5 text-[0.75rem] tabular-nums">
-                              {row.davies.toFixed(3)}
-                            </td>
-                            <td className="px-3 py-2.5 text-[0.75rem] tabular-nums">{row.bic}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
-          </Section>
-
-          <Section
-            id="stability"
-            index="04"
-            title={copy.methodology.stability.title}
-            body={copy.methodology.stability.body}
-          >
-            {!data ? (
-              <Skeleton className="h-64 w-full" />
-            ) : (
-              <div className="grid gap-4 lg:grid-cols-[1fr_15rem]">
-                <div className="card p-4 sm:p-5">
-                  <Deferred minHeight={240}>
-                    <Suspense fallback={<Skeleton className="h-[240px] w-full" />}>
-                      <StabilityChart seeds={data.stability.seeds} scores={data.stability.scores} />
-                    </Suspense>
-                  </Deferred>
-                </div>
-                <dl className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-                  <Stat label={copy.methodology.stability.mean} value={data.stability.mean.toFixed(3)} />
-                  <Stat label={copy.methodology.stability.worst} value={data.stability.worst.toFixed(3)} />
-                  <Stat label={copy.methodology.stability.seedCount} value={`${data.stability.seeds.length}`} />
-                  <Stat label={copy.methodology.stability.metricLabel} value={data.stability.metric} />
-                </dl>
-              </div>
-            )}
-          </Section>
-
-          <Section
-            id="correlation"
-            index="05"
-            title={copy.methodology.correlation.title}
-            body={copy.methodology.correlation.body}
-          >
-            {!data ? (
-              <Skeleton className="h-80 w-full" />
-            ) : (
-              <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
-                <div className="card p-3 sm:p-4">
-                  <Deferred minHeight={360}>
-                    <Suspense fallback={<Skeleton className="h-[360px] w-full" />}>
-                      <CorrelationHeatmap labels={data.correlation.labels} matrix={data.correlation.matrix} />
-                    </Suspense>
-                  </Deferred>
-                </div>
-                <div className="card p-4">
-                  <h3 className="text-sm font-bold">{copy.methodology.correlation.together}</h3>
-                  <ul className="mt-2 space-y-2">
-                    {strongest.map((pair) => (
-                      <li key={`${pair.a}-${pair.b}`} className="text-[0.75rem]">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold capitalize">
-                            {pair.a} × {pair.b}
-                          </span>
-                          <span
-                            className="font-extrabold tabular-nums"
-                            style={{ color: pair.value >= 0 ? "var(--brand)" : "var(--type-lively)" }}
-                          >
-                            {pair.value.toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
-                          <div
-                            className="h-full rounded-full"
-                            style={{
-                              width: `${Math.abs(pair.value) * 100}%`,
-                              backgroundColor: pair.value >= 0 ? "var(--brand)" : "var(--type-lively)",
-                            }}
-                          />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
-          </Section>
-
-          <Section
-            id="distributions"
-            index="06"
-            title={copy.methodology.distributions.title}
-            body={copy.methodology.distributions.body}
-          >
-            {!data ? (
-              <Skeleton className="h-80 w-full" />
-            ) : (
-              <div className="card p-4 sm:p-5">
-                <Deferred minHeight={320}>
-                  <Suspense fallback={<Skeleton className="h-[320px] w-full" />}>
-                    <DistributionChart distributions={data.ratingDistributions} />
-                  </Suspense>
-                </Deferred>
-              </div>
-            )}
-          </Section>
-
-          <Section id="projection" index="07" title={copy.methodology.projection.title}>
-            {!data ? (
-              <Skeleton className="h-28 w-full" />
-            ) : (
-              <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
-                <div className="max-w-2xl">
-                  <p className="text-sm leading-relaxed text-ink-soft">
-                    {copy.methodology.projection.body(
-                      data.pca.explainedVariance2d[0] ?? 0,
-                      data.pca.explainedVariance2d[1] ?? 0,
-                    )}
-                  </p>
-                </div>
-                <ButtonLink to="/explore" variant="secondary" size="sm">
-                  {copy.methodology.projection.open}
-                </ButtonLink>
-              </div>
-            )}
-          </Section>
-
-          <Section
-            id="borderline"
-            index="08"
-            title={copy.methodology.borderline.title}
-            body={copy.methodology.borderline.body}
-          >
-            {borderline.isError ? (
-              <ErrorState onRetry={() => void borderline.refetch()} />
-            ) : !borderline.data ? (
-              <Skeleton className="h-64 w-full" />
-            ) : (
-              <div className="card overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[26rem] text-sm" aria-label={copy.methodology.borderline.aria}>
-                    <thead>
-                      <tr className="border-b border-line bg-surface-2/40">
-                        {[copy.methodology.borderline.city, copy.methodology.borderline.type, copy.methodology.borderline.margin].map((label) => (
-                          <th key={label} scope="col" className="px-3 py-2 text-left text-[0.5625rem] font-extrabold tracking-wide text-muted uppercase">
-                            {label}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {borderline.data.items.map((city) => (
-                        <tr key={city.id} className="border-b border-line last:border-0">
-                          <th scope="row" className="px-3 py-2 text-left text-[0.75rem] font-bold">
-                            <Link to={`/explore?city=${encodeURIComponent(city.id)}`} className="hover:text-brand hover:underline">
-                              {city.city}
-                            </Link>
-                            <span className="ml-1.5 font-normal text-muted">{city.country}</span>
-                          </th>
-                          <td className="px-3 py-2">
-                            <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-bold" style={{ color: typeColor(city.typeId) }}>
-                              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: typeColor(city.typeId) }} />
-                              {city.typeName}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2 text-[0.75rem] font-bold tabular-nums">{city.margin.toFixed(3)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </Section>
-
-          <Section
-            id="unusual"
-            index="09"
-            title={copy.methodology.unusual.title}
-            body={copy.methodology.unusual.body}
-          >
-            {unusual.isError ? (
-              <ErrorState onRetry={() => void unusual.refetch()} />
-            ) : !unusual.data ? (
-              <Skeleton className="h-64 w-full" />
-            ) : (
-              <div className="card overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[26rem] text-sm" aria-label={copy.methodology.unusual.aria}>
-                    <thead>
-                      <tr className="border-b border-line bg-surface-2/40">
-                        {[copy.methodology.unusual.city, copy.methodology.unusual.type, copy.methodology.unusual.score].map((label) => (
-                          <th key={label} scope="col" className="px-3 py-2 text-left text-[0.5625rem] font-extrabold tracking-wide text-muted uppercase">
-                            {label}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {unusual.data.items.map((city) => (
-                        <tr key={city.id} className="border-b border-line last:border-0">
-                          <th scope="row" className="px-3 py-2 text-left text-[0.75rem] font-bold">
-                            <Link to={`/explore?city=${encodeURIComponent(city.id)}`} className="hover:text-brand hover:underline">
-                              {city.city}
-                            </Link>
-                            <span className="ml-1.5 font-normal text-muted">{city.country}</span>
-                          </th>
-                          <td className="px-3 py-2">
-                            <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-bold" style={{ color: typeColor(city.typeId) }}>
-                              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: typeColor(city.typeId) }} />
-                              {city.typeName}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2 text-[0.75rem] font-bold tabular-nums">{city.unusual.toFixed(3)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </Section>
-
-          <Section
-            id="scoring"
-            index="10"
-            title={copy.methodology.scoring.title}
-            body={copy.methodology.scoring.body}
-          >
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="card p-5">
-                <h3 className="text-base font-semibold">{copy.methodology.scoring.stage1}</h3>
-                <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">
-                  {copy.methodology.scoring.stage1Body}
-                </p>
-              </div>
-              <div className="card p-5">
-                <h3 className="text-base font-semibold">{copy.methodology.scoring.stage2}</h3>
-                <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">
-                  {copy.methodology.scoring.stage2Body}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1.1fr]">
-              <div className="card p-5">
-                <h3 className="text-sm font-bold">{copy.methodology.scoring.typeQualities}</h3>
-                <p className="mt-1 text-[0.6875rem] text-muted">{copy.methodology.scoring.workedBody}</p>
-                {!worked.data ? (
-                  <Skeleton className="mt-3 h-36 w-full" />
-                ) : (
-                  <ul className="mt-3 space-y-2">
-                    {worked.data.typeQualities.map((quality) => (
-                      <li key={quality.id} className="grid grid-cols-[1fr_3.5rem] items-center gap-2">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: typeColor(quality.id) }} />
-                            <span className="text-[0.6875rem] font-semibold">{quality.name}</span>
-                            {quality.chosen ? (
-                              <span className="chip border-brand/30 bg-brand/10 text-[0.5rem] text-brand">
-                                {copy.recommend.explanation.chosen}
-                              </span>
-                            ) : null}
-                          </div>
-                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
-                            <div
-                              className="h-full rounded-full"
-                              style={{
-                                width: `${Math.min(100, (quality.quality / Math.max(...worked.data!.typeQualities.map((item) => item.quality), 0.001)) * 100)}%`,
-                                backgroundColor: typeColor(quality.id),
-                                opacity: quality.chosen ? 1 : 0.4,
-                              }}
-                            />
-                          </div>
-                        </div>
-                        <span className="text-right text-[0.6875rem] font-extrabold tabular-nums">
-                          {quality.quality.toFixed(2)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="card p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-bold">{copy.methodology.scoring.topResult}</h3>
-                    <p className="text-[0.6875rem] text-muted">{copy.methodology.scoring.liveNote}</p>
-                  </div>
-                  {top ? <span className="chip bg-surface-2">{top.score.toFixed(2)}</span> : null}
-                </div>
-                {!top ? (
-                  <Skeleton className="mt-3 h-40 w-full" />
-                ) : (
-                  <div className="mt-3">
-                    <p className="font-display text-xl font-semibold">
-                      {top.city}
-                      <span className="ml-2 text-xs font-sans font-semibold text-muted">{top.country}</span>
-                    </p>
-                    <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_10rem] sm:items-center">
-                      <ScoreBreakdown breakdown={top.breakdown} month={undefined} />
-                      <CityRadar ratings={top.ratings} wishes={WORKED_REQUEST.interests} cityName={top.city} height={170} />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </Section>
-
-          <Section id="history" index="11" title={copy.methodology.history.title} body={copy.methodology.history.body}>
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="card border-brand/40 p-5">
-                <span className="chip border-brand/40 bg-brand/10 text-brand">{copy.methodology.history.shipped}</span>
-                <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-soft">
-                  {copy.methodology.history.shippedBody}
-                </p>
-              </div>
-              <div className="card p-5">
-                <span className="chip bg-surface-2 text-muted">{copy.methodology.history.superseded}</span>
-                <p className="mt-3 text-[0.8125rem] leading-relaxed text-muted">
-                  {copy.methodology.history.supersededBody}
-                </p>
-              </div>
-            </div>
-            <div className="card mt-3 flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <h3 className="text-sm font-bold">{copy.methodology.history.parity}</h3>
-                <p className="mt-1 max-w-xl text-[0.75rem] leading-relaxed text-muted">
-                  {copy.methodology.history.parityBody}
-                </p>
-              </div>
-              <ButtonLink to="/recommend" size="sm">
-                {copy.nav.cta}
-              </ButtonLink>
-            </div>
-          </Section>
-
-          <Section
-            id="climate"
-            index="12"
-            title={copy.methodology.climate.title}
-            body={copy.methodology.climate.body}
-          >
-            {climateMetrics.isError ? (
-              <ErrorState onRetry={() => void climateMetrics.refetch()} />
-            ) : !climate ? (
-              <Skeleton className="h-80 w-full" />
-            ) : (
-              <div className="space-y-4">
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="card p-5">
-                    <h3 className="text-sm font-bold">
-                      {copy.methodology.climate.compactTitle}
-                    </h3>
-                    <p className="mt-1.5 text-[0.75rem] leading-relaxed text-muted">
-                      {copy.methodology.climate.compactBody}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-1">
-                      {climate.featureSets.compactSix.features.map((feature) => (
-                        <span key={feature} className="chip bg-surface-2 text-[0.625rem]">
-                          {feature}
-                        </span>
-                      ))}
-                    </div>
-                    <p className="mt-3 text-[0.6875rem] font-semibold text-muted">
-                      {copy.methodology.climate.featureLabel}:{" "}
-                      {climate.featureSets.compactFour.features.join(", ")}
-                    </p>
-                  </div>
-                  <div className="card p-5">
-                    <h3 className="text-sm font-bold">{copy.methodology.climate.rawTitle}</h3>
-                    <p className="mt-1.5 text-[0.75rem] leading-relaxed text-muted">
-                      {copy.methodology.climate.rawBody}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-1">
-                      {climate.featureSets.rawCurves.features.map((feature) => (
-                        <span key={feature} className="chip bg-surface-2 text-[0.625rem]">
-                          {feature}
-                        </span>
-                      ))}
-                    </div>
-                    <p className="mt-3 text-[0.6875rem] font-semibold text-muted">
-                      {copy.methodology.climate.kmeans}: K ={" "}
-                      {climate.featureSetComparison.compactFour.bestK} ·{" "}
-                      {copy.methodology.climate.silhouette}{" "}
-                      {climate.featureSetComparison.compactFour.silhouette.toFixed(3)} ·{" "}
-                      {copy.methodology.climate.rawCurves}: K ={" "}
-                      {climate.featureSetComparison.rawCurves.bestK} ·{" "}
-                      {climate.featureSetComparison.rawCurves.silhouette.toFixed(3)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-[1fr_15rem]">
-                  <div className="card p-4 sm:p-5">
-                    <h3 className="text-sm font-bold">
-                      {copy.methodology.climate.comparisonTitle}
-                    </h3>
-                    <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
-                      {copy.methodology.climate.comparisonBody}
-                    </p>
-                    <Deferred minHeight={280}>
-                      <Suspense fallback={<Skeleton className="h-[280px] w-full" />}>
-                        <ClimateComparisonChart rows={climate.kmeansWard} />
-                      </Suspense>
-                    </Deferred>
-                  </div>
-                  <dl className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-                    <Stat
-                      label={copy.methodology.climate.chosenParams}
-                      value={`${climate.chosen.eps} / ${climate.chosen.minSamples}`}
-                    />
-                    <Stat
-                      label={copy.methodology.climate.clusters}
-                      value={String(climate.chosen.clusters)}
-                    />
-                    <Stat
-                      label={copy.methodology.climate.noise}
-                      value={`${climate.chosen.noise} (${formatShare(
-                        climate.chosen.noiseShare,
-                      )})`}
-                    />
-                    <Stat
-                      label={copy.methodology.climate.largest}
-                      value={formatShare(climate.chosen.largestShare)}
-                    />
-                    <Stat
-                      label={copy.methodology.climate.silhouette}
-                      value={climate.chosen.silhouette.toFixed(3)}
-                    />
-                    <Stat
-                      label={copy.methodology.climate.stability}
-                      value={climate.stability.mean.toFixed(3)}
-                    />
-                  </dl>
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-                  <div className="card p-4 sm:p-5">
-                    <h3 className="text-sm font-bold">
-                      {copy.methodology.climate.kdistanceTitle}
-                    </h3>
-                    <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
-                      {copy.methodology.climate.kdistanceBody(
-                        climate.kDistance.minSamples,
-                      )}
-                    </p>
-                    <Deferred minHeight={260}>
-                      <Suspense fallback={<Skeleton className="h-[260px] w-full" />}>
-                        <ClimateKDistanceChart
-                          distances={climate.kDistance.distances}
-                          minSamples={climate.kDistance.minSamples}
-                        />
-                      </Suspense>
-                    </Deferred>
-                  </div>
-                  <div className="card p-5">
-                    <h3 className="text-sm font-bold">
-                      {copy.methodology.climate.stability}
-                    </h3>
-                    <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
-                      {copy.methodology.climate.stabilityBody}
-                    </p>
-                    <dl className="mt-4 space-y-2">
-                      <Stat
-                        label={copy.methodology.climate.stability}
-                        value={climate.stability.mean.toFixed(3)}
-                      />
-                      <Stat
-                        label={copy.methodology.climate.worst}
-                        value={climate.stability.worst.toFixed(3)}
-                      />
-                      <Stat
-                        label={copy.methodology.climate.subsamples}
-                        value={String(climate.stability.subsamples)}
-                      />
-                    </dl>
-                  </div>
-                </div>
-
-                <div className="card p-4 sm:p-5">
-                  <h3 className="text-sm font-bold">{copy.methodology.climate.gridTitle}</h3>
-                  <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
-                    {copy.methodology.climate.gridBody}
-                  </p>
-                  <div className="mt-3">
-                    <ClimateGridHeatmap
-                      rows={climate.dbscanGrid}
-                      chosen={climate.chosen}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="card p-5">
-                    <h3 className="text-sm font-bold">
-                      {copy.methodology.climate.fallbacksTitle}
-                    </h3>
-                    <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
-                      {copy.methodology.climate.fallbacksBody}
-                    </p>
-                    <div className="mt-3 overflow-x-auto">
-                      <table className="w-full min-w-[24rem] text-sm">
-                        <thead>
-                          <tr className="border-b border-line">
-                            {[
-                              copy.methodology.climate.attempt,
-                              copy.methodology.climate.passing,
-                              copy.methodology.climate.bestPassing,
-                            ].map((label) => (
-                              <th
-                                key={label}
-                                scope="col"
-                                className="px-2 py-2 text-left text-[0.5625rem] font-extrabold tracking-wide text-muted uppercase"
-                              >
-                                {label}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {climate.attempts.map((attempt) => (
-                            <tr key={attempt.name} className="border-b border-line last:border-0">
-                              <th scope="row" className="px-2 py-2 text-left text-[0.6875rem] font-bold">
-                                {attempt.name}
-                                <span className="mt-0.5 block text-[0.625rem] font-normal text-muted">
-                                  {attempt.features.length} {copy.climate.features.toLowerCase()}
-                                </span>
-                              </th>
-                              <td className="px-2 py-2 text-[0.75rem] font-extrabold tabular-nums">
-                                {attempt.passing}
-                              </td>
-                              <td className="px-2 py-2 text-[0.6875rem] font-semibold tabular-nums">
-                                {attempt.bestPassing
-                                  ? `eps ${attempt.bestPassing.eps} · min ${attempt.bestPassing.minSamples}`
-                                  : copy.methodology.climate.none}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-
-                  <div className="card p-5">
-                    <h3 className="text-sm font-bold">{copy.methodology.climate.whyTitle}</h3>
-                    <p className="mt-1.5 text-[0.75rem] leading-relaxed text-muted">
-                      {copy.methodology.climate.whyBody}
-                    </p>
-                    <dl className="mt-4 grid grid-cols-2 gap-2">
-                      <Stat
-                        label={copy.methodology.climate.chiSquare}
-                        value={climate.crosstab.chiSquare.toFixed(2)}
-                      />
-                      <Stat
-                        label={copy.methodology.climate.pValue}
-                        value={climate.crosstab.pValue.toExponential(2)}
-                      />
-                    </dl>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <ButtonLink to="/climate" variant="secondary" size="sm">
-                        {copy.nav.climate}
-                      </ButtonLink>
-                    </div>
-                    <p className="mt-4 border-t border-line pt-3 text-[0.6875rem] leading-relaxed text-muted">
-                      {copy.methodology.climate.limitsBody}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-          </Section>
-
-          {data ? (
-            <p className="border-t border-line pt-4 text-[0.625rem] leading-relaxed text-muted">
-              {copy.methodology.algorithms.footnote(
-                data.sklearnVersion,
-                data.pythonVersion,
-                data.seed,
-              )}
+            <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted">
+              A mid-range city rated 4+ for beaches, cuisine and culture.
             </p>
-          ) : null}
+          </div>
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Threshold</h3>
+            <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-soft">
+              The high-rating threshold is selected as part of the 54-configuration study. The
+              shipped model uses{" "}
+              <span className="font-bold">{metrics.data?.parameters.highRatingThreshold ?? 4}</span>.
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section className="border-y border-line bg-surface-2/30" id="metrics">
+        <div className="container-page py-10">
+          <SectionHeading
+            eyebrow="Definitions"
+            title="Support, confidence and lift"
+            description="All three are computed from counts on the training split, never from a learned partition."
+          />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                name: "Support(X → Y)",
+                formula: "count(X ∪ Y) / number of baskets",
+                body: "How often the antecedent and the consequent appear together. Low support means a rare pattern.",
+              },
+              {
+                name: "Confidence(X → Y)",
+                formula: "support(X ∪ Y) / support(X)",
+                body: "Among baskets that contain X, the share that also contain Y.",
+              },
+              {
+                name: "Lift(X → Y)",
+                formula: "confidence(X → Y) / support(Y)",
+                body: "How much more likely Y is when X is present. Lift > 1 is a positive association.",
+              },
+            ].map((item) => (
+              <div key={item.name} className="card p-4">
+                <h3 className="text-sm font-semibold">{item.name}</h3>
+                <p className="mt-1 rounded-lg bg-surface-2 px-2.5 py-1.5 font-mono text-[0.6875rem]">
+                  {item.formula}
+                </p>
+                <p className="mt-2 text-[0.75rem] leading-relaxed text-muted">{item.body}</p>
+              </div>
+            ))}
+          </div>
+          <div className="card mt-4 p-4">
+            <h3 className="text-sm font-semibold">Worked example</h3>
+            <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-soft">
+              Suppose 120 of 560 cities contain <span className="font-mono">cuisine_high</span>,
+              80 contain <span className="font-mono">culture_high</span>, and 60 contain both.
+              Support = 60/560 = 0.107. Confidence(cuisine → culture) = 60/120 = 0.50.
+              Lift = 0.50 / (80/560) = 3.5. The pair is positively associated, but the rule is
+              not causal.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-page py-10" id="configurations">
+        <SectionHeading
+          eyebrow="The 54-configuration study"
+          title="Apriori vs FP-Growth, three supports, three confidences, three thresholds"
+          description="3 algorithms × 3 supports × 3 confidences × 3 thresholds = 54 sessions. The split is 80/20 with seed 42; F1, coverage, precision, recall and lift are measured on the holdout."
+        />
+
+        {metrics.isError ? (
+          <ErrorState onRetry={() => void metrics.refetch()} />
+        ) : !metrics.data ? (
+          <Skeleton className="mt-6 h-72 w-full rounded-2xl" />
+        ) : (
+          <>
+            <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1.1fr]">
+              <div className="card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold">Holdout F1 by support</h3>
+                  <div className="flex gap-1">
+                    {(["all", "Apriori", "FP-Growth"] as const).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setAlgorithm(value)}
+                        className={`rounded-full border px-2 py-1 text-[0.5625rem] font-bold ${
+                          algorithm === value
+                            ? "border-brand bg-brand/10 text-brand"
+                            : "border-line text-muted"
+                        }`}
+                      >
+                        {value === "all" ? "All" : value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-2 h-[280px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ScatterChart margin={{ top: 10, right: 10, bottom: 0, left: -18 }}>
+                      <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" />
+                      <XAxis
+                        type="number"
+                        dataKey="x"
+                        name="Min support"
+                        tick={{ fill: "var(--muted)", fontSize: 10 }}
+                        stroke="var(--line)"
+                      />
+                      <YAxis
+                        type="number"
+                        dataKey="y"
+                        name="Holdout F1"
+                        tick={{ fill: "var(--muted)", fontSize: 10 }}
+                        stroke="var(--line)"
+                      />
+                      <ZAxis type="number" dataKey="z" range={[30, 220]} />
+                      <Tooltip
+                        contentStyle={{
+                          background: "var(--surface)",
+                          border: "1px solid var(--line)",
+                          borderRadius: 12,
+                          fontSize: 11,
+                        }}
+                        formatter={(value, name) => [Number(value).toFixed(3), String(name)]}
+                      />
+                      <Legend wrapperStyle={{ fontSize: 10 }} />
+                      {(["Apriori", "FP-Growth"] as const).map((name) => (
+                        <Scatter
+                          key={name}
+                          name={name}
+                          data={scatter.filter(
+                            (point) =>
+                              point.algorithm === name &&
+                              (algorithm === "all" || algorithm === name),
+                          )}
+                          fill={name === "Apriori" ? "var(--brand)" : "var(--accent)"}
+                        />
+                      ))}
+                    </ScatterChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className="text-[0.625rem] text-muted">
+                  Point size is the number of rules. The best model maximises F1, then coverage,
+                  then lift.
+                </p>
+              </div>
+
+              <div className="card overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+                  <h3 className="text-sm font-semibold">Configuration table</h3>
+                  <div className="flex gap-1">
+                    {(["f1", "coverage", "lift"] as const).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setSort(value)}
+                        className={`rounded-full border px-2 py-1 text-[0.5625rem] font-bold uppercase ${
+                          sort === value
+                            ? "border-brand bg-brand/10 text-brand"
+                            : "border-line text-muted"
+                        }`}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="max-h-[330px] overflow-auto">
+                  <table className="w-full text-left text-[0.6875rem]">
+                    <thead className="sticky top-0 bg-surface-2 text-[0.5625rem] tracking-wide text-muted uppercase">
+                      <tr>
+                        <th className="px-2 py-1.5 font-extrabold">Algo</th>
+                        <th className="px-2 py-1.5 text-right font-extrabold">Sup</th>
+                        <th className="px-2 py-1.5 text-right font-extrabold">Conf</th>
+                        <th className="px-2 py-1.5 text-right font-extrabold">Thr</th>
+                        <th className="px-2 py-1.5 text-right font-extrabold">Rules</th>
+                        <th className="px-2 py-1.5 text-right font-extrabold">F1</th>
+                        <th className="px-2 py-1.5 text-right font-extrabold">Cov</th>
+                        <th className="px-2 py-1.5 text-right font-extrabold">Lift</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((row) => (
+                        <tr
+                          key={`${row.algorithm}-${row.min_support}-${row.min_confidence}-${row.high_threshold}`}
+                          className="border-b border-line/60 last:border-0"
+                        >
+                          <td className="px-2 py-1.5 font-bold">{row.algorithm}</td>
+                          <td className="px-2 py-1.5 text-right tabular-nums">{row.min_support}</td>
+                          <td className="px-2 py-1.5 text-right tabular-nums">{row.min_confidence}</td>
+                          <td className="px-2 py-1.5 text-right tabular-nums">{row.high_threshold}</td>
+                          <td className="px-2 py-1.5 text-right tabular-nums">{row.rules}</td>
+                          <td className="px-2 py-1.5 text-right font-bold tabular-nums text-brand">
+                            {row.f1.toFixed(3)}
+                          </td>
+                          <td className="px-2 py-1.5 text-right tabular-nums">
+                            {row.coverage.toFixed(2)}
+                          </td>
+                          <td className="px-2 py-1.5 text-right tabular-nums">{row.lift.toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ["Selected algorithm", metrics.data.algorithm],
+                ["Min support", metrics.data.parameters.minSupport.toFixed(2)],
+                ["Min confidence", metrics.data.parameters.minConfidence.toFixed(2)],
+                ["High threshold", String(metrics.data.parameters.highRatingThreshold)],
+                ["Holdout F1", metrics.data.selectionMetrics.f1.toFixed(3)],
+                ["Coverage", formatPercent(metrics.data.selectionMetrics.coverage, 1)],
+                ["Precision", formatPercent(metrics.data.selectionMetrics.precision, 1)],
+                ["Rules shipped", formatNumber(metrics.data.rulesCount)],
+              ].map(([label, value]) => (
+                <div key={label} className="card p-4">
+                  <p className="text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
+                    {label}
+                  </p>
+                  <p className="mt-1 font-display text-2xl font-semibold">{value}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted">
+              Selection criterion: {metrics.data.selectionCriterion}. Full-data rules are re-mined
+              with the selected parameters after the comparison.
+            </p>
+          </>
+        )}
+      </section>
+
+      <section className="border-y border-line bg-surface-2/30" id="scoring">
+        <div className="container-page py-10">
+          <SectionHeading
+            eyebrow="Scoring"
+            title="How the recommender turns rules into a score"
+            description="The TypeScript service is a faithful port of scripts/recommend_rules.py; golden cases assert identical cities, order and scores."
+          />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="card p-4">
+              <h3 className="text-sm font-semibold">Components and weights</h3>
+              <ul className="mt-2 space-y-1.5 text-[0.8125rem] text-ink-soft">
+                <li>• Interests: 0.55 · normalised Euclidean distance over chosen ratings.</li>
+                <li>• Rules: 0.25 · fired rules weighted by confidence × lift × overlap.</li>
+                <li>• Budget: 0.10 · asymmetric penalty (−0.10 per level below, −0.30 per level above).</li>
+                <li>• Weather: 0.10 · 1 − |temperature − ideal| / 15.</li>
+              </ul>
+              <p className="mt-2 rounded-lg bg-surface-2 px-2.5 py-1.5 font-mono text-[0.6875rem]">
+                score = Σ(weight × component) / Σ(weights)
+              </p>
+            </div>
+            <div className="card p-4">
+              <h3 className="text-sm font-semibold">Explanation contract</h3>
+              <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-soft">
+                The API returns the component values and up to five fired rules per city, each with
+                antecedent, consequent, support, confidence, lift and the overlap with the
+                traveller's wishes. When no rule fires, the response says so and the city is ranked
+                from the other components.
+              </p>
+              <p className="mt-2 text-[0.75rem] leading-relaxed text-muted">
+                Tie-break: higher rule score, then smaller interest distance, then city name, then
+                id. Rounding is half away from zero at six decimals, matching the Python reference.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-page py-10" id="climate">
+        <SectionHeading
+          eyebrow="Model 2 · climate"
+          title="Fixed bands, Fisher tests and FDR"
+          description="Climate rules are single-antecedent associations: one band implies one interest or budget level."
+        />
+        <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">A-priori bands</h3>
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
+              {CLIMATE_FEATURES.map((feature) => (
+                <div key={feature}>
+                  <p className="text-[0.6875rem] font-bold text-ink-soft">
+                    {CLIMATE_FEATURE_META[feature].label}
+                  </p>
+                  <ul className="mt-1 space-y-0.5 text-[0.6875rem] text-muted">
+                    {CLIMATE_FEATURE_META[feature].bands.map((band) => (
+                      <li key={band.label}>
+                        • {band.label}: {band.text}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Significance</h3>
+            {climate.data ? (
+              <ul className="mt-2 space-y-1.5 text-[0.8125rem] text-ink-soft">
+                <li>• {climate.data.significance.test}</li>
+                <li>• {climate.data.significance.correction}</li>
+                <li>• {formatNumber(climate.data.significance.pairsTested)} pairs tested</li>
+                <li>• {formatNumber(climate.data.significance.rulesKept)} rules kept</li>
+                <li>• Max q-value {formatPValue(climate.data.significance.maxQ)}</li>
+                <li>• Bootstrap Jaccard stability {climate.data.stability.mean.toFixed(2)}</li>
+                <li>• Coverage {formatPercent(climate.data.coverage, 1)}</li>
+              </ul>
+            ) : (
+              <Skeleton className="mt-2 h-40 w-full" />
+            )}
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm">
+            <a href="/climate#rules">Open the rules explorer</a>
+          </Button>
+          <Button variant="ghost" size="sm">
+            <a href="/climate#reliability">Reliability panel</a>
+          </Button>
+        </div>
+      </section>
     </>
-  );
-}
-
-function Section({
-  id,
-  index,
-  title,
-  body,
-  children,
-}: {
-  id: string;
-  index: string;
-  title: string;
-  body?: string;
-  children?: ReactNode;
-}) {
-  return (
-    <section id={id} className="scroll-mt-24">
-      <div className="flex items-baseline gap-3">
-        <span className="font-display text-sm font-semibold text-brand/60 tabular-nums">{index}</span>
-        <h2 className="text-balance text-2xl leading-tight font-semibold sm:text-[1.75rem]">
-          {title}
-        </h2>
-      </div>
-      {body ? (
-        <p className="text-pretty mt-2.5 max-w-3xl text-[0.875rem] leading-relaxed text-ink-soft">
-          {body}
-        </p>
-      ) : null}
-      {children ? <div className="mt-5">{children}</div> : null}
-    </section>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="card px-3.5 py-3">
-      <dt className="text-[0.5625rem] leading-snug font-extrabold tracking-wide text-muted uppercase">
-        {label}
-      </dt>
-      <dd className="mt-1 font-display text-lg leading-none font-semibold">{value}</dd>
-    </div>
   );
 }

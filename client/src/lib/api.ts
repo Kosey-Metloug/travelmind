@@ -1,21 +1,20 @@
 import type {
   ApiErrorBody,
-  BorderlineResponse,
   City,
   CityClimateResponse,
   CityListResponse,
   CityQuery,
-  ClimateDetailResponse,
+  ClimateBandResponse,
+  ClimateFinderRequest,
+  ClimateFinderResponse,
   ClimateMetricsResponse,
-  ClimateOverviewResponse,
+  ClimateRulesResponse,
   MetaResponse,
-  ModelMetrics,
-  ProjectionResponse,
+  ModelRulesQuery,
   RecommendRequest,
   RecommendResponse,
-  TypeDetailResponse,
-  TypeProfilesResponse,
-  UnusualResponse,
+  RulesMetricsResponse,
+  RulesResponse,
 } from "@travelmind/shared";
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api";
@@ -58,7 +57,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-function queryString(query: CityQuery): string {
+function queryString(query: Record<string, unknown>): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== "") params.set(key, String(value));
@@ -79,41 +78,42 @@ export const api = {
     }),
 
   cities: (query: CityQuery, signal?: AbortSignal) =>
-    apiFetch<CityListResponse>(`/cities${queryString(query)}`, { signal }),
+    apiFetch<CityListResponse>(`/cities${queryString(query as Record<string, unknown>)}`, {
+      signal,
+    }),
 
   city: (id: string, signal?: AbortSignal) =>
     apiFetch<City>(`/cities/${encodeURIComponent(id)}`, { signal }),
 
-  types: (signal?: AbortSignal) => apiFetch<TypeProfilesResponse>("/types", { signal }),
-
-  type: (id: string, signal?: AbortSignal) =>
-    apiFetch<TypeDetailResponse>(`/types/${encodeURIComponent(id)}`, { signal }),
-
-  climate: (signal?: AbortSignal) =>
-    apiFetch<ClimateOverviewResponse>("/climate", { signal }),
-
-  climateCluster: (id: number | string, signal?: AbortSignal) =>
-    apiFetch<ClimateDetailResponse>(`/climate/${encodeURIComponent(String(id))}`, {
-      signal,
-    }),
-
   cityClimate: (id: string, signal?: AbortSignal) =>
-    apiFetch<CityClimateResponse>(`/cities/${encodeURIComponent(id)}/climate`, {
-      signal,
-    }),
+    apiFetch<CityClimateResponse>(`/cities/${encodeURIComponent(id)}/climate`, { signal }),
+
+  climateBands: (signal?: AbortSignal) =>
+    apiFetch<ClimateBandResponse>("/climate/bands", { signal }),
+
+  climateRules: (query: Record<string, unknown>, signal?: AbortSignal) =>
+    apiFetch<ClimateRulesResponse>(`/climate/rules${queryString(query)}`, { signal }),
+
+  climateFinder: (query: ClimateFinderRequest, signal?: AbortSignal) =>
+    apiFetch<ClimateFinderResponse>(
+      `/climate/finder${queryString({
+        ...query.bands,
+        month: query.month,
+        temp: query.temp,
+        minLift: query.minLift,
+        n: query.n,
+      })}`,
+      { signal },
+    ),
 
   climateMetrics: (signal?: AbortSignal) =>
     apiFetch<ClimateMetricsResponse>("/model/climate-metrics", { signal }),
 
-  metrics: (signal?: AbortSignal) =>
-    apiFetch<ModelMetrics>("/model/metrics", { signal }),
+  rulesMetrics: (signal?: AbortSignal) =>
+    apiFetch<RulesMetricsResponse>("/model/rules-metrics", { signal }),
 
-  projection: (signal?: AbortSignal) =>
-    apiFetch<ProjectionResponse>("/model/projection", { signal }),
-
-  borderline: (limit = 10, signal?: AbortSignal) =>
-    apiFetch<BorderlineResponse>(`/model/borderline?limit=${limit}`, { signal }),
-
-  unusual: (limit = 10, signal?: AbortSignal) =>
-    apiFetch<UnusualResponse>(`/model/unusual?limit=${limit}`, { signal }),
+  rules: (query: ModelRulesQuery, signal?: AbortSignal) =>
+    apiFetch<RulesResponse>(`/model/rules${queryString(query as Record<string, unknown>)}`, {
+      signal,
+    }),
 };

@@ -1,443 +1,285 @@
-import { useEffect, useRef, type CSSProperties } from "react";
 import {
-  CLIMATE_NOISE_ID,
+  BUDGET_LEVELS,
+  CLIMATE_FEATURE_META,
+  CLIMATE_FEATURES,
+  MONTHS,
   RATING_META,
-  TEMP_IDEAL,
-  WEATHER_OPTIONS,
   WEATHER_META,
-  type BudgetLevel,
-  type ClimateCluster,
+  WEATHER_OPTIONS,
+  type ClimateFeature,
   type MetaResponse,
-  type Rating,
 } from "@travelmind/shared";
 import type { RecommendState } from "../../lib/recommendState";
-import { MONTH_LABEL } from "../../lib/recommendState";
-import { copy } from "../../i18n";
+import { Button } from "../ui/Button";
 
-const PRESETS: Array<{
-  id: keyof typeof copy.recommend.panel.presetsList;
-  interests: Partial<Record<Rating, number>>;
-  budget?: BudgetLevel;
-}> = [
-  {
-    id: "coast",
-    interests: { beaches: 5, cuisine: 4 },
-    budget: "Mid-range",
-  },
-  {
-    id: "hiker",
-    interests: { nature: 5, adventure: 5 },
-  },
-  {
-    id: "city",
-    interests: { urban: 5, nightlife: 4, culture: 4 },
-  },
-  {
-    id: "heritage",
-    interests: { culture: 5, wellness: 4, seclusion: 3 },
-  },
+const PRESETS: Array<{ id: string; label: string; interests: RecommendState["interests"] }> = [
+  { id: "coast", label: "Beach & food", interests: { beaches: 5, cuisine: 4 } },
+  { id: "culture", label: "Culture & food", interests: { culture: 5, cuisine: 4 } },
+  { id: "hiker", label: "Hiker", interests: { nature: 5, adventure: 5 } },
+  { id: "party", label: "City & nightlife", interests: { nightlife: 5, urban: 5 } },
+  { id: "wellness", label: "Wellness & nature", interests: { wellness: 5, nature: 4 } },
+  { id: "quiet", label: "Quiet beach", interests: { beaches: 4, seclusion: 5 } },
 ];
 
 export function InterestPanel({
   state,
   meta,
-  climates,
-  noiseCount,
   onChange,
   onReset,
   onShare,
   shareMessage,
 }: {
   state: RecommendState;
-  meta?: MetaResponse;
-  climates?: ClimateCluster[];
-  noiseCount?: number;
+  meta: MetaResponse | undefined;
   onChange: (patch: Partial<RecommendState>) => void;
   onReset: () => void;
   onShare: () => void;
   shareMessage: string | null;
 }) {
-  const climateDetailsRef = useRef<HTMLDetailsElement>(null);
+  const active = Object.keys(state.interests).length;
 
-  useEffect(() => {
-    if (state.climate !== undefined && climateDetailsRef.current) {
-      climateDetailsRef.current.open = true;
-    }
-  }, [state.climate]);
-  const activeCount = Object.keys(state.interests).length;
-
-  const setInterest = (rating: Rating, value: number) => {
-    onChange({ interests: { ...state.interests, [rating]: value } });
-  };
-
-  const unsetInterest = (rating: Rating) => {
+  const toggleRating = (rating: (typeof RATING_META)[number]["id"]) => {
     const next = { ...state.interests };
-    delete next[rating];
+    if (next[rating] === undefined) next[rating] = 4;
+    else delete next[rating];
     onChange({ interests: next });
   };
 
-  const applyPreset = (preset: (typeof PRESETS)[number]) => {
-    onChange({
-      interests: preset.interests,
-      budget: preset.budget,
-    });
+  const setRating = (rating: (typeof RATING_META)[number]["id"], value: number) => {
+    onChange({ interests: { ...state.interests, [rating]: value } });
   };
 
-  const monthSummary = state.month ? MONTH_LABEL(state.month) : null;
-  const weatherSummary = !state.temp
-    ? state.month
-      ? copy.recommend.panel.weatherSummary.monthWithoutWeather
-      : copy.recommend.panel.weatherSummary.noWeather
-    : state.month
-      ? copy.recommend.panel.weatherSummary.monthTemp(monthSummary!, TEMP_IDEAL[state.temp])
-      : copy.recommend.panel.weatherSummary.bestMonths(TEMP_IDEAL[state.temp]);
-
-  const climateOptions = [...(climates ?? [])]
-    .sort((a, b) => a.avgMean - b.avgMean)
-    .map((cluster) => ({ ...cluster, optionLabel: copy.recommend.panel.climateOption(cluster.name, cluster.size) }));
-
   return (
-    <div className="card overflow-hidden">
-      <div className="border-b border-line px-5 py-4 sm:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">{copy.recommend.panel.interests}</h2>
-          <span className="chip bg-surface-2">{copy.recommend.panel.activeCount(activeCount)}</span>
-        </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-muted">
-          {copy.recommend.panel.interestsHint}
+    <div className="card space-y-5 p-4 sm:p-5">
+      <div>
+        <p className="text-[0.6875rem] font-extrabold tracking-[0.18em] text-brand uppercase">
+          Your priorities
+        </p>
+        <h2 className="mt-1 text-xl font-semibold">What should the city do for you?</h2>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          Pick the dimensions that matter and set how strongly you want them (1 to 5).
         </p>
       </div>
 
-      <div className="px-5 py-4 sm:px-6">
-        <p className="label">{copy.recommend.panel.presets}</p>
-        <div className="flex flex-wrap gap-1.5">
-          {PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              className="chip transition-colors hover:border-brand/50 hover:bg-brand/5 hover:text-brand"
-              onClick={() => applyPreset(preset)}
-            >
-              {copy.recommend.panel.presetsList[preset.id]}
-            </button>
-          ))}
+      <div className="flex flex-wrap gap-1.5">
+        {PRESETS.map((preset) => (
           <button
+            key={preset.id}
             type="button"
-            className="chip text-muted transition-colors hover:border-danger/40 hover:text-danger"
-            onClick={() => onChange({ interests: {} })}
+            className="chip border-line bg-surface-2 text-[0.6875rem] text-ink-soft transition-colors hover:border-brand/40 hover:text-brand"
+            onClick={() => onChange({ interests: { ...preset.interests } })}
           >
-            {copy.recommend.panel.presetsList.reset}
+            {preset.label}
           </button>
-        </div>
+        ))}
       </div>
 
-      <fieldset className="border-t border-line px-5 py-4 sm:px-6">
-        <legend className="sr-only">{copy.recommend.panel.interests}</legend>
-        <div className="space-y-3.5">
-          {RATING_META.map((rating) => {
-            const value = state.interests[rating.id];
-            const isSet = value !== undefined;
-            const sliderValue = value ?? 3;
-            const progress = ((sliderValue - 1) / 4) * 100;
-
-            return (
-              <div key={rating.id}>
-                <div className="flex items-baseline justify-between gap-2">
-                  <label
-                    htmlFor={`interest-${rating.id}`}
-                    className="text-[0.8125rem] font-bold text-ink"
+      <fieldset className="space-y-2.5">
+        <legend className="sr-only">Travel interests</legend>
+        {RATING_META.map((rating) => {
+          const value = state.interests[rating.id];
+          const enabled = value !== undefined;
+          return (
+            <div
+              key={rating.id}
+              className={
+                enabled
+                  ? "rounded-xl border border-brand/30 bg-brand/5 px-3 py-2.5"
+                  : "rounded-xl border border-line bg-surface px-3 py-2.5"
+              }
+            >
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleRating(rating.id)}
+                  aria-pressed={enabled}
+                  className="flex min-w-0 items-center gap-2 text-left"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={
+                      enabled
+                        ? "grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand text-on-brand"
+                        : "h-4 w-4 shrink-0 rounded-full border border-line"
+                    }
                   >
-                    {rating.label}
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="w-3 text-right text-[0.8125rem] font-extrabold tabular-nums"
-                      style={{ color: isSet ? "var(--brand)" : "var(--muted)" }}
-                      aria-hidden="true"
-                    >
-                      {isSet ? value : "–"}
+                    {enabled ? (
+                      <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none">
+                        <path
+                          d="m2.5 6.2 2.2 2.2 4.8-4.8"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    ) : null}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[0.8125rem] font-bold">{rating.label}</span>
+                    <span className="block truncate text-[0.6875rem] text-muted">
+                      {rating.description}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => (isSet ? unsetInterest(rating.id) : setInterest(rating.id, 3))}
-                      className="rounded-full px-1.5 py-0.5 text-[0.625rem] font-extrabold tracking-wide text-muted uppercase transition-colors hover:bg-surface-2 hover:text-ink"
-                      aria-label={`${isSet ? copy.recommend.panel.unset : copy.recommend.panel.set} ${rating.label}`}
-                    >
-                      {isSet ? copy.recommend.panel.unset : copy.recommend.panel.set}
-                    </button>
-                  </div>
-                </div>
+                  </span>
+                </button>
+                <span className="shrink-0 text-xs font-extrabold tabular-nums text-ink-soft">
+                  {enabled ? `${value}/5` : "—"}
+                </span>
+              </div>
+              {enabled ? (
                 <input
-                  id={`interest-${rating.id}`}
                   type="range"
                   min={1}
                   max={5}
                   step={1}
-                  value={sliderValue}
-                  data-unset={!isSet}
-                  className="range mt-1"
-                  style={{ "--range-progress": `${progress}%` } as CSSProperties}
-                  aria-valuetext={
-                    isSet ? `${rating.label}: ${value} of 5` : `${rating.label}: not set`
-                  }
-                  onChange={(event) => setInterest(rating.id, Number(event.target.value))}
+                  value={value}
+                  onChange={(event) => setRating(rating.id, Number(event.target.value))}
+                  className="mt-2 w-full accent-[var(--brand)]"
+                  aria-label={`${rating.label} importance`}
                 />
-                <p className="mt-0.5 text-[0.6875rem] leading-snug text-muted">
-                  {rating.description}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+              ) : null}
+            </div>
+          );
+        })}
       </fieldset>
 
-      <fieldset className="border-t border-line px-5 py-4 sm:px-6">
-        <div className="flex items-center justify-between gap-2">
-          <legend className="label mb-0">{copy.recommend.panel.weather}</legend>
-          {state.temp ? (
-            <button
-              type="button"
-              className="text-[0.6875rem] font-bold text-muted transition-colors hover:text-danger"
-              onClick={() => onChange({ temp: undefined, month: undefined })}
-            >
-              {copy.recommend.panel.clearWeather}
-            </button>
-          ) : null}
-        </div>
-        <div
-          role="radiogroup"
-          aria-label={copy.recommend.panel.weather}
-          className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"
-        >
-          {WEATHER_OPTIONS.map((weather) => (
-            <WeatherOption
-              key={weather}
-              label={`${WEATHER_META[weather].label} ${TEMP_IDEAL[weather]}°`}
-              checked={state.temp === weather}
-              onSelect={() => onChange({ temp: weather })}
-            />
-          ))}
-        </div>
-
-        <div className="mt-4">
-          <label htmlFor="month" className="label">
-            {copy.recommend.panel.month}
-          </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="block">
+          <span className="mb-1 block text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
+            Budget
+          </span>
           <select
-            id="month"
-            className="field"
+            className="w-full rounded-xl border border-line bg-surface px-2.5 py-2 text-[0.8125rem] font-semibold"
+            value={state.budget ?? ""}
+            onChange={(event) =>
+              onChange({
+                budget: (event.target.value || undefined) as RecommendState["budget"],
+              })
+            }
+          >
+            <option value="">Any</option>
+            {BUDGET_LEVELS.map((budget) => (
+              <option key={budget} value={budget}>
+                {budget}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
+            Results
+          </span>
+          <select
+            className="w-full rounded-xl border border-line bg-surface px-2.5 py-2 text-[0.8125rem] font-semibold"
+            value={state.n}
+            onChange={(event) => onChange({ n: Number(event.target.value) })}
+          >
+            {[3, 5, 8, 10].map((n) => (
+              <option key={n} value={n}>
+                Top {n}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
+            Month
+          </span>
+          <select
+            className="w-full rounded-xl border border-line bg-surface px-2.5 py-2 text-[0.8125rem] font-semibold"
             value={state.month ?? ""}
-            disabled={!state.temp}
             onChange={(event) =>
               onChange({ month: event.target.value ? Number(event.target.value) : undefined })
             }
           >
-            <option value="">{copy.recommend.panel.anyMonth}</option>
-            {meta?.months.map((month) => (
+            <option value="">Any</option>
+            {MONTHS.map((month) => (
               <option key={month.value} value={month.value}>
                 {month.label}
               </option>
             ))}
           </select>
-          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-muted">
-            {!state.temp ? copy.recommend.panel.pickWeatherFirst : weatherSummary}
-          </p>
-        </div>
+        </label>
 
-        <div className="mt-4">
-          <label htmlFor="budget" className="label">
-            {copy.recommend.panel.budget}
-          </label>
+        <label className="block">
+          <span className="mb-1 block text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
+            Weather
+          </span>
           <select
-            id="budget"
-            className="field"
-            value={state.budget ?? ""}
+            className="w-full rounded-xl border border-line bg-surface px-2.5 py-2 text-[0.8125rem] font-semibold"
+            value={state.temp ?? ""}
             onChange={(event) =>
               onChange({
-                budget: (event.target.value || undefined) as BudgetLevel | undefined,
+                temp: (event.target.value || undefined) as RecommendState["temp"],
               })
             }
           >
-            <option value="">{copy.recommend.panel.anyBudget}</option>
-            {meta?.budgets.map((budget) => (
-              <option key={budget.value} value={budget.value}>
-                {budget.label}
+            <option value="">Any</option>
+            {WEATHER_OPTIONS.map((weather) => (
+              <option key={weather} value={weather}>
+                {WEATHER_META[weather].label} · {WEATHER_META[weather].ideal} °C
               </option>
             ))}
           </select>
-        </div>
-      </fieldset>
+        </label>
+      </div>
 
-      <details
-        ref={climateDetailsRef}
-        className="group border-t border-line"
-        open={state.climate !== undefined}
-      >
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-4 text-[0.8125rem] font-bold sm:px-6">
-          {copy.recommend.panel.climate}
-          <svg
-            viewBox="0 0 20 20"
-            className="h-4 w-4 text-muted transition-transform group-open:rotate-180"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="m5 8 5 5 5-5"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+      <details className="rounded-xl border border-line bg-surface px-3 py-2.5">
+        <summary className="cursor-pointer text-[0.75rem] font-bold text-ink-soft">
+          Climate band filters (a-priori bands)
         </summary>
-        <div className="px-5 pb-5 sm:px-6">
-          <label htmlFor="climate" className="label">
-            {copy.recommend.panel.climate}
-          </label>
-          <select
-            id="climate"
-            className="field"
-            value={state.climate ?? ""}
-            onChange={(event) =>
-              onChange({
-                climate: event.target.value ? Number(event.target.value) : undefined,
-              })
-            }
-          >
-            <option value="">{copy.recommend.panel.anyClimate}</option>
-            {climateOptions.map((cluster) => (
-              <option key={cluster.id} value={cluster.id}>
-                {cluster.optionLabel}
-              </option>
-            ))}
-            {typeof noiseCount === "number" ? (
-              <option value={CLIMATE_NOISE_ID}>
-                {copy.recommend.panel.climateNoise(noiseCount)}
-              </option>
-            ) : null}
-          </select>
-          <p className="mt-2 text-[0.6875rem] leading-relaxed text-muted">
-            {copy.recommend.panel.climateHint}
-          </p>
-        </div>
-      </details>
-
-      <details className="group border-t border-line">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-4 text-[0.8125rem] font-bold sm:px-6">
-          {copy.recommend.panel.advanced}
-          <svg
-            viewBox="0 0 20 20"
-            className="h-4 w-4 text-muted transition-transform group-open:rotate-180"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="m5 8 5 5 5-5"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </summary>
-        <div className="space-y-4 px-5 pb-5 sm:px-6">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <label htmlFor="tolerance" className="label mb-0">
-                {copy.recommend.panel.tolerance}
-              </label>
-              <span className="text-xs font-extrabold tabular-nums text-brand">
-                {state.tolerance.toFixed(2)}
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {CLIMATE_FEATURES.map((feature: ClimateFeature) => (
+            <label key={feature} className="block">
+              <span className="mb-1 block text-[0.5625rem] font-extrabold tracking-wide text-muted uppercase">
+                {CLIMATE_FEATURE_META[feature].short}
               </span>
-            </div>
-            <input
-              id="tolerance"
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={state.tolerance}
-              className="range mt-1"
-              style={
-                {
-                  "--range-progress": `${state.tolerance * 100}%`,
-                } as CSSProperties
-              }
-              onChange={(event) => onChange({ tolerance: Number(event.target.value) })}
-            />
-            <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
-              {copy.recommend.panel.toleranceHint}
-            </p>
-          </div>
-          <div>
-            <label htmlFor="result-count" className="label">
-              {copy.recommend.panel.n}
+              <select
+                className="w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-[0.75rem] font-semibold"
+                value={state.climate[feature] ?? ""}
+                onChange={(event) => {
+                  const next = { ...state.climate };
+                  if (event.target.value) next[feature] = event.target.value;
+                  else delete next[feature];
+                  onChange({ climate: next });
+                }}
+              >
+                <option value="">Any</option>
+                {CLIMATE_FEATURE_META[feature].bands.map((band) => (
+                  <option key={band.label} value={band.label}>
+                    {band.label} — {band.text}
+                  </option>
+                ))}
+              </select>
             </label>
-            <select
-              id="result-count"
-              className="field"
-              value={state.n}
-              onChange={(event) => onChange({ n: Number(event.target.value) })}
-            >
-              {[3, 5, 8, 10, 15, 20].map((count) => (
-                <option key={count} value={count}>
-                  {count}
-                </option>
-              ))}
-            </select>
-          </div>
+          ))}
         </div>
       </details>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-4 sm:px-6">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={onShare}>
-          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-            <path
-              d="M10 3v10m0 0 3.5-3.5M10 13 6.5 9.5M4 14v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          {copy.recommend.panel.share}
-        </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onReset}>
-          {copy.recommend.panel.reset}
-        </button>
-        <span className="sr-only" role="status" aria-live="polite">
-          {shareMessage}
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        <Button variant="secondary" size="sm" onClick={onReset}>
+          Reset
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onShare}>
+          Copy link
+        </Button>
+        <span className="ml-auto text-[0.6875rem] font-semibold text-muted">
+          {active} {active === 1 ? "interest" : "interests"} selected
         </span>
       </div>
+      {shareMessage ? (
+        <p role="status" className="text-[0.6875rem] font-bold text-brand">
+          {shareMessage}
+        </p>
+      ) : null}
+      {meta ? (
+        <p className="text-[0.625rem] leading-relaxed text-muted">
+          {meta.stats.cities} cities · {meta.model.rules.toLocaleString()} rules · high-rating
+          threshold {meta.model.highRatingThreshold}
+        </p>
+      ) : null}
     </div>
-  );
-}
-
-function WeatherOption({
-  label,
-  checked,
-  onSelect,
-}: {
-  label: string;
-  checked: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <label
-      className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center transition-colors ${
-        checked
-          ? "border-brand bg-brand/10 text-brand"
-          : "border-line bg-surface text-ink-soft hover:border-brand/40 hover:bg-surface-2"
-      }`}
-    >
-      <input
-        type="radio"
-        name="weather"
-        className="sr-only"
-        checked={checked}
-        onChange={onSelect}
-      />
-      <span className="text-[0.75rem] font-bold">{label}</span>
-    </label>
   );
 }

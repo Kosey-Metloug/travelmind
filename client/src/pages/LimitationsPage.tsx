@@ -1,161 +1,164 @@
-import { copy } from "../i18n";
 import { Seo } from "../hooks/useSeo";
-import { useMetrics } from "../hooks/useApi";
-import { Skeleton } from "../components/ui/Skeleton";
-import { ButtonLink } from "../components/ui/Button";
 import { SectionHeading } from "../components/ui/SectionHeading";
+import { ButtonLink } from "../components/ui/Button";
+import { useClimateMetrics, useRulesMetrics } from "../hooks/useApi";
+import { formatNumber, formatPercent } from "../lib/format";
 
 export default function LimitationsPage() {
-  const metrics = useMetrics();
-  const quality = metrics.data?.dataQuality;
+  const rules = useRulesMetrics();
+  const climate = useClimateMetrics();
 
   return (
     <>
       <Seo
-        title={`${copy.limitations.eyebrow} — ${copy.meta.siteName}`}
-        description={copy.limitations.description}
+        title="Limitations — TravelMind"
+        description="What the association-rule recommender and the climate-band model can and cannot claim."
         path="/limitations"
       />
 
       <section className="border-b border-line bg-surface-2/35">
         <div className="container-page py-10 sm:py-14">
           <p className="text-[0.6875rem] font-extrabold tracking-[0.2em] text-brand uppercase">
-            {copy.limitations.eyebrow}
+            Limits and responsible use
           </p>
-          <h1 className="text-balance mt-3 max-w-4xl text-4xl leading-[1.02] font-semibold sm:text-5xl">
-            {copy.limitations.title}
+          <h1 className="mt-3 max-w-3xl text-4xl leading-[1.02] font-semibold sm:text-5xl">
+            Association is not causation.
           </h1>
-          <p className="text-pretty mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-soft">
-            {copy.limitations.description}
+          <p className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-soft">
+            Both models describe co-occurrence in an editorial city dataset. They are useful for
+            exploration, not for predicting an individual traveller's satisfaction.
           </p>
         </div>
       </section>
 
-      <section className="container-page py-10 sm:py-14">
-        <ol className="grid gap-3 md:grid-cols-2">
-          {copy.limitations.items.map((item, index) => (
-            <li key={item.title} className="card p-5 sm:p-6">
-              <div className="flex items-baseline gap-2.5">
-                <span className="font-display text-sm font-semibold text-brand/60 tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h2 className="text-lg leading-tight font-semibold">{item.title}</h2>
-              </div>
-              <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-soft">{item.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="border-y border-line bg-surface-2/45">
-        <div className="container-page py-12 sm:py-16">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="card p-5 sm:p-6">
-              <h2 className="flex items-center gap-2 text-lg font-semibold">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-brand/12 text-brand">
-                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true">
-                    <path
-                      d="m4.5 10 3.5 3.5 7.5-7.5"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-                {copy.limitations.goodTitle}
-              </h2>
-              <ul className="mt-4 space-y-2">
-                {copy.limitations.good.map((item) => (
-                  <li key={item} className="flex gap-2 text-[0.8125rem] leading-relaxed text-ink-soft">
-                    <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="card p-5 sm:p-6">
-              <h2 className="flex items-center gap-2 text-lg font-semibold">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-danger/10 text-danger">
-                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true">
-                    <path
-                      d="m5.5 5.5 9 9M14.5 5.5l-9 9"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-                {copy.limitations.notTitle}
-              </h2>
-              <ul className="mt-4 space-y-2">
-                {copy.limitations.not.map((item) => (
-                  <li key={item} className="flex gap-2 text-[0.8125rem] leading-relaxed text-muted">
-                    <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <section className="container-page py-10">
+        <SectionHeading
+          eyebrow="Data"
+          title="What the dataset contains — and what it does not"
+          description="The catalogue is the raw material of every number on this site."
+        />
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Present</h3>
+            <ul className="mt-2 space-y-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">
+              <li>• 560 cities with nine editorial ratings from 1 to 5.</li>
+              <li>• A budget level per city (Budget, Mid-range, Luxury).</li>
+              <li>• Twelve monthly average, maximum and minimum temperatures.</li>
+              <li>• Region, country, coordinates, a short description and ideal durations.</li>
+            </ul>
+          </div>
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Absent</h3>
+            <ul className="mt-2 space-y-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">
+              <li>• No rainfall, humidity, wind or air quality.</li>
+              <li>• No prices, flight times or seasonality of crowds.</li>
+              <li>• No individual traveller behaviour or satisfaction data.</li>
+              <li>• No causal experiment: ratings are editorial descriptions.</li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <section className="container-page py-12 sm:py-16">
+      <section className="border-y border-line bg-surface-2/30">
+        <div className="container-page py-10">
+          <SectionHeading
+            eyebrow="Model 1"
+            title="Recommender limitations"
+            description="Rules are learned from 560 baskets. Rare combinations are therefore weakly supported."
+          />
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                title: "Small sample",
+                body: "560 cities is enough for interpretable rules but too small for fine-grained claims about rare interest combinations.",
+              },
+              {
+                title: "Discretisation",
+                body: "Ratings become binary items at a fixed threshold. A city rated 3 and a city rated 1 are treated the same unless another item separates them.",
+              },
+              {
+                title: "Holdout noise",
+                body: "The 80/20 split is a single random split with seed 42. F1 varies with the split; the table is a comparison, not a confidence interval.",
+              },
+            ].map((item) => (
+              <div key={item.title} className="card p-4">
+                <h3 className="text-sm font-semibold">{item.title}</h3>
+                <p className="mt-1.5 text-[0.75rem] leading-relaxed text-muted">{item.body}</p>
+              </div>
+            ))}
+          </div>
+          {rules.data ? (
+            <p className="mt-4 text-[0.6875rem] text-muted">
+              Shipped model: {rules.data.algorithm}, support{" "}
+              {rules.data.parameters.minSupport.toFixed(2)}, confidence{" "}
+              {rules.data.parameters.minConfidence.toFixed(2)}, threshold{" "}
+              {rules.data.parameters.highRatingThreshold}. Holdout F1{" "}
+              {rules.data.selectionMetrics.f1.toFixed(3)}, coverage{" "}
+              {formatPercent(rules.data.selectionMetrics.coverage, 1)}, {formatNumber(rules.data.rulesCount)}{" "}
+              full-data rules.
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="container-page py-10">
         <SectionHeading
-          eyebrow={copy.limitations.auditEyebrow}
-          title={copy.limitations.qualityTitle}
-          description={copy.limitations.qualityBody}
+          eyebrow="Model 2"
+          title="Climate limitations"
+          description="The climate model is deliberately simple: four fixed bands and single-antecedent rules."
         />
-
-        <dl className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {!quality
-            ? Array.from({ length: 5 }, (_, index) => (
-                <div key={index} className="card p-4">
-                  <Skeleton className="h-8 w-14" />
-                  <Skeleton className="mt-2 h-3 w-full" />
-                </div>
-              ))
-            : [
-                [copy.limitations.checks.missingTemps, quality.citiesWithMissingTemperatures],
-                [copy.limitations.checks.duplicates, quality.duplicateCityCountry],
-                [copy.limitations.checks.invalidJson, quality.invalidTemperatureJson],
-                [copy.limitations.checks.outOfRange, quality.ratingsOutOfRange],
-                [copy.limitations.checks.missing, quality.missingValues],
-              ].map(([label, value]) => (
-                <div key={String(label)} className="card p-4">
-                  <dd className="font-display text-3xl leading-none font-semibold">
-                    {String(value)}
-                  </dd>
-                  <dt className="mt-2 text-[0.625rem] leading-snug font-bold tracking-wide text-muted uppercase">
-                    {label}
-                  </dt>
-                </div>
-              ))}
-        </dl>
-
-        {quality ? (
-          <p className="mt-4 rounded-xl border border-line bg-surface px-4 py-3 text-[0.75rem] leading-relaxed text-muted">
-            {quality.note}
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Fixed cut-offs</h3>
+            <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">
+              Bands are chosen by us, not learned. They are interpretable, but moving a cut-off
+              changes the counts and can move a city from one band to another. The band definitions
+              are shown on the Climate page so the choice is visible.
+            </p>
+          </div>
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Multiple testing</h3>
+            <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">
+              Every band × interest pair is tested with a one-sided Fisher exact test. The
+              Benjamini-Hochberg correction controls the false discovery rate across all tested
+              pairs; it does not turn an association into a causal effect.
+            </p>
+          </div>
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Independence</h3>
+            <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">
+              The test treats cities as independent. Nearby cities share climates and cultures, so
+              the effective sample size is smaller than 560.
+            </p>
+          </div>
+          <div className="card p-4">
+            <h3 className="text-sm font-semibold">Stability</h3>
+            <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-soft">
+              Bootstrap Jaccard stability measures how much the rule set changes on 90 % subsamples.
+              It is a stability indicator, not a guarantee that the rules generalise to new cities.
+            </p>
+          </div>
+        </div>
+        {climate.data ? (
+          <p className="mt-4 text-[0.6875rem] text-muted">
+            {formatNumber(climate.data.significance.pairsTested)} pairs tested ·{" "}
+            {formatNumber(climate.data.significance.rulesKept)} rules kept · max q-value{" "}
+            {climate.data.significance.maxQ.toExponential(2)} · stability{" "}
+            {climate.data.stability.mean.toFixed(2)} · coverage{" "}
+            {formatPercent(climate.data.coverage, 1)}.
           </p>
         ) : null}
+      </section>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-brand p-6 text-on-brand">
+      <section className="border-t border-line bg-surface-2/40">
+        <div className="container-page flex flex-col items-start justify-between gap-4 py-10 sm:flex-row sm:items-center">
           <div>
-            <p className="text-[0.6875rem] font-extrabold tracking-[0.18em] uppercase opacity-75">
-              {copy.landing.ctaBand.eyebrow}
+            <h2 className="text-2xl font-semibold">Use it as a starting point, not a verdict.</h2>
+            <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
+              Check the rules, read the city profile and make the final call yourself.
             </p>
-            <h2 className="text-balance mt-1.5 text-2xl font-semibold">
-              {copy.landing.ctaBand.title}
-            </h2>
           </div>
-          <ButtonLink
-            to="/recommend"
-            className="bg-on-brand text-brand hover:bg-on-brand/90"
-          >
-            {copy.landing.ctaBand.cta}
-          </ButtonLink>
+          <ButtonLink to="/recommend">Back to the recommender</ButtonLink>
         </div>
       </section>
     </>

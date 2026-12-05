@@ -1,167 +1,171 @@
 import {
+  CLIMATE_FEATURE_META,
+  MONTHS,
   WEATHER_META,
-  type CityClimate,
   type CityRatings,
   type Recommendation,
   type Weather,
 } from "@travelmind/shared";
-import { copy } from "../../i18n";
-import { formatTemp, typeColor, typeName } from "../../lib/format";
-import { MONTH_LABEL } from "../../lib/recommendState";
-import { ScoreRing } from "../ui/ScoreRing";
-import { ScoreBreakdown } from "./ScoreBreakdown";
+import { Link } from "react-router-dom";
+import { formatScore, formatTemp, ruleText } from "../../lib/format";
 import { CityRadar } from "../charts/CityRadar";
-import { BestMonthsBlock } from "../climate/BestMonthsBlock";
+import { ScoreRing } from "../ui/ScoreRing";
+
+const COMPONENT_LABEL: Record<string, string> = {
+  interests: "Interest fit",
+  rules: "Rules fired",
+  budget: "Budget fit",
+  weather: "Weather fit",
+};
 
 export function ResultCard({
   result,
-  rank,
   wishes,
-  month,
   temp,
-  climate,
 }: {
   result: Recommendation;
-  rank: number;
   wishes: Partial<CityRatings>;
-  month?: number;
   temp?: Weather;
-  climate?: CityClimate;
 }) {
-  const color = typeColor(result.typeId);
+  const components = Object.entries(result.components).filter(
+    (entry): entry is [string, { weight: number; raw: number }] => entry[1] !== null,
+  );
+  const bestMonths = temp ? result.climate.bestMonths[temp] : [];
 
   return (
-    <article
-      className="card overflow-hidden transition-shadow duration-300 hover:shadow-[var(--shadow-lift)]"
-      style={{ borderLeft: `3px solid ${color}` }}
-    >
-      <div className="p-5 sm:p-6">
-        <div className="flex items-start gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="grid h-6 w-6 place-items-center rounded-full text-[0.6875rem] font-extrabold"
-                style={{
-                  backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)`,
-                  color,
-                }}
-                aria-label={`${copy.recommend.card.rank} ${rank}`}
-              >
-                {rank}
-              </span>
-              <h3 className="text-2xl leading-tight font-semibold">{result.city}</h3>
-            </div>
-            <p className="mt-1 text-[0.8125rem] font-semibold text-muted">
-              {result.country} · {result.region.replaceAll("_", " ")}
-            </p>
-            <p className="mt-2.5 line-clamp-2 text-[0.8125rem] leading-relaxed text-ink-soft">
-              {result.shortDescription}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <span
-                className="chip"
-                style={{
-                  borderColor: `color-mix(in srgb, ${color} 36%, transparent)`,
-                  backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
-                  color,
-                }}
-                title={typeName(result.typeId)}
-              >
-                {result.typeName}
-              </span>
-              <span className="chip bg-surface-2">{result.budgetLevel}</span>
-              {(result.climate ?? climate) ? (
-                <span
-                  className="chip bg-surface-2"
-                  title={(result.climate ?? climate)!.climateName}
-                  style={(result.climate ?? climate)!.isNoise ? { color: "var(--muted)" } : undefined}
-                >
-                  {(result.climate ?? climate)!.climateName}
-                  {(result.climate ?? climate)!.isNoise ? ` · ${copy.recommend.card.climateNoise}` : ""}
-                </span>
-              ) : null}
-              {result.tempInMonth !== null ? (
-                <span className="chip bg-surface-2">
-                  {formatTemp(result.tempInMonth)}
-                  {month ? ` · ${MONTH_LABEL(month)}` : ""}
-                </span>
-              ) : null}
-              <span className="chip bg-surface-2">
-                {copy.recommend.card.inType(result.rankInType)}
-              </span>
-            </div>
-          </div>
-          <ScoreRing score={result.score} />
-        </div>
-
-        {result.idealDurations.length > 0 ? (
-          <div className="mt-4 flex flex-wrap items-center gap-1.5">
-            <span className="text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
-              {copy.recommend.card.durations}
+    <article className="card overflow-hidden">
+      <div className="grid gap-4 p-4 sm:grid-cols-[1fr_auto] sm:p-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="chip border-brand/30 bg-brand/10 text-[0.625rem] text-brand">
+              #{result.rank}
             </span>
+            <span className="chip bg-surface-2 text-[0.625rem]">{result.budgetLevel}</span>
+            {result.climate.bands.mean ? (
+              <span className="chip bg-surface-2 text-[0.625rem]">
+                {CLIMATE_FEATURE_META.mean.short}: {result.climate.bands.mean}
+              </span>
+            ) : null}
+          </div>
+          <h3 className="mt-2 text-2xl leading-tight font-semibold">
+            {result.city}
+            <span className="ml-2 text-base font-normal text-muted">{result.country}</span>
+          </h3>
+          <p className="mt-1.5 max-w-2xl text-[0.8125rem] leading-relaxed text-ink-soft">
+            {result.shortDescription}
+          </p>
+
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {result.idealDurations.map((duration) => (
-              <span key={duration} className="chip bg-surface-2 text-[0.6875rem]">
+              <span key={duration} className="chip bg-surface-2 text-[0.625rem]">
                 {duration}
               </span>
             ))}
-          </div>
-        ) : null}
-
-        {temp && !month && result.climate?.bestMonths?.length ? (
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
-              {copy.recommend.card.bestMonthsFor(WEATHER_META[temp].label)}
+            <span className="chip bg-surface-2 text-[0.625rem]">
+              Year mean{" "}
+              {formatTemp(
+                result.temps.reduce((total, month) => total + month.avg, 0) /
+                  Math.max(1, result.temps.length),
+              )}
             </span>
-            {result.climate.bestMonths.map((m) => (
-              <span key={m} className="chip bg-surface-2 text-[0.6875rem]">
-                {MONTH_LABEL(m)}
-              </span>
-            ))}
           </div>
-        ) : climate ? (
-          <BestMonthsBlock climate={climate} temp={temp} compact />
-        ) : null}
 
-        <details className="group mt-4 border-t border-line pt-3">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[0.75rem] font-bold text-brand">
-            {copy.recommend.card.why}
-            <svg
-              viewBox="0 0 20 20"
-              className="h-3.5 w-3.5 transition-transform group-open:rotate-180"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="m5 8 5 5 5-5"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </summary>
-          <div className="mt-3 grid gap-4 md:grid-cols-[1fr_15rem] md:items-center">
-            <ScoreBreakdown breakdown={result.breakdown} month={month} />
-            <div>
-              <CityRadar
-                ratings={result.ratings}
-                wishes={wishes}
-                cityName={result.city}
-                height={210}
-              />
-              <div className="mt-1 flex justify-center gap-4 text-[0.625rem] font-bold text-muted">
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-1.5 w-4 rounded-full bg-brand" aria-hidden="true" />
-                  {copy.recommend.card.cityLegend}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="h-1.5 w-4 rounded-full bg-accent" aria-hidden="true" />
-                  {copy.recommend.card.youLegend}
-                </span>
-              </div>
+          {bestMonths.length > 0 && temp ? (
+            <p className="mt-3 text-[0.6875rem] font-semibold text-muted">
+              Best months for {WEATHER_META[temp].label.toLowerCase()}:{" "}
+              <span className="text-ink-soft">
+                {bestMonths
+                  .map((month) => MONTHS.find((option) => option.value === month)?.short)
+                  .join(", ")}
+              </span>
+            </p>
+          ) : null}
+        </div>
+
+        <div className="flex items-start gap-3 sm:flex-col sm:items-end">
+          <ScoreRing score={result.score} />
+          <span className="text-xs font-bold text-muted">{formatScore(result.score)} / 1</span>
+        </div>
+      </div>
+
+      <div className="grid gap-4 border-t border-line bg-surface-2/40 p-4 sm:grid-cols-[16rem_1fr] sm:p-5">
+        <div className="min-w-0">
+          <p className="mb-1 text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
+            City profile vs your wishes
+          </p>
+          <CityRadar
+            ratings={result.ratings}
+            wishes={wishes}
+            cityName={result.city}
+            height={210}
+          />
+        </div>
+
+        <div className="min-w-0 space-y-3">
+          <div>
+            <p className="mb-1.5 text-[0.625rem] font-extrabold tracking-[0.14em] text-muted uppercase">
+              Score components
+            </p>
+            <div className="space-y-1.5">
+              {components.map(([key, component]) => (
+                <div key={key} className="grid grid-cols-[6.5rem_1fr_2.5rem] items-center gap-2">
+                  <span className="text-[0.6875rem] font-bold text-ink-soft">
+                    {COMPONENT_LABEL[key] ?? key}
+                  </span>
+                  <span className="h-1.5 overflow-hidden rounded-full bg-surface-3">
+                    <span
+                      className="block h-full rounded-full bg-brand"
+                      style={{ width: `${Math.round(component.raw * 100)}%` }}
+                    />
+                  </span>
+                  <span className="text-right text-[0.625rem] font-extrabold tabular-nums text-muted">
+                    {Math.round(component.raw * 100)}%
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
-        </details>
+
+          <details className="rounded-xl border border-line bg-surface px-3 py-2.5">
+            <summary className="cursor-pointer text-[0.75rem] font-bold text-ink-soft">
+              Why this city? {result.firedRules.length} rule
+              {result.firedRules.length === 1 ? "" : "s"} fired
+            </summary>
+            {result.firedRules.length === 0 ? (
+              <p className="mt-2 text-[0.75rem] leading-relaxed text-muted">
+                No association rule fired for this city. It is ranked from the interest, budget
+                and weather components only — the score is not driven by a rule.
+              </p>
+            ) : (
+              <ul className="mt-2 space-y-2">
+                {result.firedRules.map((rule) => (
+                  <li key={`${rule.antecedent.join("-")}-${rule.consequent.join("-")}`}>
+                    <p className="text-[0.75rem] font-bold text-ink-soft">
+                      {ruleText(rule.antecedent, rule.consequent)}
+                    </p>
+                    <p className="text-[0.6875rem] text-muted">
+                      support {rule.support.toFixed(3)} · confidence{" "}
+                      {rule.confidence.toFixed(3)} · lift {rule.lift.toFixed(2)} · matched{" "}
+                      {rule.overlap.join(", ")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to={`/explore?city=${encodeURIComponent(result.id)}`}
+              className="btn btn-secondary btn-sm"
+            >
+              Open city profile
+            </Link>
+            <Link to={`/climate?city=${encodeURIComponent(result.id)}`} className="btn btn-ghost btn-sm">
+              Climate detail
+            </Link>
+          </div>
+        </div>
       </div>
     </article>
   );

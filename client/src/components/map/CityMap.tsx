@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from "react-leaflet";
 import { Link } from "react-router-dom";
-import { typeColor, typeName } from "../../lib/format";
 import { useTheme } from "../../hooks/useTheme";
 import { copy } from "../../i18n";
 import { TILE_PROVIDERS } from "./tileProviders";
@@ -13,9 +12,8 @@ export interface MapPoint {
   country: string;
   latitude: number;
   longitude: number;
-  typeId: number;
+  accent?: string;
   score?: number;
-  typeName?: string;
 }
 
 function FitBounds({ points }: { points: MapPoint[] }) {
@@ -45,7 +43,7 @@ function FitBounds({ points }: { points: MapPoint[] }) {
 export default function CityMap({
   points,
   height = 420,
-  ariaLabel = copy.recommend.results.mapAria,
+  ariaLabel = "Map of cities.",
   selectedId,
 }: {
   points: MapPoint[];
@@ -128,7 +126,7 @@ export default function CityMap({
           </>
         ) : (
           <p className="pointer-events-none absolute inset-x-3 bottom-3 z-[500] mx-auto w-fit max-w-full rounded-full border border-line bg-surface/95 px-3 py-1.5 text-center text-[11px] font-semibold text-muted">
-            {copy.recommend.results.mapNoBasemap}
+            Basemap unavailable — markers still work.
           </p>
         )}
         <FitBounds points={points} />
@@ -142,7 +140,7 @@ export default function CityMap({
               pathOptions={{
                 color: "var(--surface)",
                 weight: 2,
-                fillColor: typeColor(point.typeId),
+                fillColor: point.accent ?? "var(--brand)",
                 fillOpacity: active ? 1 : 0.82,
               }}
             >
@@ -150,9 +148,6 @@ export default function CityMap({
                 <div className="min-w-[9rem]">
                   <p className="font-display text-base leading-tight font-semibold">{point.city}</p>
                   <p className="mt-0.5 text-[11px] text-muted">{point.country}</p>
-                  <p className="mt-1.5 text-[11px] font-bold" style={{ color: typeColor(point.typeId) }}>
-                    {point.typeName ?? typeName(point.typeId)}
-                  </p>
                   {point.score !== undefined ? (
                     <p className="mt-1 text-[11px] font-bold text-ink-soft">
                       {copy.common.score}: {point.score.toFixed(2)}
@@ -162,7 +157,7 @@ export default function CityMap({
                     to={`/explore?city=${encodeURIComponent(point.id)}`}
                     className="mt-2 inline-block text-[11px] font-bold text-brand underline underline-offset-2"
                   >
-                    {copy.explore.detail.title}
+                    Open city profile
                   </Link>
                 </div>
               </Popup>

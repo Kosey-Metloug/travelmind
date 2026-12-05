@@ -9,12 +9,19 @@ import {
   YAxis,
 } from "recharts";
 import { MONTHS, type MonthlyTemp } from "@travelmind/shared";
-import { copy } from "../../i18n";
+
+const tooltipStyle = {
+  background: "var(--surface)",
+  border: "1px solid var(--line)",
+  borderRadius: 12,
+  fontSize: 11,
+  color: "var(--ink)",
+} as const;
 
 export function TemperatureChart({
   temps,
   cityName,
-  height = 180,
+  height = 200,
 }: {
   temps: MonthlyTemp[];
   cityName: string;
@@ -28,7 +35,11 @@ export function TemperatureChart({
   }));
 
   return (
-    <div style={{ height }} role="img" aria-label={copy.explore.detail.temperatureAria(cityName)}>
+    <div
+      style={{ height }}
+      role="img"
+      aria-label={`Monthly average, maximum and minimum temperatures for ${cityName}.`}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: -18 }}>
           <CartesianGrid stroke="var(--line)" strokeDasharray="2 4" vertical={false} />
@@ -47,19 +58,13 @@ export function TemperatureChart({
             unit="°"
           />
           <Tooltip
-            contentStyle={{
-              background: "var(--surface)",
-              border: "1px solid var(--line)",
-              borderRadius: 12,
-              fontSize: 11,
-              color: "var(--ink)",
-            }}
-            labelStyle={{ color: "var(--muted)", fontWeight: 700 }}
+            contentStyle={tooltipStyle}
+            formatter={(value) => `${Number(value).toFixed(1)} °C`}
           />
           <Area
             type="monotone"
             dataKey="avg"
-            name={copy.explore.columns.temp}
+            name="Average"
             stroke="var(--brand)"
             strokeWidth={2}
             fill="var(--brand)"

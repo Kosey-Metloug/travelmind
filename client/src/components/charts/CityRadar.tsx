@@ -7,7 +7,6 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { RATING_META, type CityRatings } from "@travelmind/shared";
-import { copy } from "../../i18n";
 
 export function CityRadar({
   ratings,
@@ -27,29 +26,33 @@ export function CityRadar({
   }));
 
   return (
-    <div style={{ height }} role="img" aria-label={copy.recommend.card.radarAria(cityName)}>
+    <div
+      style={{ height }}
+      role="img"
+      aria-label={`Radar chart comparing ${cityName} ratings with the traveller's wishes.`}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={data} outerRadius="72%">
           <PolarGrid stroke="var(--line)" />
           <PolarAngleAxis
             dataKey="rating"
-            tick={{ fill: "var(--muted)", fontSize: 10, fontWeight: 700 }}
+            tick={{ fill: "var(--muted)", fontSize: 9, fontWeight: 700 }}
           />
           <PolarRadiusAxis domain={[1, 5]} tick={false} axisLine={false} />
           <Radar
-            name={copy.recommend.card.cityLegend}
+            name="City"
             dataKey="city"
             stroke="var(--brand)"
             fill="var(--brand)"
-            fillOpacity={0.28}
+            fillOpacity={0.26}
             strokeWidth={2}
           />
           <Radar
-            name={copy.recommend.card.youLegend}
+            name="You"
             dataKey="you"
             stroke="var(--accent)"
             fill="var(--accent)"
-            fillOpacity={0.12}
+            fillOpacity={0.1}
             strokeWidth={2}
             strokeDasharray="4 3"
           />

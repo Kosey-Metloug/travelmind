@@ -5,7 +5,6 @@ import { LogoMark } from "./components/layout/Logo";
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const RecommendPage = lazy(() => import("./pages/RecommendPage"));
-const TypesPage = lazy(() => import("./pages/TypesPage"));
 const ClimatePage = lazy(() => import("./pages/ClimatePage"));
 const ExplorePage = lazy(() => import("./pages/ExplorePage"));
 const MethodologyPage = lazy(() => import("./pages/MethodologyPage"));
@@ -30,7 +29,6 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<LandingPage />} />
           <Route path="recommend" element={<RecommendPage />} />
-          <Route path="types" element={<TypesPage />} />
           <Route path="climate" element={<ClimatePage />} />
           <Route path="explore" element={<ExplorePage />} />
           <Route path="methodology" element={<MethodologyPage />} />

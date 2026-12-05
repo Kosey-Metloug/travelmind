@@ -1,5 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { CityQuery, RecommendRequest } from "@travelmind/shared";
+import type {
+  CityQuery,
+  ClimateFinderRequest,
+  ClimateRulesQuery,
+  ModelRulesQuery,
+  RecommendRequest,
+} from "@travelmind/shared";
 import { api } from "../lib/api";
 
 export function useMeta() {
@@ -37,54 +43,37 @@ export function useCity(id: string | null) {
   });
 }
 
-export function useTypes() {
-  return useQuery({
-    queryKey: ["types"],
-    queryFn: ({ signal }) => api.types(signal),
-    staleTime: Number.POSITIVE_INFINITY,
-  });
-}
-
-export function useType(id: string) {
-  return useQuery({
-    queryKey: ["type", id],
-    queryFn: ({ signal }) => api.type(id, signal),
-    enabled: Boolean(id),
-    staleTime: Number.POSITIVE_INFINITY,
-  });
-}
-
-export function useMetrics() {
-  return useQuery({
-    queryKey: ["metrics"],
-    queryFn: ({ signal }) => api.metrics(signal),
-    staleTime: Number.POSITIVE_INFINITY,
-  });
-}
-
-export function useClimate() {
-  return useQuery({
-    queryKey: ["climate"],
-    queryFn: ({ signal }) => api.climate(signal),
-    staleTime: Number.POSITIVE_INFINITY,
-  });
-}
-
-export function useClimateCluster(id: number | string | null) {
-  return useQuery({
-    queryKey: ["climate-cluster", id],
-    queryFn: ({ signal }) => api.climateCluster(id!, signal),
-    enabled: id !== null,
-    staleTime: Number.POSITIVE_INFINITY,
-  });
-}
-
 export function useCityClimate(id: string | null) {
   return useQuery({
     queryKey: ["city-climate", id],
     queryFn: ({ signal }) => api.cityClimate(id!, signal),
     enabled: Boolean(id),
     staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+export function useClimateBands() {
+  return useQuery({
+    queryKey: ["climate-bands"],
+    queryFn: ({ signal }) => api.climateBands(signal),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+export function useClimateRules(query: ClimateRulesQuery) {
+  return useQuery({
+    queryKey: ["climate-rules", query],
+    queryFn: ({ signal }) => api.climateRules(query as Record<string, unknown>, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useClimateFinder(query: ClimateFinderRequest, enabled = true) {
+  return useQuery({
+    queryKey: ["climate-finder", query],
+    queryFn: ({ signal }) => api.climateFinder(query, signal),
+    enabled,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -96,26 +85,18 @@ export function useClimateMetrics() {
   });
 }
 
-export function useProjection() {
+export function useRulesMetrics() {
   return useQuery({
-    queryKey: ["projection"],
-    queryFn: ({ signal }) => api.projection(signal),
+    queryKey: ["rules-metrics"],
+    queryFn: ({ signal }) => api.rulesMetrics(signal),
     staleTime: Number.POSITIVE_INFINITY,
   });
 }
 
-export function useBorderline(limit = 10) {
+export function useRules(query: ModelRulesQuery) {
   return useQuery({
-    queryKey: ["borderline", limit],
-    queryFn: ({ signal }) => api.borderline(limit, signal),
-    staleTime: Number.POSITIVE_INFINITY,
-  });
-}
-
-export function useUnusual(limit = 10) {
-  return useQuery({
-    queryKey: ["unusual", limit],
-    queryFn: ({ signal }) => api.unusual(limit, signal),
-    staleTime: Number.POSITIVE_INFINITY,
+    queryKey: ["rules", query],
+    queryFn: ({ signal }) => api.rules(query, signal),
+    placeholderData: keepPreviousData,
   });
 }
