@@ -22,7 +22,7 @@ Every error uses one envelope:
 | `400` | `VALIDATION_ERROR` | Zod rejected the body, query or params |
 | `400` | `INVALID_JSON` | Malformed JSON body |
 | `403` | `CORS_ORIGIN` | Browser origin is not in `CLIENT_ORIGIN` |
-| `404` | `NOT_FOUND` | Unknown route, city, type or climate id |
+| `404` | `NOT_FOUND` | Unknown route, city or climate label |
 | `429` | `RATE_LIMITED` | Per-IP rate limit exceeded |
 | `500` | `INTERNAL_ERROR` | Unexpected failure (message is generic in production) |
 
@@ -36,16 +36,17 @@ Security and transport middleware: Helmet, explicit CORS allow-list (same-origin
   "status": "ok",
   "uptimeSeconds": 12,
   "version": "1.0.0",
-  "timestamp": "2026-11-24T08:00:00.000Z",
-  "artifacts": { "cities": 560, "types": 4, "goldenCases": 30, "metricsLoaded": true }
+  "timestamp": "2026-12-04T21:22:31.125Z",
+  "artifacts": { "cities": 560, "rules": 11514, "climateRules": 12, "goldenCases": 49 }
 }
 ```
 
 ## `GET /api/meta`
 
-Source of truth for the UI: nine rating definitions, three budget levels, twelve months, four weather
-options with ideal temperatures, the four city types, dataset statistics and the model signature
-(`algorithm`, `k`, `seed`, `features`, defaults, pinned scikit-learn version, golden-case count).
+Source of truth for the UI: the nine rating definitions, three budget levels, twelve months, four
+weather options with ideal temperatures, seven regions, dataset statistics and the model signature
+(algorithm, support, confidence, threshold, rule and itemset counts, 54 sessions, held-out metrics,
+golden-case count, and a climate summary).
 
 ## `POST /api/recommend`
 
@@ -54,18 +55,21 @@ Body (`.strict()`, unknown keys rejected):
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `interests` | `{ [rating]: 1–5 }` | yes | At least one rating; unknown ratings rejected |
-| `budget` | `Budget` \| `Mid-range` \| `Luxury` | no | Adds an asymmetric penalty |
-| `month` | integer `1–12` | no | Used with `temp`; without `month`, v2 uses best months |
-| `temp` | `hot` \| `warm` \| `mild` \| `cool` | no | Weather preference; triggers v2 climate fit when `engine=v2` |
-| `climate` | integer ≥ `-1` | no | Optional DBSCAN climate id; `-1` means “unusual climate”. Off by default |
-| `engine` | `"v1"` \| `"v2"` | no | Defaults to `v1` for API callers. The web app always sends `v2`; v2 falls back to v1 ranking when `temp` is not set |
+| `budget` | `Budget` \| `Mid-range` \| `Luxury` | no | Adds the asymmetric budget component |
+| `month` | integer `1–12` | no | Used only with `temp` |
+| `temp` | `hot` \| `warm` \| `mild` \| `cool` | no | Weather preference |
+| `climate` | partial `{ mean?, range?, hot_months?, cold_months? }` | no | Every supplied band must match |
 | `n` | integer `1–20` | no | Defaults to `5` |
-| `tolerance` | number `0–5` | no | Defaults to `0.3` |
 
 ```bash
 curl -s http://localhost:4000/api/recommend \
   -H 'Content-Type: application/json' \
-  -d '{ "interests": { "beaches": 5, "culture": 5 }, "n": 5 }'
+  -d '{
+    "interests": { "beaches": 5, "cuisine": 4 },
+    "budget": "Mid-range",
+    "temp": "warm",
+    "n": 2
+  }'
 ```
 
 Response (abbreviated, real values):
@@ -74,44 +78,57 @@ Response (abbreviated, real values):
 {
   "results": [
     {
-      "id": "eb5b5644-d743-4bae-861a-99b1f631f095",
-      "city": "Mombasa",
-      "country": "Kenya",
-      "region": "africa",
-      "shortDescription": "Lively markets, stunning beaches, …",
-      "latitude": -4.05052,
-      "longitude": 39.667169,
+      "rank": 1,
+      "id": "0fcdac6c-fddc-43a4-93c5-dd03a6cd75dc",
+      "city": "Lagos",
+      "country": "Portugal",
+      "region": "europe",
+      "shortDescription": "Charming cobblestone streets lead to golden beaches…",
+      "latitude": 37.102796,
+      "longitude": -8.672869,
       "budgetLevel": "Mid-range",
-      "typeId": 3,
-      "typeName": "Coastal and island getaways",
-      "score": 0.82,
-      "tempInMonth": null,
-      "rankInType": 0,
-      "distOwn": 1.554051,
-      "ratings": { "culture": 4, "adventure": 4, "nature": 4, "beaches": 5, "nightlife": 3, "cuisine": 4, "wellness": 3, "urban": 3, "seclusion": 3 },
-      "idealDurations": ["One week", "Short trip", "Weekend"],
-      "pca": { "x": -0.603364, "y": 1.279059 },
-      "breakdown": {
-        "totalWeight": 0.5,
-        "scoreRaw": 1,
-        "interests": { "weight": 0.5, "distance": 0, "raw": 1, "weighted": 0.5 },
-        "budget": null,
-        "weather": null
-      }
+      "score": 0.998169,
+      "ratings": {
+        "culture": 3, "adventure": 4, "nature": 4, "beaches": 5, "nightlife": 4,
+        "cuisine": 4, "wellness": 3, "urban": 3, "seclusion": 3
+      },
+      "idealDurations": ["Weekend", "One week", "Short trip"],
+      "temps": [{ "month": 1, "avg": 14.7, "max": 17, "min": 12.8 }],
+      "climate": {
+        "bands": { "mean": "mild", "range": "low", "hot_months": "none", "cold_months": "none" },
+        "seasonality": 7.3,
+        "seasonalityNorm": 0.1825,
+        "bestMonths": { "hot": [7, 8, 9], "warm": [7, 8, 9], "mild": [3, 4, 12], "cool": [1, 2, 12] }
+      },
+      "components": {
+        "interests": { "weight": 0.55, "distance": 0, "raw": 1 },
+        "rules": { "weight": 0.25, "raw": 0.999789, "fired": 4237 },
+        "budget": { "weight": 0.1, "raw": 1 },
+        "weather": { "weight": 0.1, "raw": 0.982222, "mode": "best-months", "month": null }
+      },
+      "firedRules": [
+        {
+          "antecedent": ["beaches_high", "nightlife_high", "seclusion_high", "urban_high", "wellness_high"],
+          "consequent": ["adventure_high", "budget_mid_range", "cuisine_high", "culture_high", "nature_high"],
+          "support": 0.080357,
+          "confidence": 0.803571,
+          "lift": 1.814516,
+          "overlap": ["budget_mid_range", "cuisine_high"]
+        }
+      ],
+      "matchedInterests": ["beaches", "cuisine"]
     }
   ],
-  "typesUsed": [{ "id": 3, "name": "Coastal and island getaways", "quality": 0.94 }],
-  "typeQualities": [{ "id": 0, "name": "Wild nature and adventure escapes", "quality": 0.81, "chosen": false }],
   "explanation": {
-    "totalWeight": 0.5,
-    "tolerance": 0.3,
-    "n": 5,
-    "bestQuality": 0.94,
-    "budgetApplied": false,
-    "weatherApplied": false,
+    "n": 2,
+    "highRatingThreshold": 3,
+    "budgetApplied": true,
+    "weatherApplied": true,
     "month": null,
-    "temp": null,
-    "formula": "score = (interest + budget + weather) / totalWeight"
+    "temp": "warm",
+    "climate": {},
+    "totalWeight": 1,
+    "formula": "score = sum(weight × component) / sum(weights); components: interests 0.55, rules 0.25, budget 0.10, weather 0.10"
   },
   "warnings": []
 }
@@ -119,15 +136,17 @@ Response (abbreviated, real values):
 
 Behaviour notes:
 
-- `engine` defaults to `v1` on the API for backward compatibility. The TravelMind web app always sends `engine="v2"`. v2 is only active when `temp` is set; otherwise it follows the v1 path.
-- v1: `month` or `temp` alone produces a warning and no weather term (unchanged).
-- v2 with `temp` and `month`: climate fit uses that month average, as in v1 weather.
-- v2 with `temp` and no `month`: climate fit is the mean fit over the city's 3 `bestMonths[temp]`
-  from Model 2. The response includes `mode: "best-months"` and per-result `climate.bestMonths`.
-- v2 gate keeps the v1 interest-quality type band (`v1Types`); no type-rescue is applied in the shipped TS path. Rescue was evaluated offline in `notebooks/03_fusion_eval.ipynb` and rejected (see model card).
-- v2 response adds optional `engine`, `mode`, `gate` and per-result `climate`. v1 responses remain unchanged.
-- `climate` hard filter keeps working in both engines.
-- Scores are relative to the query, pool and tolerance — not absolute quality.
+- Weights are renormalised over the components that apply. Interests and rules always apply; budget
+  and weather apply only when supplied.
+- With `temp` and `month`, the weather component uses that monthly average (`mode: "month"`). With
+  `temp` and no month, it averages the fit over the city's three `bestMonths[temp]`
+  (`mode: "best-months"`).
+- A lone `month` produces a warning and no weather term.
+- A climate filter is applied before scoring and returns a warning explaining that the bands are
+  a-priori, not learned.
+- `firedRules` is capped at five rules, sorted by strength, then confidence, then antecedent and
+  consequent. `components.rules.fired` is the total count before the cap.
+- Scores are relative to the query and weights, not absolute quality.
 - Identical inputs always produce identical output (no randomness at request time).
 
 ## `GET /api/cities`
@@ -136,103 +155,135 @@ Behaviour notes:
 | --- | --- | --- |
 | `region` | `africa`, `asia`, `europe`, `middle_east`, `north_america`, `oceania`, `south_america` | all |
 | `budget` | `Budget`, `Mid-range`, `Luxury` | all |
-| `type` | slug (`wild-nature`, `lively-culture`, `calm-heritage`, `coastal-island`) or `0`–`3` | all |
-| `search` | ≤ 100 chars, accent- and case-insensitive across city/country/region/type/budget/description | — |
+| `search` | ≤ 100 chars, accent- and case-insensitive across city/country/region/description | — |
+| `band` | `mean`, `range`, `hot_months`, `cold_months` | — |
+| `bandValue` | the label for that feature, e.g. `mild` | — |
 | `page` | ≥ 1 | `1` |
 | `pageSize` | 1–100 | `24` |
-| `sort` | `city`, `country`, `region`, `budget`, `type` | `city` |
+| `sort` | `city`, `country`, `region`, `budget`, `mean` | `city` |
 | `order` | `asc`, `desc` | `asc` |
 
-Response: `{ items, page, pageSize, total, totalPages }`, where each item is a city summary without
-temperature series, margins or PCA noise.
+`band` and `bandValue` must be supplied together. Response:
+`{ items, page, pageSize, total, totalPages }`, where each item is a city summary with ratings,
+budget, yearly temperature, fixed bands and best months.
 
 ## `GET /api/cities/:id`
 
-Full `City`: ratings, ideal durations, twelve monthly `avg/max/min` temperatures, yearly temperature
-statistics, cluster id, distance to its own centroid, boundary margin, unusualness and PCA position.
-Returns `404 NOT_FOUND` for unknown ids.
-
-## `GET /api/types`
-
-```json
-{
-  "typeNames": { "0": "Wild nature and adventure escapes", "...": "..." },
-  "types": [
-    {
-      "id": 0,
-      "name": "Wild nature and adventure escapes",
-      "size": 101,
-      "share": 0.1804,
-      "profile": { "culture": 3.1, "adventure": 4.2, "...": "..." },
-      "averageBudgetNum": 1,
-      "budgetMix": { "Budget": 24, "Mid-range": 53, "Luxury": 24 },
-      "averageTempYear": 16.97,
-      "typicalCities": [{ "id": "…", "city": "Yangshuo", "country": "China", "distOwn": 0.547934 }]
-    }
-  ]
-}
-```
-
-`GET /api/types/:id` accepts a slug or numeric id and returns `{ type, cities }` with the type's full
-member list as city summaries.
-
-## `GET /api/climate`
-
-Model 2 overview. The response contains `algorithm`, `params` (`eps`, `minSamples`), `clusters`
-(each with 12-point `meanCurve`/`minCurve`/`maxCurve`, size, share, regions and typical cities),
-the `noise` summary, the travel-type × climate-type `crosstab`, and a `cities` map keyed by city id
-with each city's climate id, name, noise flag, seasonality and best months. The cluster count is
-never hard-coded; it is whatever the current artefacts contain.
-
-## `GET /api/climate/:id`
-
-`id` must match `/^-?\d+$/`. Returns `{ cluster, cities }` for one climate type. `-1` returns the
-noise cluster (its curves are synthesised from the member cities' temperatures); `abc` returns
-`400 VALIDATION_ERROR`, an unknown numeric id returns `404 NOT_FOUND`.
+Full city: ratings, ideal durations, twelve monthly `avg/max/min` temperatures, yearly temperature
+statistics, fixed climate bands, seasonality and best months. Returns `404 NOT_FOUND` for unknown ids.
 
 ## `GET /api/cities/:id/climate`
 
 ```json
 {
-  "cityId": "…",
-  "climateId": 2,
-  "climateName": "Warm stable",
-  "isNoise": false,
-  "seasonality": 8.4,
-  "seasonalityNorm": 0.31,
-  "bestMonths": { "hot": [6, 7, 8], "warm": [5, 6, 9], "mild": [4, 10, 11], "cool": [1, 2, 12] }
+  "cityId": "b5e5c850-d1b7-4e4e-a033-6d3ca99ec5f2",
+  "city": "Aarhus",
+  "country": "Denmark",
+  "region": "europe",
+  "bands": { "mean": "cold", "range": "medium", "hot_months": "none", "cold_months": "many" },
+  "seasonality": 14.7,
+  "bestMonths": { "hot": [6, 7, 8], "warm": [6, 7, 8], "mild": [6, 8, 9], "cool": [4, 10, 11] },
+  "temps": [{ "month": 1, "avg": 2.9, "max": 4.8, "min": 0.5 }],
+  "rules": [
+    {
+      "antecedent": { "item": "range=medium", "feature": "range", "label": "medium", "text": "annual range 10 to 24 °C" },
+      "consequent": { "kind": "rating", "item": "culture_high", "label": "Culture", "text": "Culture rated 4 or more" },
+      "count": 223,
+      "support": 0.398214,
+      "confidence": 0.79078,
+      "lift": 1.20664,
+      "leverage": 0.068195,
+      "pValue": 0,
+      "qValue": 2e-10
+    }
+  ]
 }
 ```
 
-`bestMonths` follows the same `TEMP_IDEAL` as Model 1 (`hot 29`, `warm 25`, `mild 20`, `cool 12`):
-the three months with the smallest absolute difference, sorted by month. Unknown cities return
-`404 NOT_FOUND`.
+`bestMonths` follows the shared temperature ideals (hot 28, warm 22, mild 16, cool 9 °C): the three
+months with the smallest absolute difference, sorted by month. `rules` contains the kept rules whose
+antecedent band belongs to this city. Unknown cities return `404 NOT_FOUND`.
+
+## `GET /api/climate/bands`
+
+```json
+{
+  "model": "climate_bands_rules",
+  "version": 2,
+  "dataset": { "cities": 560, "ratings": 9, "budgetLevels": 3 },
+  "thresholds": { "hotMonthC": 25, "coldMonthC": 10, "highRatingThreshold": 4, "alpha": 0.05 },
+  "features": ["mean", "range", "hot_months", "cold_months"],
+  "bands": [
+    {
+      "feature": "mean",
+      "label": "cold",
+      "item": "mean=cold",
+      "lower": null,
+      "upper": 10,
+      "text": "yearly mean below 10 °C",
+      "count": 71,
+      "share": 0.126786
+    }
+  ]
+}
+```
+
+A value belongs to a band when `lower ≤ value < upper`; `null` means unbounded. Counts and shares are
+computed from the 560-city catalogue.
+
+## `GET /api/climate/rules`
+
+| Query | Values | Default |
+| --- | --- | --- |
+| `feature` | `mean`, `range`, `hot_months`, `cold_months` | all |
+| `label` | a band label such as `mild` | all |
+| `consequent` | any rating id or `budget` | all |
+| `minLift` | number ≥ 0 | `1` |
+| `maxQ` | number 0–1 | `0.05` |
+| `sort` | `lift`, `confidence`, `support`, `qValue` | `lift` |
+| `order` | `asc`, `desc` | `desc` |
+| `page` / `pageSize` | page ≥ 1 / 1–100 | `1` / `20` |
+
+Response: `{ total, page, pageSize, totalPages, items }`. Each item has an antecedent band, a
+consequent (rating or budget), count, support, confidence, lift, leverage, p-value and q-value.
+
+## `GET /api/climate/finder`
+
+| Query | Values | Default |
+| --- | --- | --- |
+| `mean`, `range`, `hot_months`, `cold_months` | band labels | all |
+| `month` | 1–12 | — |
+| `temp` | `hot`, `warm`, `mild`, `cool` | — |
+| `minLift` | number ≥ 0 | `1` |
+| `n` | 1–50 | `12` |
+
+Returns `{ results, rules, explanation }`. Each result has the city identity, its bands, a score,
+best months, monthly temperatures and the rules that matched its bands. `rules` lists the kept rules
+used by the finder; `explanation` echoes the requested bands, month, temperature, total match count
+and a plain-language note. The score combines band matches and the lift of the matching rules; ties
+break deterministically. When no city matches, `results` is empty and `explanation.total` is `0`.
+
+## `GET /api/model/rules-metrics`
+
+Model 1 parameters, dataset size, held-out selection metrics, the selection criterion and all 54
+sessions. Each session reports algorithm, minimum support, minimum confidence, high-rating threshold,
+frequent itemsets, rules, coverage, precision, recall, F1 and lift.
+
+## `GET /api/model/rules`
+
+| Query | Values | Default |
+| --- | --- | --- |
+| `rating` | any rating id | all |
+| `minLift` | number ≥ 0 | `1` |
+| `sort` | `lift`, `confidence`, `support` | `lift` |
+| `order` | `asc`, `desc` | `desc` |
+| `page` / `pageSize` | page ≥ 1 / 1–100 | `1` / `20` |
+
+Returns paginated Model 1 rules with antecedent and consequent item arrays, support, confidence and
+lift.
 
 ## `GET /api/model/climate-metrics`
 
-The full contents of `climate_metrics.json`: data audit, compact and raw feature sets, K-Means and
-Ward rows for `K = 2..8`, the complete DBSCAN grid, the k-distance curve, the pre-registered
-selection rule, chosen parameters and reason, fallback attempts, stability ARI, feature-set
-comparison, cluster sanity checks, the crosstab with chi-square, and the `climate_golden` cases.
-
-## `GET /api/model/metrics`
-
-Everything the methodology page needs: dataset stats, data-quality audit, K-selection rows for the
-final nine-rating feature set, the exploratory 11-feature comparison (K-Means, Ward, GMM), seed
-stability (mean ARI `0.946`), PCA variance, the nine-by-nine correlation matrix, rating
-distributions, cluster sizes, the honest K-selection note, borderline cities and unusual cities.
-
-## `GET /api/model/projection`
-
-`{ points: ProjectionPoint[], explainedVariance: [0.4767, 0.1944] }` — one point per city with PCA
-coordinates, type, region, budget, coordinates and distance to its own centroid.
-
-## `GET /api/model/borderline?limit=10`
-
-Cities with the smallest margin between their own cluster and the next closest, ordered ascending.
-`limit` is 1–50 (default 10).
-
-## `GET /api/model/unusual?limit=10`
-
-Cities with the highest isolation-forest anomaly score, ordered descending. `limit` is 1–50
-(default 10).
+The full Model 2 evidence: dataset, thresholds, bands and band specification, the 36-configuration
+grid, the selected configuration, the Fisher/BH significance summary, bootstrap stability, coverage
+and the kept rules. It is the data source for the reliability panel and the methodology page.

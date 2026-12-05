@@ -4,15 +4,16 @@
 travelmind/
 ├── client/                 React + Vite + TypeScript single-page app
 ├── server/                 Express 5 + TypeScript API
-│   └── tests/              Vitest: golden parity and API behaviour
+│   └── tests/              Vitest: API, recommend parity, climate, model routes
 ├── shared/                 Types and constants shared by both workspaces
-├── scripts/                Offline Python: artefact export, social image
+├── scripts/                Offline Python: catalogue, two rule models, golden cases
 ├── data/
 │   ├── raw/                Source CSV (provided by hand, never edited)
 │   └── processed/          Committed runtime artefacts (generated)
-├── notebooks/              model.ipynb (association rules), climate_model.ipynb (existing runtime)
-├── docs/                   API contract, architecture, model card, build plan
-├── .github/workflows/      CI: install, typecheck, lint, test, build, export parity
+├── notebooks/              climate_rules_model.ipynb (Model 2 modelling record)
+├── reports/                Figures, sessions, Markdown report and PowerPoint
+├── docs/                   API contract, architecture, model card, plan, verification
+├── .github/workflows/      CI: install, typecheck, lint, test, build, export checks
 ├── Dockerfile              Multi-stage production image
 ├── docker-compose.yml      One-command local deployment
 └── .env.example            Documented configuration surface
@@ -22,7 +23,7 @@ travelmind/
 
 | File | Purpose |
 | --- | --- |
-| `package.json` | npm workspaces, scripts (`dev`, `build`, `test`, `export`, `export:climate`, `verify`) |
+| `package.json` | npm workspaces and scripts (`dev`, `build`, `test`, `export:*`, `check:*`, `verify`) |
 | `package-lock.json` | Locked dependency graph |
 | `tsconfig.json` (per workspace) | Strict compiler options for `client/` and `server/` |
 | `eslint.config.js` | Flat ESLint config (TypeScript, React hooks, refresh, Prettier) |
@@ -40,18 +41,16 @@ travelmind/
 
 | Path | Contents |
 | --- | --- |
-| `pages/` | Landing, Recommend, Types, Climate, Explore, Methodology, Limitations, 404 |
+| `pages/` | Landing, Recommend, Climate, Explore, Methodology, Limitations, 404 |
 | `components/layout/` | Header (theme + mobile menu), Footer, Logo, SkipLink |
-| `components/recommend/` | InterestPanel, ResultCard, ScoreBreakdown, TypeQualityPanel |
-| `components/explore/` | FilterBar, ProjectionScatter, CityTable, CityDetailPanel |
-| `components/climate/` | ClimateCurves, ClimateHeatmap, CrosstabTable, BestMonthsBlock |
+| `components/recommend/` | InterestPanel, ResultCard, score breakdown, radar |
+| `components/explore/` | FilterBar, CityTable, CityDetailPanel, TemperatureChart |
 | `components/charts/` | CityRadar and chart wrappers (Recharts) |
 | `components/map/` | Lazy Leaflet map with Esri/CARTO tiles and provider fallback |
-| `components/methodology/` | K selection, stability, distribution, correlation, climate charts |
 | `components/ui/` | Button, Card, ScoreRing, Skeleton, EmptyState, ErrorState |
 | `hooks/` | `useApi`, `useDebouncedValue`, `useTheme`, `useSeo` |
 | `lib/` | API client, URL state codec, formatting helpers |
-| `i18n/en.ts` | All user-facing English copy |
+| `i18n/en.ts` | Shared English copy |
 | `styles.css` | Tailwind 4 theme tokens for light and dark |
 
 ## `server/src/`
@@ -62,41 +61,41 @@ travelmind/
 | `index.ts` | Load artefacts, listen, graceful shutdown |
 | `config/` | Environment parsing, pino logger |
 | `routes/` | `/api` route table |
-| `schemas/` | Zod body and query schemas |
+| `schemas/` | Zod body, query and artefact schemas |
 | `middleware/` | Validation, rate limiting, 404, error mapping |
-| `controllers/` | Health, meta, recommend, cities, types, model, climate |
-| `services/` | `recommend_r3` port, city queries, type profiles, metrics, climate |
-| `repositories/` | JSON loading and in-memory indexes (artefacts and climate) |
-| `lib/` | Typed errors, text normalisation, notebook math helpers |
+| `controllers/` | Health, meta, recommend, cities, city climate, climate, model |
+| `services/` | Model 1 port, climate bands/rules/finder, rules metrics, city queries |
+| `repositories/` | JSON loading and in-memory indexes |
+| `lib/` | Typed errors, text normalisation, rounding helpers |
 
 ## `scripts/`
 
 | File | Purpose |
 | --- | --- |
-| `association_rules.py` | Trains Apriori/FP-Growth sessions and generates the association model, report, charts and presentation |
-| `export_artifacts.py` | Keeps the existing API artefacts synchronized until the recommender integration is replaced |
-| `export_climate.py` | Imports the Model 1 loader, re-runs the size guard, fits DBSCAN and writes the two climate artefacts |
-| `export_fusion_golden.py` | Builds v2 golden cases from the Python oracle for TS parity tests |
-| `recommend_v2.py` | Python v2 oracle (climate fit, joint gate, rescue) |
+| `common.py` | CSV loading, temperature parsing, half-away-from-zero rounding, JSON writing |
+| `export_cities.py` | Catalogue and fixed climate bands → `cities.json` |
+| `association_rules.py` | Trains 54 Apriori/FP-Growth sessions, selects the model and writes the artefact, figures, report and deck |
+| `climate_rules_core.py` | Band definitions, rule search, Fisher + BH, bootstrap Jaccard stability |
+| `export_climate_rules.py` | Writes `climate_model.json`; `--check` rebuilds and compares |
+| `recommend_rules.py` | Model 1 Python reference; `--golden` writes cases, `--check` replays them |
+| `test_association_rules.py` | Apriori/FP-Growth/`mlxtend` equivalence and metric checks |
+| `test_climate_rules.py` | Band, Fisher/BH and stability checks |
 | `generate_og_image.py` | Builds the 1200×630 social preview from real city data |
 
 ## `data/processed/`
 
 | File | Contents |
 | --- | --- |
-| `cities_final.json` | 560 enriched city records |
-| `type_profiles.json` | Four cluster profiles with typical/member cities |
-| `model_metrics.json` | K selection, algorithms, stability, PCA, correlations, outliers |
-| `climate_profiles.json` | DBSCAN clusters, curves, crosstab and per-city climate/best months |
-| `climate_metrics.json` | Grid, k-distance, selection rule, fallbacks, stability, `climate_golden` |
-| `golden_cases.json` | 30 exact Python request/response cases |
-| `golden_cases_v2.json` | 45 exact Python v2 request/response cases (30 v1 parity + 15 v2) |
-| `cities_final.csv`, `cities_with_types.csv` | Human-readable exports for the report |
+| `cities.json` | 560 city records with ratings, budget, monthly temperatures, bands and best months |
+| `association_rules_model.json` | Model 1 parameters, 54 sessions, selected configuration, itemsets and 11,514 rules |
+| `climate_model.json` | Model 2 bands, grid, selection, significance, stability and 12 rules |
+| `golden_cases_rules.json` | 49 exact Python request/response cases |
 
 ## `server/tests/`
 
 | File | Checks |
 | --- | --- |
-| `recommend.golden.test.ts` | Exact parity with Python on all 30 golden cases and notebook examples |
-| `climate.test.ts` | Climate routes, validation, filter behaviour, cluster totals and `climate_golden` |
-| `api.test.ts` | Health, meta, cities filters/search, types, model routes, validation, CORS, 404, rate limiting |
+| `recommend.test.ts` | Request behaviour, validation, component weights and exact 49-case Python parity |
+| `climate.test.ts` | Bands, rules filters, finder, city climate, significance and stability |
+| `model.test.ts` | Model 1 and Model 2 metrics/rules routes, pagination and validation |
+| `api.test.ts` | Health, meta, cities filters/search, CORS, 404 and rate limiting |
