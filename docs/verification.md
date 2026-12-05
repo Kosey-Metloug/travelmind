@@ -79,7 +79,7 @@ Golden validation OK: 49 cases
 | `npm run typecheck` | pass (strict client + server, no emit) |
 | `npm run lint` | pass, 0 errors, 0 warnings |
 | `npm run format:check` | all matched files use Prettier style |
-| `npm test` | 29/29 tests in 4 files (12.7 s) |
+| `npm test` | 30/30 tests in 4 files (13.2 s) |
 | `npm run test:rules` | 9/9 Python tests (equivalence, Fisher/BH, stability) |
 | `npm run build` | client built in 7.36 s, server ESM 47.28 KB in 52 ms |
 | `npm run check:artifacts` | climate export matches a fresh recomputation; 49 golden cases replay |
@@ -139,6 +139,7 @@ errors**. The earlier 390 px climate table overflow (21 px) was traced to a grid
 
 Interaction checks in the same browser:
 
+- The landing atlas plots all 560 cities, coloured by fixed mean band; legend counts match the band artefact and the page has no horizontal overflow at 375, 768 or 1280 px.
 - Theme toggle switches `html.dark` and persists; mobile menu opens and closes with Escape.
 - Climate rules explorer filtered to `mean` + `Culture` returns 14 rows; reset restores 23 rows and
   the heatmap.

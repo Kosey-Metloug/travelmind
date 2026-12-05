@@ -11,7 +11,7 @@ import { recommendRateLimiter } from "../middleware/rateLimit.js";
 import { healthController } from "../controllers/health.controller.js";
 import { metaController } from "../controllers/meta.controller.js";
 import { recommendController } from "../controllers/recommend.controller.js";
-import { citiesController, cityController } from "../controllers/city.controller.js";
+import { citiesController, cityController, cityPointsController } from "../controllers/city.controller.js";
 import { cityClimateController } from "../controllers/city-climate.controller.js";
 import {
   climateBandsController,
@@ -37,6 +37,7 @@ apiRouter.post(
 );
 
 apiRouter.get("/cities", validateQuery(cityQuerySchema), citiesController);
+apiRouter.get("/cities/points", cityPointsController);
 apiRouter.get("/cities/:id", cityController);
 apiRouter.get("/cities/:id/climate", cityClimateController);
 

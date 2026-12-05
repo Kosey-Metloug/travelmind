@@ -250,6 +250,22 @@ export interface CityListResponse extends Pagination {
   items: CitySummary[];
 }
 
+export interface CityPoint {
+  id: string;
+  city: string;
+  country: string;
+  region: string;
+  latitude: number;
+  longitude: number;
+  tempYear: number;
+  bands: CityClimateBands;
+}
+
+export interface CityPointsResponse {
+  total: number;
+  points: CityPoint[];
+}
+
 export interface DatasetStats {
   cities: number;
   countries: number;

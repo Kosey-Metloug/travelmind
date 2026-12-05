@@ -34,6 +34,14 @@ export function useCities(query: CityQuery) {
   });
 }
 
+export function useCityPoints() {
+  return useQuery({
+    queryKey: ["city-points"],
+    queryFn: ({ signal }) => api.cityPoints(signal),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
 export function useCity(id: string | null) {
   return useQuery({
     queryKey: ["city", id],

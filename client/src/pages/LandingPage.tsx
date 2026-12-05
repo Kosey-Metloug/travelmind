@@ -2,6 +2,7 @@ import { useMeta } from "../hooks/useApi";
 import { Seo } from "../hooks/useSeo";
 import { ButtonLink } from "../components/ui/Button";
 import { SectionHeading } from "../components/ui/SectionHeading";
+import { CityConstellation } from "../components/landing/CityConstellation";
 import { formatNumber, formatPercent } from "../lib/format";
 import { copy } from "../i18n";
 
@@ -16,33 +17,55 @@ export default function LandingPage() {
 
       <section className="relative overflow-hidden border-b border-line">
         <div className="grid-paper absolute inset-0 opacity-60" aria-hidden="true" />
-        <div className="container-page relative py-16 sm:py-24">
-          <p className="text-[0.6875rem] font-extrabold tracking-[0.22em] text-brand uppercase">
-            Two explainable models · no hidden grouping
-          </p>
-          <h1 className="text-balance mt-4 max-w-4xl font-display text-5xl leading-[0.98] font-semibold sm:text-6xl lg:text-7xl">
-            Travel advice you can <span className="text-brand">read</span>, rule by rule.
-          </h1>
-          <p className="text-pretty mt-6 max-w-2xl text-base leading-relaxed text-ink-soft">
-            TravelMind pairs an association-rule recommender with a climate model built on
-            fixed, interpretable temperature bands. Every match lists the rules behind it, with
-            support, confidence and lift.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink to="/recommend">Find my city</ButtonLink>
-            <ButtonLink to="/methodology" variant="secondary">
-              Read the method
-            </ButtonLink>
+        <div className="container-page relative grid gap-12 pt-14 pb-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14 lg:pt-20 lg:pb-24">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-[0.6875rem] font-extrabold tracking-[0.16em] text-brand uppercase backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+              Two explainable models · no hidden grouping
+            </span>
+            <h1 className="text-balance mt-6 max-w-2xl font-display text-5xl leading-[0.98] font-semibold sm:text-6xl lg:text-[4.25rem]">
+              Travel advice you can <span className="text-brand">read</span>, rule by rule.
+            </h1>
+            <p className="text-pretty mt-6 max-w-xl text-base leading-relaxed text-ink-soft">
+              TravelMind pairs an association-rule recommender with a climate model built on fixed,
+              interpretable temperature bands. Every match lists the rules behind it, with support,
+              confidence and lift.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink to="/recommend">Find my city</ButtonLink>
+              <ButtonLink to="/methodology" variant="secondary">
+                Read the method
+              </ButtonLink>
+            </div>
+            <p className="mt-5 flex items-center gap-2 text-xs font-semibold text-muted">
+              <svg viewBox="0 0 20 20" className="h-4 w-4 text-brand" fill="none" aria-hidden="true">
+                <path
+                  d="m5 10 3.2 3.2L15 6.5"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+              Apriori and FP-Growth · Fisher exact · Benjamini–Hochberg
+            </p>
           </div>
 
-          <dl className="mt-12 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="lg:pl-4">
+            <CityConstellation />
+          </div>
+        </div>
+
+        <div className="container-page relative pb-10">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
             {[
               ["Cities", stats ? formatNumber(stats.cities) : "560"],
-              ["Rules", model ? formatNumber(model.rules) : "—"],
-              ["Configurations", model ? String(model.configurations) : "54"],
+              ["Model 1 rules", model ? formatNumber(model.rules) : "—"],
+              ["Climate rules", model ? String(model.climate.rules) : "—"],
               ["Golden cases", model ? String(model.goldenCases) : "—"],
             ].map(([label, value]) => (
-              <div key={label} className="card p-4">
+              <div key={label} className="bg-surface/90 p-4 backdrop-blur">
                 <dt className="text-[0.625rem] font-extrabold tracking-[0.16em] text-muted uppercase">
                   {label}
                 </dt>

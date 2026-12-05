@@ -243,8 +243,8 @@ then the most conservative thresholds.
 - `/api/climate/finder` ranks cities by band match and the rules those bands fire.
 - `/api/model/climate-metrics` exposes the grid, selection, significance and stability for the
   methodology page.
-- The recommender can restrict the catalogue to any combination of bands; the same definitions are
-  used everywhere.
+- The recommender can restrict the catalogue to any combination of bands; this is a filter only and
+  does not add a climate component to the score. The same definitions are used everywhere.
 
 ---
 
@@ -292,7 +292,7 @@ docs/            Architecture, API contract, model card, plan, verification
 | `npm run dev` | Runs the API and Vite concurrently with hot reload |
 | `npm run build` | Builds the client, then bundles the server |
 | `npm start` | Starts the production API, serving `client/dist` |
-| `npm test` | Runs the server test suite (29 tests in 4 files) |
+| `npm test` | Runs the server test suite (30 tests in 4 files) |
 | `npm run typecheck` | Strict TypeScript across client and server |
 | `npm run lint` | ESLint (typescript-eslint, React hooks, Prettier config) |
 | `npm run format` / `format:check` | Prettier write / check |
@@ -416,7 +416,7 @@ layer. A container health check hits `/api/health`.
 Full evidence is in [`docs/verification.md`](docs/verification.md).
 
 - Strict TypeScript everywhere (`strict`, `noUncheckedIndexedAccess`, no implicit `any`).
-- 29 server tests: 49-case Python parity, recommendation behaviour, climate routes, model routes,
+- 30 server tests: 49-case Python parity, recommendation behaviour, climate routes, model routes,
   validation, CORS and 404 handling.
 - Zod validation on every request body and query string; unknown keys rejected.
 - Helmet security headers, explicit CORS allow-list, per-IP rate limiting, structured request logs.

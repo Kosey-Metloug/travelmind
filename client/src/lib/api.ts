@@ -3,6 +3,7 @@ import type {
   City,
   CityClimateResponse,
   CityListResponse,
+  CityPointsResponse,
   CityQuery,
   ClimateBandResponse,
   ClimateFinderRequest,
@@ -81,6 +82,9 @@ export const api = {
     apiFetch<CityListResponse>(`/cities${queryString(query as Record<string, unknown>)}`, {
       signal,
     }),
+
+  cityPoints: (signal?: AbortSignal) =>
+    apiFetch<CityPointsResponse>("/cities/points", { signal }),
 
   city: (id: string, signal?: AbortSignal) =>
     apiFetch<City>(`/cities/${encodeURIComponent(id)}`, { signal }),

@@ -167,6 +167,28 @@ Behaviour notes:
 `{ items, page, pageSize, total, totalPages }`, where each item is a city summary with ratings,
 budget, yearly temperature, fixed bands and best months.
 
+## `GET /api/cities/points`
+
+Lightweight coordinates for the landing-page atlas: all cities in one response, no pagination.
+
+```json
+{
+  "total": 560,
+  "points": [
+    {
+      "id": "c54acf38-3029-496b-8c7a-8343ad82785c",
+      "city": "Milan",
+      "country": "Italy",
+      "region": "europe",
+      "latitude": 45.464194,
+      "longitude": 9.189635,
+      "tempYear": 13.6,
+      "bands": { "mean": "mild", "range": "medium", "hot_months": "some", "cold_months": "many" }
+    }
+  ]
+}
+```
+
 ## `GET /api/cities/:id`
 
 Full city: ratings, ideal durations, twelve monthly `avg/max/min` temperatures, yearly temperature

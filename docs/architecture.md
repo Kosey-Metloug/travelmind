@@ -112,7 +112,7 @@ client/src/
 
 | Artefact | Consumed by |
 | --- | --- |
-| `cities.json` | city list/detail, recommender pool, climate filter, finder, landing stats |
+| `cities.json` | city list/detail, recommender pool, climate filter, finder, landing atlas and stats |
 | `association_rules_model.json` | recommender rules, `/api/model/rules`, `/api/model/rules-metrics` |
 | `climate_model.json` | `/api/climate/bands`, `/api/climate/rules`, city climate, finder, reliability panel |
 | `golden_cases_rules.json` | parity tests and `/api/meta` counts |

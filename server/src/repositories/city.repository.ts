@@ -2,6 +2,8 @@ import {
   regionLabel,
   type City,
   type CityListResponse,
+  type CityPoint,
+  type CityPointsResponse,
   type CitySort,
   type CitySummary,
 } from "@travelmind/shared";
@@ -101,6 +103,20 @@ export function getCity(id: string): City {
   const city = getArtifacts().cityById.get(id);
   if (!city) throw new NotFoundError(`City "${id}" was not found`);
   return city;
+}
+
+export function listCityPoints(): CityPointsResponse {
+  const points: CityPoint[] = getArtifacts().cities.map((city) => ({
+    id: city.id,
+    city: city.city,
+    country: city.country,
+    region: city.region,
+    latitude: city.latitude,
+    longitude: city.longitude,
+    tempYear: city.tempYear,
+    bands: city.climate.bands,
+  }));
+  return { total: points.length, points };
 }
 
 export function allCities(): City[] {

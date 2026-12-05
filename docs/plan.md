@@ -88,6 +88,7 @@ Express (TypeScript)
 - `POST /api/recommend` → `{interests, budget?, month?, temp?, climate?, n?}`; ranked cities with
   components, fired rules and warnings.
 - `GET /api/cities?region&budget&search&band&bandValue&page&pageSize&sort&order`
+- `GET /api/cities/points` → all city coordinates and bands for the landing atlas
 - `GET /api/cities/:id`, `GET /api/cities/:id/climate`
 - `GET /api/climate/bands`, `/rules`, `/finder`
 - `GET /api/model/rules`, `/rules-metrics`, `/climate-metrics`
@@ -96,7 +97,7 @@ All list endpoints return pagination metadata. Errors are `{error: {code, messag
 
 ## Pages
 
-1. `/` — editorial landing, live dataset stats and calls to action.
+1. `/` — editorial landing with the 560-city atlas coloured by a-priori mean band, live model stats and calls to action.
 2. `/recommend` — nine sliders, presets, budget, month, weather, climate-band filters, debounced live
    results, radar, score breakdown, fired rules and a Leaflet map.
 3. `/climate` — fixed bands with counts, rules explorer, lift heatmap, city profile, finder and
@@ -122,7 +123,7 @@ All list endpoints return pagination metadata. Errors are `{error: {code, messag
 | `npm run export:all` | 560 cities, 11,514 Model 1 rules, 12 Model 2 rules, 49 golden cases |
 | `npm run check:artifacts` | climate export matches a fresh recomputation; 49 golden cases replay |
 | `npm run test:rules` | Python unit, equivalence, Fisher/BH and stability tests pass |
-| `npm test` | 29/29 server tests, including 49-case Python parity |
+| `npm test` | 30/30 server tests, including 49-case Python parity |
 | `npm run typecheck` | client + server clean, strict mode |
 | `npm run lint` | 0 errors, 0 warnings |
 | `npm run build` | client bundle + server ESM build succeed |
