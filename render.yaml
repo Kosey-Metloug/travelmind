@@ -1,0 +1,29 @@
+# Render Blueprint — free web service running the project Dockerfile.
+#
+# 1. Push this file to the repository.
+# 2. In Render: New → Blueprint, select the repository, apply the plan.
+# 3. Wait for the first build; the health check is /api/health.
+#
+# The free plan sleeps after inactivity, so the first request after a pause can
+# take a few seconds. No database, secret or paid resource is required.
+services:
+  - type: web
+    name: travelmind
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: ARTIFACTS_DIR
+        value: /app/data/processed
+      - key: CLIENT_DIST
+        value: /app/client/dist
+      - key: LOG_LEVEL
+        value: info
