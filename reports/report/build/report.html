@@ -1,0 +1,1366 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>TravelMind — Rapport de mini-projet Machine Learning</title>
+<meta name="author" content="RAHALI Zoheir Abdelwadoud, ABUBAKR Jafar, METLOUG Kosey, MEKHALFA Ilyes" />
+<style>
+  @page {
+    size: A4;
+    margin: 19mm 17mm 21mm 17mm;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "Liberation Serif", "DejaVu Serif", serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #1b2522;
+    background: #ffffff;
+    text-rendering: optimizeLegibility;
+  }
+  p { margin: 0 0 7pt; text-align: justify; hyphens: auto; }
+  p.lead { font-size: 11.4pt; color: #2c3a36; }
+  strong { color: #123f39; }
+  em { font-style: italic; }
+  a { color: #14524a; text-decoration: none; }
+  code, .mono {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 8.6pt;
+    background: #f1f4f2;
+    padding: 0.4pt 2.6pt;
+    border-radius: 2pt;
+    color: #173f39;
+  }
+  pre {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 8.2pt;
+    line-height: 1.45;
+    background: #f5f7f6;
+    border: 0.6pt solid #dbe3df;
+    border-radius: 4pt;
+    padding: 8pt 10pt;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin: 4pt 0 10pt;
+  }
+  h1, h2, h3, h4 {
+    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+    color: #123f39;
+    break-after: avoid;
+  }
+  h1.section {
+    font-size: 17pt;
+    margin: 0 0 10pt;
+    padding-bottom: 5pt;
+    border-bottom: 1.4pt solid #b8791f;
+    letter-spacing: -0.2pt;
+  }
+  h1.section .num {
+    color: #b8791f;
+    margin-right: 7pt;
+  }
+  h2 { font-size: 12.4pt; margin: 16pt 0 5pt; }
+  h3 { font-size: 10.8pt; margin: 12pt 0 4pt; }
+  h4 { font-size: 10pt; margin: 9pt 0 3pt; }
+  .page-break { break-before: page; }
+  .section { break-before: page; }
+  .avoid { break-inside: avoid; }
+
+  /* ---------- cover ---------- */
+  .cover {
+    height: 252mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #f8f5ec 0%, #fdfcf8 58%, #ffffff 100%);
+    border-top: 7pt solid #14524a;
+    padding: 14mm 13mm 8mm;
+    margin: -6mm -3mm 0;
+  }
+  .cover-top { display: flex; justify-content: space-between; gap: 12mm; align-items: flex-start; }
+  .cover-school { font-family: "Liberation Sans", sans-serif; }
+  .cover-school .name { font-size: 11.6pt; font-weight: 700; color: #123f39; letter-spacing: 0.2pt; }
+  .cover-school .place { font-size: 9pt; color: #5c6b66; margin-top: 1pt; }
+  .cover-module { text-align: right; font-family: "Liberation Sans", sans-serif; }
+  .cover-module .label { font-size: 8pt; letter-spacing: 1.6pt; text-transform: uppercase; color: #8a6a2f; }
+  .cover-module .value { font-size: 10.5pt; font-weight: 700; color: #123f39; }
+  .cover-main { margin-top: 4mm; }
+  .kicker {
+    display: inline-block;
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 8.6pt;
+    letter-spacing: 2.2pt;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: #14524a;
+    padding: 3pt 9pt;
+    border-radius: 2pt;
+  }
+  .cover-title {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 40pt;
+    line-height: 1.02;
+    color: #0f3d37;
+    margin: 10pt 0 2pt;
+    letter-spacing: -1.2pt;
+    font-weight: 800;
+  }
+  .cover-sub {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 17pt;
+    line-height: 1.24;
+    color: #2d4f48;
+    font-weight: 400;
+    max-width: 155mm;
+  }
+  .cover-rule { width: 46mm; height: 2.4pt; background: #b8791f; margin: 10pt 0 11pt; }
+  .cover-abstract {
+    font-size: 10.4pt;
+    line-height: 1.52;
+    color: #33433f;
+    max-width: 158mm;
+    text-align: justify;
+  }
+  .cover-tags { margin-top: 9pt; font-family: "Liberation Sans", sans-serif; font-size: 8.6pt; color: #14524a; }
+  .cover-tags span { border: 0.7pt solid #b9cdc6; border-radius: 10pt; padding: 2pt 7pt; margin-right: 4pt; display: inline-block; }
+  .cover-bottom { display: flex; justify-content: space-between; gap: 10mm; align-items: flex-end; }
+  .team { font-family: "Liberation Sans", sans-serif; }
+  .team .head { font-size: 7.8pt; letter-spacing: 1.4pt; text-transform: uppercase; color: #8a6a2f; margin-bottom: 4pt; }
+  .team .members { font-size: 10.2pt; line-height: 1.55; color: #1c2a26; }
+  .team .members b { font-weight: 700; }
+  .cover-meta { text-align: right; font-family: "Liberation Sans", sans-serif; font-size: 8.8pt; color: #5c6b66; line-height: 1.5; }
+  .cover-meta .year { font-size: 10.4pt; font-weight: 700; color: #123f39; }
+
+  /* ---------- toc ---------- */
+  .toc-title {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 20pt;
+    font-weight: 700;
+    color: #123f39;
+    margin: 0 0 2pt;
+  }
+  .toc-sub { color: #6a7873; font-size: 9.2pt; margin-bottom: 14pt; }
+  .toc { font-family: "Liberation Sans", sans-serif; }
+  .toc-row { display: flex; align-items: baseline; margin: 0 0 4.1pt; font-size: 9.9pt; }
+  .toc-row.sub { margin-left: 8mm; font-size: 9.1pt; color: #465651; margin-bottom: 2.5pt; }
+  .toc-row .t { white-space: nowrap; }
+  .toc-row .dots { flex: 1; border-bottom: 0.8pt dotted #aab6b1; margin: 0 5pt 2.4pt; }
+  .toc-row .p { font-variant-numeric: tabular-nums; color: #123f39; font-weight: 700; min-width: 7mm; text-align: right; }
+  .toc-row.sub .p { font-weight: 400; color: #5c6b66; }
+  .toc-note { margin-top: 11pt; padding: 7pt 9pt; background: #f6f8f6; border-left: 3pt solid #9db8b0; font-size: 8.2pt; color: #4b5a55; line-height: 1.42; }
+
+  /* ---------- components ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 8pt 0 12pt; }
+  .kpi { border: 0.7pt solid #d8e0dc; border-radius: 4pt; padding: 7pt 8pt 6pt; background: #fbfcfa; }
+  .kpi .v { font-family: "Liberation Sans", sans-serif; font-size: 18pt; font-weight: 700; color: #14524a; line-height: 1.05; }
+  .kpi .l { font-family: "Liberation Sans", sans-serif; font-size: 7.6pt; letter-spacing: 0.7pt; text-transform: uppercase; color: #6a7873; margin-top: 2pt; }
+  .callout {
+    background: #f8f5ea;
+    border-left: 3pt solid #b8791f;
+    border-radius: 0 3pt 3pt 0;
+    padding: 8pt 11pt;
+    margin: 8pt 0 11pt;
+    break-inside: avoid;
+  }
+  .callout .tag {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 7.6pt;
+    letter-spacing: 1.4pt;
+    text-transform: uppercase;
+    color: #8a6a2f;
+    display: block;
+    margin-bottom: 2pt;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .note { font-size: 8.7pt; color: #5c6a65; line-height: 1.45; }
+  .formula {
+    font-family: "DejaVu Serif", serif;
+    font-size: 10.6pt;
+    text-align: center;
+    margin: 8pt 0 9pt;
+    padding: 7pt 8pt;
+    background: #f7faf8;
+    border: 0.6pt solid #dde6e2;
+    border-radius: 3pt;
+    break-inside: avoid;
+  }
+  .formula .where { display: block; font-family: "Liberation Sans", sans-serif; font-size: 8.2pt; color: #5c6a65; margin-top: 4pt; }
+  ul, ol { margin: 2pt 0 8pt 5mm; padding: 0; }
+  li { margin-bottom: 3pt; text-align: justify; }
+  .tight li { margin-bottom: 1.6pt; }
+
+  /* ---------- figures ---------- */
+  figure { margin: 9pt 0 12pt; break-inside: avoid; text-align: center; }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 0.6pt solid #d8d2c4;
+    border-radius: 3pt;
+    background: #fff;
+  }
+  figure.narrow img { width: 88%; margin: 0 auto; }
+  figure.mid img { width: 94%; margin: 0 auto; }
+  figcaption {
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 8.2pt;
+    color: #5f6d68;
+    line-height: 1.42;
+    margin-top: 4pt;
+    text-align: center;
+  }
+  figcaption b { color: #123f39; }
+  .fig-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .fig-pair figure { margin: 0; }
+
+  /* ---------- tables ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 8.4pt;
+    line-height: 1.3;
+    margin: 5pt 0 5pt;
+    break-inside: avoid;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 8.4pt;
+    color: #5f6d68;
+    padding-bottom: 3pt;
+  }
+  caption b { color: #123f39; }
+  th, td { border: 0.55pt solid #d5ded9; padding: 3.2pt 4pt; vertical-align: top; }
+  th {
+    background: #edf3f0;
+    color: #123f39;
+    font-weight: 700;
+    text-align: left;
+    font-size: 7.9pt;
+    letter-spacing: 0.15pt;
+  }
+  tbody tr:nth-child(even) td { background: #fafcfb; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.c, th.c { text-align: center; }
+  tr.selected td { background: #fdf3e3 !important; font-weight: 700; }
+  .table-note { font-size: 8pt; color: #6a7873; margin: 2pt 0 10pt; }
+  .small { font-size: 8.6pt; }
+  .tiny { font-size: 7.6pt; }
+  table.tiny { break-inside: auto; }
+  table.tiny tr { break-inside: avoid; }
+  table.tiny thead { display: table-header-group; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .box {
+    border: 0.7pt solid #d8e0dc;
+    border-radius: 4pt;
+    padding: 8pt 10pt;
+    background: #fbfcfa;
+    break-inside: avoid;
+  }
+  .box h4 { margin-top: 0; }
+  .box p:last-child { margin-bottom: 0; }
+  .steps { counter-reset: step; margin: 4pt 0 8pt; }
+  .step { display: flex; gap: 7pt; margin-bottom: 6pt; break-inside: avoid; }
+  .step .n {
+    flex: 0 0 17pt;
+    height: 17pt;
+    border-radius: 50%;
+    background: #14524a;
+    color: #fff;
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 8.4pt;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1pt;
+  }
+  .step p { margin: 0; font-size: 9.6pt; }
+  .refs { font-size: 9.2pt; }
+  .refs li { margin-bottom: 5pt; text-align: left; }
+  .cover + .toc-page { break-before: page; }
+  .keep { break-inside: avoid; }
+  .center { text-align: center; }
+  .muted { color: #5f6d68; }
+  .accent { color: #b8791f; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<section class="cover">
+  <div class="cover-top">
+    <div class="cover-school">
+      <div class="name">École Supérieure en Informatique 08-Mai-1945</div>
+      <div class="place">Sidi Bel Abbès · Algérie</div>
+    </div>
+    <div class="cover-module">
+      <div class="label">Module</div>
+      <div class="value">Machine Learning</div>
+    </div>
+  </div>
+
+  <div class="cover-main">
+    <span class="kicker">Mini-projet · 2026–2027</span>
+    <div class="cover-title">TravelMind</div>
+    <div class="cover-sub">Recommandation de destinations de voyage par règles d’association</div>
+    <div class="cover-rule"></div>
+    <p class="cover-abstract">
+      Ce rapport présente deux modèles à règles d’association entraînés sur 560 villes.
+      Le premier transforme chaque ville en une transaction de traits forts et compare
+      54 configurations d’Apriori et de FP-Growth pour classer les villes selon un profil
+      de voyageur. Le second décrit chaque climat par quatre familles de bandes fixées
+      a priori, puis conserve les associations bande → intérêt validées par un test exact
+      de Fisher et une correction de Benjamini–Hochberg. Les deux modèles alimentent une
+      application web complète, testée et reproductible, qui affiche les règles, leurs
+      supports, leurs confiances et leurs lifts.
+    </p>
+    <div class="cover-tags">
+      <span>Apriori</span><span>FP-Growth</span><span>Test exact de Fisher</span><span>Benjamini–Hochberg</span><span>React · Express</span>
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="team">
+      <div class="head">Groupe de quatre étudiants</div>
+      <div class="members">
+        <b>RAHALI</b> Zoheir Abdelwadoud<br />
+        <b>ABUBAKR</b> Jafar<br />
+        <b>METLOUG</b> Kosey<br />
+        <b>MEKHALFA</b> Ilyes
+      </div>
+    </div>
+    <div class="cover-meta">
+      <div class="year">Année universitaire 2026–2027</div>
+      Décembre 2026<br />
+      Dépôt Moodle · un membre du groupe
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOC ================= -->
+<section class="toc-page">
+  <div class="toc-title">Table des matières</div>
+  <div class="toc-sub">TravelMind — rapport de mini-projet Machine Learning</div>
+
+  <div class="toc">
+    <div class="toc-row"><span class="t">Résumé</span><span class="dots"></span><span class="p">{{PAGE:resume}}</span></div>
+    <div class="toc-row"><span class="t">1. Introduction</span><span class="dots"></span><span class="p">{{PAGE:sec1}}</span></div>
+    <div class="toc-row"><span class="t">2. Jeu de données</span><span class="dots"></span><span class="p">{{PAGE:sec2}}</span></div>
+    <div class="toc-row sub"><span class="t">2.1 Source, licence et raison du choix</span><span class="dots"></span><span class="p">{{PAGE:sec21}}</span></div>
+    <div class="toc-row sub"><span class="t">2.2 Description et qualité</span><span class="dots"></span><span class="p">{{PAGE:sec22}}</span></div>
+    <div class="toc-row"><span class="t">3. Prétraitement</span><span class="dots"></span><span class="p">{{PAGE:sec3}}</span></div>
+    <div class="toc-row sub"><span class="t">3.1 Transactions du modèle 1</span><span class="dots"></span><span class="p">{{PAGE:sec31}}</span></div>
+    <div class="toc-row sub"><span class="t">3.2 Bandes climatiques du modèle 2</span><span class="dots"></span><span class="p">{{PAGE:sec32}}</span></div>
+    <div class="toc-row sub"><span class="t">3.3 Avant et après prétraitement</span><span class="dots"></span><span class="p">{{PAGE:sec33}}</span></div>
+    <div class="toc-row"><span class="t">4. Fondements théoriques</span><span class="dots"></span><span class="p">{{PAGE:sec4}}</span></div>
+    <div class="toc-row sub"><span class="t">4.1 Mesures des règles d’association</span><span class="dots"></span><span class="p">{{PAGE:sec41}}</span></div>
+    <div class="toc-row sub"><span class="t">4.2 Apriori et FP-Growth</span><span class="dots"></span><span class="p">{{PAGE:sec42}}</span></div>
+    <div class="toc-row sub"><span class="t">4.3 Test exact de Fisher et correction BH</span><span class="dots"></span><span class="p">{{PAGE:sec43}}</span></div>
+    <div class="toc-row sub"><span class="t">4.4 Stabilité par bootstrap</span><span class="dots"></span><span class="p">{{PAGE:sec44}}</span></div>
+    <div class="toc-row"><span class="t">5. Modèle 1 — protocole et résultats</span><span class="dots"></span><span class="p">{{PAGE:sec5}}</span></div>
+    <div class="toc-row sub"><span class="t">5.1 Protocole d’évaluation</span><span class="dots"></span><span class="p">{{PAGE:sec51}}</span></div>
+    <div class="toc-row sub"><span class="t">5.2 Les 54 configurations</span><span class="dots"></span><span class="p">{{PAGE:sec52}}</span></div>
+    <div class="toc-row sub"><span class="t">5.3 Configuration retenue</span><span class="dots"></span><span class="p">{{PAGE:sec53}}</span></div>
+    <div class="toc-row sub"><span class="t">5.4 Apriori contre FP-Growth</span><span class="dots"></span><span class="p">{{PAGE:sec54}}</span></div>
+    <div class="toc-row"><span class="t">6. Modèle 2 — bandes et règles significatives</span><span class="dots"></span><span class="p">{{PAGE:sec6}}</span></div>
+    <div class="toc-row sub"><span class="t">6.1 Bandes fixes et grille de sélection</span><span class="dots"></span><span class="p">{{PAGE:sec61}}</span></div>
+    <div class="toc-row sub"><span class="t">6.2 Tests statistiques et règles conservées</span><span class="dots"></span><span class="p">{{PAGE:sec62}}</span></div>
+    <div class="toc-row sub"><span class="t">6.3 Stabilité et interprétation</span><span class="dots"></span><span class="p">{{PAGE:sec63}}</span></div>
+    <div class="toc-row"><span class="t">7. Application et déploiement</span><span class="dots"></span><span class="p">{{PAGE:sec7}}</span></div>
+    <div class="toc-row sub"><span class="t">7.1 Architecture</span><span class="dots"></span><span class="p">{{PAGE:sec71}}</span></div>
+    <div class="toc-row sub"><span class="t">7.2 Pages et captures</span><span class="dots"></span><span class="p">{{PAGE:sec72}}</span></div>
+    <div class="toc-row sub"><span class="t">7.3 API et déploiement</span><span class="dots"></span><span class="p">{{PAGE:sec73}}</span></div>
+    <div class="toc-row"><span class="t">8. Évaluation, tests et reproductibilité</span><span class="dots"></span><span class="p">{{PAGE:sec8}}</span></div>
+    <div class="toc-row"><span class="t">9. Limites et perspectives</span><span class="dots"></span><span class="p">{{PAGE:sec9}}</span></div>
+    <div class="toc-row"><span class="t">10. Conclusion</span><span class="dots"></span><span class="p">{{PAGE:sec10}}</span></div>
+    <div class="toc-row"><span class="t">Références</span><span class="dots"></span><span class="p">{{PAGE:refs}}</span></div>
+    <div class="toc-row"><span class="t">Annexe A — Les 54 configurations</span><span class="dots"></span><span class="p">{{PAGE:annexeA}}</span></div>
+    <div class="toc-row"><span class="t">Annexe B — Reproduction et environnement</span><span class="dots"></span><span class="p">{{PAGE:annexeB}}</span></div>
+    <div class="toc-row"><span class="t">Annexe C — Répartition du travail</span><span class="dots"></span><span class="p">{{PAGE:annexeC}}</span></div>
+  </div>
+
+  <div class="toc-note">
+    <b>Conventions de lecture.</b> Les pourcentages sont arrondis à une décimale, les q-values
+    à quatre chiffres significatifs. « Holdout » désigne les 20 % de villes mises de côté
+    avant l’entraînement. Les chiffres du modèle 1 proviennent de
+    <code>data/processed/association_rules_model.json</code>, ceux du modèle 2 de
+    <code>data/processed/climate_model.json</code>. Toutes les valeurs ont été régénérées
+    par les scripts du dépôt.
+  </div>
+</section>
+
+<!-- ================= RESUME ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">·</span>Résumé</h1>
+  <p class="lead">
+    <strong>TravelMind</strong> est une application web qui recommande des villes de voyage à partir
+    d’un profil de préférences, et qui explique chaque recommandation par des règles d’association
+    lisibles. Le projet n’utilise ni réseau de neurones ni regroupement statistique appris :
+    toutes les décisions reposent sur des règles explicitement énumérées et sur des statistiques
+    descriptives.
+  </p>
+  <p>
+    Le <strong>modèle 1</strong> traite chaque ville comme une transaction. Les neuf notes
+    d’intérêt (culture, aventure, nature, plages, vie nocturne, cuisine, bien-être, urbain,
+    isolement) sont discrétisées par un seuil fixe, et le niveau de budget devient un item
+    catégoriel. Apriori et FP-Growth explorent 54 configurations issues du produit
+    {2 algorithmes} × {3 supports} × {3 confiances} × {3 seuils de note}. La configuration
+    retenue — Apriori, support 8 %, confiance 75 %, seuil 3 — atteint sur le holdout une
+    précision de 72,9 %, un rappel de 81,2 %, un F1 de 76,9 % et une couverture de 100 %.
+    Le modèle complet contient 11 514 règles pour 1 250 itemsets fréquents.
+  </p>
+  <p>
+    Le <strong>modèle 2</strong> décrit le climat par quatre familles de bandes fixées a priori
+    (moyenne annuelle, amplitude annuelle, nombre de mois chauds, nombre de mois froids).
+    Treize étiquettes de bandes sont croisées avec douze conséquents (neuf intérêts et trois
+    budgets), soit 156 paires testées par un test exact de Fisher unilatéral. Après correction
+    de Benjamini–Hochberg au seuil 0,05, douze règles sont conservées, avec une stabilité
+    bootstrap moyenne de 0,938 sur dix rééchantillonnages. Le lift des règles retenues varie
+    de 1,12 à 1,34 : les associations sont réelles et significatives, mais modérées.
+  </p>
+  <p>
+    Les deux modèles sont exposés par une API Express et une interface React qui montrent,
+    pour chaque ville, les règles déclenchées et leurs mesures. Le dépôt contient les données,
+    les scripts d’entraînement, les artefacts, 49 cas de parité Python ↔ TypeScript, 30 tests
+    serveur, 9 tests Python, une image Docker et un blueprint de déploiement Render.
+  </p>
+  <div class="callout">
+    <span class="tag">Mots-clés</span>
+    <p>Règles d’association · Apriori · FP-Growth · test exact de Fisher · Benjamini–Hochberg ·
+    recommandation de voyages · reproductibilité.</p>
+  </div>
+
+  <h2>Abstract</h2>
+  <p class="small">
+    TravelMind is a web application that recommends travel cities from a user profile and
+    explains every suggestion with explicit association rules. Each city is a transaction of
+    strong interest traits plus one budget item. A grid of 54 Apriori and FP-Growth
+    configurations is compared on a held-out split; the selected configuration reaches
+    F1 = 0.769 with full coverage. A second model labels each city with four families of
+    fixed a-priori climate bands and keeps twelve band → interest rules after one-sided
+    Fisher exact tests and Benjamini–Hochberg correction (q ≤ 0.05), with a bootstrap
+    Jaccard stability of 0.938. Both models feed a tested, reproducible React/Express
+    application.
+  </p>
+
+  <h2>Le projet en chiffres</h2>
+  <div class="three-col">
+    <div class="kpi"><div class="v">560</div><div class="l">villes · 167 pays</div></div>
+    <div class="kpi"><div class="v">54</div><div class="l">configurations comparées</div></div>
+    <div class="kpi"><div class="v">11 514</div><div class="l">règles (modèle 1)</div></div>
+    <div class="kpi"><div class="v">12</div><div class="l">règles climat validées</div></div>
+    <div class="kpi"><div class="v">49</div><div class="l">cas de parité</div></div>
+    <div class="kpi"><div class="v">30</div><div class="l">tests serveur</div></div>
+  </div>
+</section>
+
+<!-- ================= 1 INTRO ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">1</span>Introduction</h1>
+
+  <p>
+    Choisir une destination est un problème de décision multi-critères : un voyageur arbitre
+    entre ses centres d’intérêt, son budget, la saison et le climat. Les systèmes de
+    recommandation classiques apprennent souvent une représentation latente difficile à
+    expliquer. Or, dans un cadre pédagogique et pour un utilisateur final, la question
+    « pourquoi cette ville ? » est aussi importante que le classement lui-même.
+  </p>
+  <p>
+    Ce projet répond à deux besoins complémentaires. Le premier est <strong>prescriptif</strong> :
+    classer les villes pour un profil donné. Le second est <strong>descriptif</strong> :
+    identifier quelles combinaisons de traits coexistent, et quelles bandes climatiques sont
+    associées à quels intérêts. Les règles d’association offrent précisément ce double langage :
+    elles se lisent comme des phrases (« les villes à forte vie nocturne sont aussi urbaines »)
+    et se mesurent avec des indicateurs standards (support, confiance, lift).
+  </p>
+
+  <h2>Problématique</h2>
+  <p>
+    Étant donné un ensemble de 560 villes décrites par neuf notes d’intérêt, un niveau de budget
+    et douze températures mensuelles, peut-on construire un recommandeur entièrement fondé sur
+    des règles d’association, comparable à plusieurs algorithmes et hyperparamètres, et
+    suffisamment fiable pour être déployé ? Peut-on, en parallèle, valider statistiquement les
+    associations entre climat et intérêts sans recourir à une partition apprise ?
+  </p>
+
+  <h2>Contributions</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><p><strong>Documentation du jeu de données</strong> : source Kaggle, licence MIT, 560 villes, 167 pays, contrôle de qualité complet.</p></div>
+    <div class="step"><div class="n">2</div><p><strong>Deux modèles à règles</strong> : un recommandeur par transactions (modèle 1) et un modèle climat–intérêts (modèle 2).</p></div>
+    <div class="step"><div class="n">3</div><p><strong>Étude comparative</strong> : 54 configurations Apriori/FP-Growth pour le modèle 1, 36 configurations pour le modèle 2.</p></div>
+    <div class="step"><div class="n">4</div><p><strong>Validation statistique</strong> : holdout 80/20, test exact de Fisher, correction du taux de fausses découvertes, stabilité bootstrap.</p></div>
+    <div class="step"><div class="n">5</div><p><strong>Application complète</strong> : API, interface, explication des règles, tests de parité, Docker et déploiement.</p></div>
+  </div>
+
+  <h2>Périmètre et non-objectifs</h2>
+  <p>
+    Le projet se limite volontairement aux règles d’association et aux statistiques exactes.
+    Aucun modèle supervisé de type forêt aléatoire ou gradient boosting n’est utilisé pour la
+    prédiction, et aucun regroupement de villes appris n’intervient dans les décisions. Les
+    bandes climatiques sont fixées avant l’entraînement, à partir de seuils météorologiques
+    interprétables. Cette contrainte facilite l’audit : chaque score peut être décomposé et
+    chaque règle peut être affichée.
+  </p>
+  <p>
+    L’objectif n’est pas de produire un moteur de réservation ni un système de classement
+    absolu des villes. Les scores sont relatifs à une requête et aux poids choisis ; ils ne
+    mesurent pas la qualité objective d’une destination.
+  </p>
+</section>
+
+<!-- ================= 2 DATASET ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">2</span>Jeu de données</h1>
+
+  <h2 id="sec21">2.1 Source, licence et raison du choix</h2>
+  <p>
+    Le projet utilise le jeu de données public <em>Worldwide Travel Cities (Ratings and Climate)</em>,
+    publié sur Kaggle par l’utilisateur <strong>Furkan</strong> (identifiant <code>furkanima</code>).
+    Il contient 560 villes, leurs coordonnées, une description courte, neuf notes d’intérêt,
+    un niveau de budget, des durées de séjour conseillées et les températures mensuelles
+    moyennes, maximales et minimales.
+  </p>
+
+  <table>
+    <caption><b>Tableau 1.</b> Métadonnées de la source.</caption>
+    <tbody>
+      <tr><th style="width:30%">Titre</th><td>Worldwide Travel Cities (Ratings and Climate)</td></tr>
+      <tr><th>Auteur</th><td>Furkan (<code>furkanima</code>), Kaggle</td></tr>
+      <tr><th>URL</th><td><span class="mono" style="font-size:7.6pt"><a href="https://www.kaggle.com/datasets/furkanima/worldwide-travel-cities-ratings-and-climate">https://www.kaggle.com/datasets/furkanima/worldwide-travel-cities-ratings-and-climate</a></span></td></tr>
+      <tr><th>Licence</th><td><strong>MIT</strong> (champ <code>licenseName</code> de l’API Kaggle), usage académique et redistribution autorisés</td></tr>
+      <tr><th>Version consultée</th><td>Version 1 · fichier <code>Worldwide_Travel_Cities.csv</code> · 478 871 octets</td></tr>
+      <tr><th>Date de consultation</th><td>8 décembre 2026</td></tr>
+      <tr><th>Téléchargements</th><td>3 237 au moment de la consultation</td></tr>
+      <tr><th>Fichier local</th><td><code>data/raw/Worldwide_Travel_Cities.csv</code> (jamais modifié)</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Pourquoi ce jeu de données ?</strong></p>
+  <ul class="tight">
+    <li>Il réunit dans une seule table les trois familles de variables nécessaires : intérêts, budget et climat.</li>
+    <li>Les 560 villes couvrent sept régions et 167 pays, ce qui limite le biais purement européen.</li>
+    <li>Les notes sont déjà sur une échelle ordinale 1–5, adaptée à une discrétisation par seuil.</li>
+    <li>Les douze températures mensuelles permettent de construire des bandes climatiques interprétables.</li>
+    <li>La licence MIT autorise l’usage pédagogique, la modification et la publication du projet.</li>
+  </ul>
+
+  <h2 id="sec22">2.2 Description et qualité des données</h2>
+  <p>
+    Le fichier contient <strong>560 lignes</strong> et <strong>19 colonnes</strong> : identifiant,
+    ville, pays, région, description, latitude, longitude, températures mensuelles (JSON),
+    durées conseillées, budget et neuf notes. Les températures sont stockées pour chaque mois
+    sous la forme <code>{"avg": …, "max": …, "min": …}</code>.
+  </p>
+
+  <figure class="mid">
+    <img src="../../figures/report/dataset_regions.png" alt="Répartition des 560 villes par région" />
+    <figcaption><b>Figure 1.</b> Répartition des villes par région. L’Europe domine (31,6 %), suivie de l’Amérique du Nord et de l’Asie ; le Moyen-Orient ne compte que 11 villes.</figcaption>
+  </figure>
+
+  <p>
+    Avant tout entraînement, un contrôle systématique a été exécuté avec pandas. Aucune ligne
+    n’a été supprimée et aucune valeur n’a été imputée : le fichier est complet.
+  </p>
+
+  <table>
+    <caption><b>Tableau 2.</b> Contrôle de qualité du fichier brut.</caption>
+    <thead>
+      <tr><th>Contrôle</th><th>Résultat</th><th>Conséquence</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Nombre de lignes / colonnes</td><td class="num">560 / 19</td><td>Aucune troncature</td></tr>
+      <tr><td>Valeurs manquantes</td><td class="num">0</td><td>Aucune imputation</td></tr>
+      <tr><td>Lignes dupliquées</td><td class="num">0</td><td>Aucune déduplication</td></tr>
+      <tr><td>Identifiants dupliqués</td><td class="num">0</td><td>Clé stable par ville</td></tr>
+      <tr><td>Notes hors de l’intervalle 1–5</td><td class="num">0</td><td>Discrétisation directe</td></tr>
+      <tr><td>Températures mensuelles incomplètes</td><td class="num">0</td><td>Bandes calculables pour les 560 villes</td></tr>
+      <tr><td>Niveaux de budget</td><td class="num">3</td><td>Budget 145 · Mid-range 339 · Luxury 76</td></tr>
+      <tr><td>Pays représentés</td><td class="num">167</td><td>Couverture mondiale</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">
+    Les notes sont des évaluations subjectives agrégées par l’auteur du jeu de données ; elles
+    ne constituent pas une vérité terrain. Cette limite est discutée en section 9.
+  </p>
+</section>
+
+<!-- ================= 3 PREPROCESSING ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">3</span>Prétraitement</h1>
+
+  <p>
+    Les règles d’association ne travaillent pas sur des variables continues : elles attendent
+    des transactions composées d’items binaires. Le prétraitement consiste donc principalement
+    à <strong>choisir une représentation discrète</strong>, et non à normaliser des distances.
+    Deux représentations distinctes sont construites, une par modèle.
+  </p>
+
+  <h2 id="sec31">3.1 Transactions du modèle 1</h2>
+  <p>
+    Chaque ville devient une transaction. Pour chaque intérêt, un item <code>…_high</code> est
+    créé si la note atteint un seuil <em>t</em>. Le budget produit exactement un item parmi
+    <code>budget_budget</code>, <code>budget_mid_range</code> et <code>budget_luxury</code>.
+    Le budget est traité comme une modalité catégorielle, jamais comme une valeur ordinale :
+    rien ne justifie qu’un budget « luxe » soit deux fois supérieur à un budget « moyen ».
+  </p>
+  <div class="formula">
+    item<sub>r</sub>(ville) = 1 ⇔ note<sub>r</sub>(ville) ≥ t
+    <span class="where">avec t ∈ {3, 4, 5} ; le seuil retenu est 3, mais les trois valeurs sont comparées.</span>
+  </div>
+  <p>
+    Le seuil 3 produit des paniers de 3 à 10 items (moyenne 8,04). Le seuil 4 réduit fortement
+    le nombre d’items par ville, et le seuil 5 le réduit encore : c’est précisément l’un des
+    axes de l’étude comparative. Le vocabulaire complet contient 12 items : 9 traits et
+    3 budgets.
+  </p>
+
+  <h2 id="sec32">3.2 Bandes climatiques du modèle 2</h2>
+  <p>
+    Les douze températures moyennes mensuelles sont résumées par quatre variables :
+    la moyenne annuelle, l’amplitude (maximum mensuel moins minimum mensuel), le nombre de
+    mois dont la moyenne atteint 25 °C, et le nombre de mois dont la moyenne est inférieure
+    ou égale à 10 °C. Chaque variable est découpée en bandes <strong>fixées a priori</strong>,
+    avant toute exploration statistique.
+  </p>
+
+  {{TABLE_BANDS}}
+
+  <p>
+    Les seuils (10 °C, 13 °C, 22 °C, 24 °C, 25 °C) sont des repères météorologiques ronds,
+    documentés et indépendants des données. Ils n’ont pas été optimisés pour maximiser une
+    métrique : c’est une condition de validité de l’interprétation. Les 13 étiquettes
+    obtenues sont ensuite croisées avec 12 conséquents (9 intérêts notés ≥ 4 et 3 budgets),
+    soit 156 paires.
+  </p>
+
+  <h2 id="sec33">3.3 Avant et après prétraitement</h2>
+  <p>
+    La figure 2 montre la transformation. À gauche, les 5 040 notes brutes (560 × 9) et les
+    560 budgets sont représentés dans leur échelle d’origine. À droite, chaque ville est
+    devenue un panier d’items binaires : la distribution des tailles de panier et la fréquence
+    des items révèlent immédiatement les traits les plus répandus (cuisine, culture, nature)
+    et les plus rares (plages).
+  </p>
+
+  <figure>
+    <img src="../../figures/rules/data_before_preprocessing.png" alt="Distribution des notes et budgets avant prétraitement" />
+    <img src="../../figures/rules/data_after_preprocessing.png" alt="Transactions et fréquence des items après prétraitement" style="margin-top:4mm" />
+    <figcaption><b>Figure 2.</b> Avant (haut) et après (bas) prétraitement pour le modèle 1. Les notes brutes 1–5 deviennent des items binaires au seuil 3 ; les 560 budgets deviennent trois items catégoriels. Les paniers contiennent de 3 à 10 items (moyenne 8,04).</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="tag">Point méthodologique</span>
+    <p>
+      Le découpage entraînement/holdout est effectué <em>avant</em> la fouille des règles :
+      les 448 villes d’entraînement ne voient jamais les 112 villes de test. Les bandes
+      climatiques du modèle 2, elles, sont fixées avant tout calcul et ne dépendent d’aucun
+      échantillon. Aucune fuite de données n’est donc possible par les seuils.
+    </p>
+  </div>
+</section>
+
+<!-- ================= 4 THEORY ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">4</span>Fondements théoriques</h1>
+
+  <h2 id="sec41">4.1 Mesures des règles d’association</h2>
+  <p>
+    Soit <em>D</em> une base de <em>n</em> transactions et <em>X</em>, <em>Y</em> deux
+    ensembles d’items disjoints. Une règle <em>X → Y</em> signifie : « les transactions qui
+    contiennent <em>X</em> contiennent aussi <em>Y</em> ». Trois mesures la caractérisent.
+  </p>
+  <div class="formula">
+    support(X → Y) = |X ∪ Y| / n<br />
+    confiance(X → Y) = support(X → Y) / support(X)<br />
+    lift(X → Y) = confiance(X → Y) / support(Y)
+    <span class="where">|X ∪ Y| est le nombre de transactions contenant à la fois X et Y.</span>
+  </div>
+  <ul>
+    <li><strong>Support</strong> : fréquence de la règle dans la base. Un support trop faible produit des règles anecdotiques.</li>
+    <li><strong>Confiance</strong> : probabilité conditionnelle estimée P(Y | X). Elle ne tient pas compte de la fréquence naturelle de Y.</li>
+    <li><strong>Lift</strong> : rapport entre la confiance observée et la prévalence de Y. Un lift de 1 signifie indépendance ; un lift supérieur à 1 indique une co-occurrence plus forte que le hasard. Un lift inférieur à 1 révèle une association négative.</li>
+  </ul>
+  <p>
+    Le lift est indispensable : une règle peut avoir 95 % de confiance tout en étant banale.
+    Dans le modèle 1, la règle <code>{budget_luxury} → {cuisine_high}</code> a une confiance
+    de 96,1 %, mais un lift de 0,978 : la cuisine est déjà présente dans 96,7 % des villes,
+    donc le budget de luxe n’apporte aucune information. À l’inverse,
+    <code>{nightlife_high} → {urban_high}</code> a une confiance de 91,4 % et un lift de
+    1,233 : la vie nocturne est réellement associée à l’urbanité.
+  </p>
+
+  <h2 id="sec42">4.2 Apriori et FP-Growth</h2>
+  <h3>Apriori</h3>
+  <p>
+    Apriori repose sur la propriété anti-monotone du support : si un itemset est fréquent,
+    tous ses sous-ensembles le sont aussi ; si un itemset est infréquent, tous ses sur-ensembles
+    le sont. L’algorithme procède niveau par niveau. Il compte d’abord les items fréquents,
+    puis génère des candidats de taille <em>k</em> à partir des itemsets fréquents de taille
+    <em>k−1</em>, élague ceux dont un sous-ensemble est infréquent, et recompte les candidats
+    restants dans la base. Le coût dominant est le nombre de passes sur les transactions et le
+    nombre de candidats.
+  </p>
+  <p>
+    Avec un vocabulaire de seulement 12 items, le nombre de candidats reste contenu, mais le
+    support minimal de 3 % engendre jusqu’à 1 663 itemsets fréquents. Apriori effectue alors
+    plusieurs parcours complets des 448 paniers d’entraînement.
+  </p>
+
+  <h3>FP-Growth</h3>
+  <p>
+    FP-Growth évite la génération de candidats. Il construit un arbre préfixé comprimé
+    (FP-tree) : chaque transaction est insérée en partageant les préfixes communs, et chaque
+    nœud porte un compteur. Une table d’en-tête relie les occurrences de chaque item. La fouille
+    est ensuite récursive : pour chaque item, on extrait la base de motifs conditionnels, on
+    construit un arbre conditionnel, et on répète l’opération sur des suffixes de plus en plus
+    courts.
+  </p>
+  <p>
+    Les deux algorithmes énumèrent exactement le même ensemble d’itemsets fréquents pour un
+    même support minimal. La différence est purement algorithmique : FP-Growth évite les
+    passes répétées et les candidats explicites, ce qui le rend généralement plus rapide.
+    Les mesures de la section 5.4 le confirment sur ce jeu de données.
+  </p>
+
+  <h3>Génération et évaluation des règles</h3>
+  <p>
+    Une fois les itemsets fréquents connus, chaque itemset de taille au moins deux est découpé
+    en toutes les bipartitions non vides <em>X | Y</em>. La confiance est calculée à partir des
+    compteurs des itemsets, puis la règle est conservée si elle dépasse le seuil de confiance.
+    Le modèle 1 évalue ensuite les règles sur le holdout en masquant aléatoirement 30 % des
+    items de chaque panier de test : les 70 % restants servent d’antécédents, et l’on mesure
+    la capacité à retrouver les items masqués.
+  </p>
+  <div class="formula">
+    précision = VP / (VP + FP) &nbsp;&nbsp;·&nbsp;&nbsp; rappel = VP / (VP + FN)<br />
+    F1 = 2 · précision · rappel / (précision + rappel)
+    <span class="where">VP : item masqué et prédit ; FP : item prédit mais non masqué ; FN : item masqué mais non prédit.</span>
+  </div>
+  <p>
+    La <strong>couverture</strong> est la proportion de paniers de test pour lesquels au moins
+    une règle se déclenche. Le <strong>lift de prédiction</strong> compare la précision observée
+    à la prévalence moyenne des items prédits : il mesure l’apport réel des règles par rapport
+    à une prédiction naïve qui parierait sur les items les plus fréquents.
+  </p>
+
+  <h2 id="sec43">4.3 Test exact de Fisher et correction de Benjamini–Hochberg</h2>
+  <p>
+    Le modèle 2 teste chaque paire (bande, conséquent) à l’aide d’une table de contingence
+    2 × 2 : présence de la bande croisée avec présence du conséquent. Le test exact de Fisher
+    unilatéral (« greater ») calcule la probabilité d’observer au moins autant de co-occurrences
+    que dans les données, sous l’hypothèse d’indépendance et à marges fixées. Il est exact,
+    même pour de petits effectifs, contrairement à l’approximation du chi-deux.
+  </p>
+  <p>
+    Tester 156 paires augmente mécaniquement le risque de fausses découvertes. La correction
+    de Benjamini–Hochberg contrôle le taux de fausses découvertes (FDR) plutôt que le risque
+    global par test. Les p-values sont triées par ordre croissant, puis la q-value de rang
+    <em>i</em> vaut :
+  </p>
+  <div class="formula">
+    q<sub>(i)</sub> = min<sub>k ≥ i</sub> ( m · p<sub>(k)</sub> / k )
+    <span class="where">m = 156 tests ; une paire est déclarée significative si q ≤ α = 0,05.</span>
+  </div>
+  <p>
+    Cette procédure est plus puissante que Bonferroni tout en gardant une garantie forte sur
+    la proportion attendue de fausses découvertes parmi les règles retenues.
+  </p>
+
+  <h2 id="sec44">4.4 Stabilité par bootstrap</h2>
+  <p>
+    Une règle significative sur un échantillon peut disparaître sur un autre. Pour quantifier
+    cette fragilité, le modèle 2 répète dix fois la procédure suivante : tirer 90 % des villes
+    sans remise, refouiller les règles avec les mêmes paramètres, puis comparer l’ensemble
+    obtenu à l’ensemble de référence par l’indice de Jaccard.
+  </p>
+  <div class="formula">
+    J(A, B) = |A ∩ B| / |A ∪ B|
+    <span class="where">A et B sont les signatures des ensembles de règles (antécédent, conséquent).</span>
+  </div>
+  <p>
+    Une stabilité moyenne proche de 1 indique que la sélection est robuste au rééchantillonnage.
+    Le modèle 2 obtient une moyenne de 0,938, avec un minimum de 0,917 et un maximum de 1,000
+    sur dix tirages.
+  </p>
+</section>
+
+<!-- ================= 5 MODEL 1 ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">5</span>Modèle 1 — protocole et résultats</h1>
+
+  <h2 id="sec51">5.1 Protocole d’évaluation</h2>
+  <p>
+    Les 560 villes sont séparées en 448 villes d’entraînement et 112 villes de test (80/20),
+    avec une graine fixée à 42. Pour chaque ville de test, 30 % des items sont masqués
+    aléatoirement (graine 43), les 70 % restants formant la partie connue. Toutes les règles
+    dont l’antécédent est inclus dans la partie connue sont activées ; leurs conséquents
+    forment la prédiction, après retrait des items déjà connus.
+  </p>
+  <p>
+    La précision, le rappel et le F1 sont calculés en micro-moyenne sur l’ensemble des items
+    prédits et masqués, et non ville par ville. Ce choix évite qu’une ville au panier très
+    grand domine l’évaluation. La couverture mesure la proportion de villes de test pour
+    lesquelles au moins une règle s’est déclenchée.
+  </p>
+
+  <h2 id="sec52">5.2 Les 54 configurations</h2>
+  <p>
+    La grille complète croise deux algorithmes (Apriori, FP-Growth), trois supports minimaux
+    (3 %, 5 %, 8 %), trois confiances minimales (45 %, 60 %, 75 %) et trois seuils de note
+    (3, 4, 5). Cela donne 2 × 3 × 3 × 3 = <strong>54 sessions d’entraînement</strong>,
+    toutes évaluées sur le même holdout. Le tableau complet figure en annexe A ; la figure 3
+    en donne la lecture visuelle.
+  </p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">54</div><div class="l">configurations</div></div>
+    <div class="kpi"><div class="v">448</div><div class="l">villes d’entraînement</div></div>
+    <div class="kpi"><div class="v">112</div><div class="l">villes de test</div></div>
+    <div class="kpi"><div class="v">11 514</div><div class="l">règles finales</div></div>
+  </div>
+
+  <figure>
+    <img src="../../figures/report/model1_f1.png" alt="F1 des 54 configurations" />
+    <figcaption><b>Figure 3.</b> F1 sur le holdout pour les 54 configurations. Chaque panneau correspond à un seuil de note ; chaque courbe à un support minimal. Les valeurs d’Apriori et de FP-Growth sont identiques, donc superposées. L’étoile marque la configuration retenue.</figcaption>
+  </figure>
+
+  <p>
+    Trois enseignements se dégagent. D’abord, le seuil de note 3 domine nettement : il conserve
+    assez d’items par ville pour que les règles se déclenchent. Ensuite, la confiance minimale
+    est le levier principal : passer de 45 % à 75 % augmente le F1 de 0,708 à 0,769 au seuil 3.
+    Enfin, le support minimal a un effet marginal : à confiance 75 %, les trois supports
+    produisent le même F1, car les règles qui survivent à une confiance élevée sont presque
+    les mêmes. Seule la combinaison support 8 % / confiance 45 % diffère légèrement (0,712 au
+    lieu de 0,708).
+  </p>
+
+  <h2 id="sec53">5.3 Configuration retenue</h2>
+  <p>
+    Le critère de sélection est explicite et hiérarchique : maximiser le F1 sur le holdout,
+    puis la couverture, puis le lift, puis minimiser le nombre de règles ; les égalités
+    restantes sont départagées par l’ordre alphabétique de l’algorithme, puis par les
+    hyperparamètres. La configuration gagnante est <strong>Apriori, support 8 %, confiance
+    75 %, seuil de note 3</strong>.
+  </p>
+
+  {{TABLE_TOP10}}
+
+  <table>
+    <caption><b>Tableau 5.</b> Configuration retenue et tailles du modèle.</caption>
+    <tbody>
+      <tr><th style="width:44%">Algorithme</th><td>Apriori</td></tr>
+      <tr><th>Support minimal</th><td>0,08 (8 %)</td></tr>
+      <tr><th>Confiance minimale</th><td>0,75 (75 %)</td></tr>
+      <tr><th>Seuil de note</th><td>3</td></tr>
+      <tr><th>Itemsets fréquents (entraînement / données complètes)</th><td>1 245 / 1 250</td></tr>
+      <tr><th>Règles (entraînement / données complètes)</th><td>10 904 / 11 514</td></tr>
+      <tr><th>Précision · rappel · F1 (holdout)</th><td>0,7293 · 0,8123 · <strong>0,7686</strong></td></tr>
+      <tr><th>Couverture · lift de prédiction</th><td>1,000 · 6,5596</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Le lift de prédiction de 6,56 signifie que la précision observée est environ 6,6 fois
+    supérieure à celle d’une prédiction naïve fondée sur la prévalence des items. La couverture
+    de 100 % indique que chaque ville de test déclenche au moins une règle : le modèle ne
+    laisse aucun profil sans explication.
+  </p>
+
+  <h2 id="sec54">5.4 Apriori contre FP-Growth</h2>
+  <p>
+    Les deux algorithmes produisent exactement les mêmes itemsets, les mêmes règles et les
+    mêmes métriques. La comparaison porte donc sur le temps de fouille. Le protocole mesure
+    uniquement la découverte des itemsets, sur les 448 paniers d’entraînement, avec cinq
+    répétitions et la médiane comme statistique.
+  </p>
+
+  {{TABLE_TIMINGS}}
+
+  <figure class="mid">
+    <img src="../../figures/report/model1_timings.png" alt="Temps de fouille Apriori et FP-Growth" />
+    <figcaption><b>Figure 4.</b> Temps de fouille des itemsets (médiane de cinq exécutions). FP-Growth est 2,5 à 5,7 fois plus rapide selon la configuration, à résultat identique.</figcaption>
+  </figure>
+
+  <p>
+    FP-Growth est systématiquement plus rapide : 113 ms contre 599 ms au seuil 3 avec un
+    support de 3 %, et 44 ms contre 251 ms avec un support de 8 %. L’écart se réduit lorsque
+    le seuil de note augmente, car le nombre d’itemsets fréquents chute. Malgré cet avantage,
+    la configuration retenue est Apriori : à métriques et à nombre de règles strictement
+    égaux, le départage final est alphabétique. Ce choix n’a aucun effet sur les prédictions ;
+    il illustre simplement la transparence du critère. FP-Growth reste le meilleur choix si
+    le temps d’entraînement devient critique.
+  </p>
+
+  <h2>5.5 Lecture du modèle</h2>
+  <p>
+    Le modèle final contient 11 514 règles. Plus de la moitié (52 %) dépassent 90 % de
+    confiance, ce qui reflète la forte prévalence de certains traits. Les règles les plus
+    utiles ne sont pas nécessairement les plus confiantes : le lift et le support guident
+    la lecture.
+  </p>
+
+  {{TABLE_EXAMPLES}}
+
+  <p>
+    La première règle est un cas d’école : 96 % de confiance mais un lift inférieur à 1.
+    La deuxième montre une association positive nette entre vie nocturne et urbanité.
+    La troisième illustre une règle à antécédent multiple et conséquent multiple, avec une
+    confiance parfaite sur 50 villes. Aucune de ces règles n’exprime une causalité : elles
+    décrivent des co-occurrences dans le catalogue.
+  </p>
+</section>
+
+<!-- ================= 6 MODEL 2 ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">6</span>Modèle 2 — bandes et règles significatives</h1>
+
+  <h2 id="sec61">6.1 Bandes fixes et grille de sélection</h2>
+  <p>
+    Le modèle 2 ne classe pas les villes : il leur attribue quatre étiquettes climatiques
+    fixes. Une ville peut être « moyenne douce, amplitude moyenne, aucun mois chaud, peu de
+    mois froids », par exemple. La figure 5 montre la répartition des 560 villes dans chaque
+    famille de bandes.
+  </p>
+
+  <figure>
+    <img src="../../figures/report/model2_bands.png" alt="Répartition des villes dans les bandes climatiques" />
+    <figcaption><b>Figure 5.</b> Répartition des 560 villes dans les quatre familles de bandes. Les effectifs sont ceux du catalogue complet ; aucune bande n’est vide.</figcaption>
+  </figure>
+
+  <p>
+    La grille compare 36 configurations : quatre supports (5 %, 10 %, 15 %, 20 %), trois
+    confiances (30 %, 45 %, 60 %) et trois lifts minimaux (1,1 ; 1,2 ; 1,3). Une configuration
+    est éligible si elle produit au moins 8 règles et couvre au moins 50 % des villes. Parmi
+    les configurations éligibles, la sélection maximise la stabilité bootstrap, puis le nombre
+    de règles, puis le lift moyen, puis les seuils les plus conservateurs.
+  </p>
+
+  {{TABLE_CLIMATE_SELECTION}}
+
+  <p>
+    La configuration retenue est support 15 %, confiance 60 %, lift 1,1, soit un effectif
+    minimal de 84 villes. Elle produit 12 règles, couvre 100 % des villes et obtient un lift
+    moyen de 1,176. Les seuils plus stricts réduisent le nombre de règles sans améliorer la
+    stabilité.
+  </p>
+  <p class="table-note">
+    La stabilité affichée dans la grille est estimée sur cinq rééchantillonnages ; l’artefact
+    final la recalcule sur dix tirages et obtient 0,938.
+  </p>
+
+  <h2 id="sec62">6.2 Tests statistiques et règles conservées</h2>
+  <p>
+    Chaque paire est testée par un test exact de Fisher unilatéral. Les 156 p-values sont
+    corrigées par la procédure de Benjamini–Hochberg. Douze paires passent le seuil q ≤ 0,05 ;
+    la q-value maximale parmi les règles conservées est de 0,0050, soit un facteur dix sous
+    le seuil. Autrement dit, les règles retenues ne sont pas marginales.
+  </p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">156</div><div class="l">paires testées</div></div>
+    <div class="kpi"><div class="v">12</div><div class="l">règles conservées</div></div>
+    <div class="kpi"><div class="v">0,0050</div><div class="l">q-value maximale</div></div>
+    <div class="kpi"><div class="v">0,938</div><div class="l">stabilité Jaccard</div></div>
+  </div>
+
+  {{TABLE_RULES}}
+
+  <figure>
+    <img src="../../figures/report/model2_rules.png" alt="Les douze règles climat conservées" />
+    <figcaption><b>Figure 6.</b> Les douze règles conservées, triées par lift. En vert, les conséquents d’intérêt ; en ambre, les conséquents de budget. Le trait vertical marque l’indépendance (lift = 1).</figcaption>
+  </figure>
+
+  <h2 id="sec63">6.3 Stabilité et interprétation</h2>
+  <p>
+    La stabilité bootstrap est de 0,938 en moyenne sur dix rééchantillonnages de 90 % des
+    villes, avec un minimum de 0,917 et un maximum de 1,000. L’ensemble des règles est donc
+    très stable : la sélection ne dépend pas de quelques villes influentes.
+  </p>
+  <p>
+    Les règles les plus fortes sont intuitives. Une amplitude annuelle inférieure à 10 °C est
+    associée à la nature (lift 1,34) : les climats peu contrastés sont souvent océaniques ou
+    tropicaux, riches en paysages. Une moyenne annuelle douce (13–22 °C) est associée à la
+    cuisine (lift 1,16) et à la culture (lift 1,13). Les climats chauds sont associés à la
+    nature (lift 1,18), tandis que l’absence de mois froids favorise aussi la nature (1,17).
+    Les associations avec le budget restent modestes (lift 1,12 à 1,14) : le climat explique
+    une partie du positionnement tarifaire, pas l’essentiel.
+  </p>
+  <p>
+    Tous les lifts sont compris entre 1,12 et 1,34. Il s’agit d’associations positives mais
+    modérées : le climat est un signal utile, pas un déterminant unique. Cette prudence
+    d’interprétation est essentielle ; le test statistique valide la co-occurrence, pas la
+    causalité.
+  </p>
+
+  <h3>Exemple de lecture sur trois villes</h3>
+  <p>
+    Pour rendre le mécanisme concret, prenons trois villes du catalogue et appliquons les
+    douze règles conservées. Chaque bande dont la ville porte l’étiquette déclenche la règle
+    correspondante ; plusieurs règles peuvent donc se cumuler.
+  </p>
+
+  <table class="avoid">
+    <caption><b>Tableau 10.</b> Bandes climatiques et conséquents déclenchés pour trois villes.</caption>
+    <thead>
+      <tr>
+        <th>Ville</th><th>Moyenne</th><th>Amplitude</th><th>Mois ≥ 25 °C</th>
+        <th>Mois ≤ 10 °C</th><th>Conséquents déclenchés</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Lisbonne</b></td><td>douce</td><td>moyenne</td><td>aucun</td><td>aucun</td>
+        <td>Culture, Nature, Cuisine, Budget intermédiaire</td>
+      </tr>
+      <tr>
+        <td><b>Milan</b></td><td>douce</td><td>moyenne</td><td>1 à 4</td><td>4 ou plus</td>
+        <td>Culture, Cuisine, Budget intermédiaire</td>
+      </tr>
+      <tr>
+        <td><b>Le Cap</b></td><td>douce</td><td>faible</td><td>aucun</td><td>aucun</td>
+        <td>Nature, Cuisine, Culture, Budget intermédiaire</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    Lisbonne cumule quatre conséquents : sa moyenne douce soutient la culture et la cuisine,
+    son amplitude moyenne soutient la culture et la cuisine, son absence de mois chauds
+    soutient la nature, et son absence de mois froids soutient également la nature. Milan
+    perd la règle « amplitude faible → nature » mais gagne la règle « ≥ 4 mois froids →
+    culture ». Le Cap, à amplitude faible, déclenche la nature par deux chemins différents.
+    L’interface affiche ces règles avec leur support, leur confiance, leur lift et leur
+    q-value, ce qui permet à l’utilisateur de voir immédiatement pourquoi une ville ressort.
+  </p>
+</section>
+
+<!-- ================= 7 APP ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">7</span>Application et déploiement</h1>
+
+  <h2 id="sec71">7.1 Architecture</h2>
+  <p>
+    TravelMind est un monorepo npm à trois espaces de travail : <code>shared</code> (types et
+    schémas), <code>server</code> (API Express en TypeScript) et <code>client</code> (React +
+    Vite). Le serveur sert à la fois l’API et le client compilé : un seul conteneur suffit.
+    Les modèles sont entraînés hors ligne en Python, exportés en JSON, puis chargés au
+    démarrage par le serveur.
+  </p>
+
+  <figure class="mid">
+    <img src="../../figures/report/pipeline.png" alt="Architecture hors ligne et en ligne" />
+    <figcaption><b>Figure 7.</b> Chaîne complète : le CSV brut alimente les deux pipelines Python, qui produisent des artefacts JSON consommés par l’API Express et l’interface React. La parité Python ↔ TypeScript est vérifiée par 49 cas dorés.</figcaption>
+  </figure>
+
+  <p>
+    La référence de calcul reste le script Python <code>scripts/recommend_rules.py</code>.
+    Le service TypeScript en est un port fidèle : même ordre de calcul, même arrondi
+    (<code>round_half_up</code>), mêmes poids. Les 49 cas dorés couvrent les combinaisons
+    d’intérêts, de budget, de mois et de météo, y compris les cas limites (profil vide,
+    budget absent, mois invalide).
+  </p>
+
+  <h2 id="sec72">7.2 Pages et captures</h2>
+  <p>
+    L’application comporte six pages : accueil avec atlas des 560 villes, recommandeur,
+    explorateur climatique, explorateur de villes, méthodologie et page 404. L’accueil
+    affiche chaque ville comme un point coloré par sa bande de moyenne annuelle ; le
+    recommandeur affiche le top 5 avec la décomposition du score et les règles déclenchées ;
+    la page climat affiche les bandes, les règles et leurs q-values.
+  </p>
+
+  <figure class="mid">
+    <img src="../../../docs/screenshots/home-light.png" alt="Page d'accueil de TravelMind" />
+    <figcaption><b>Figure 8.</b> Accueil : atlas des 560 villes, coloré par bande de température moyenne, et chiffres clés (560 villes, 11 514 règles, 12 règles climat, 49 cas dorés).</figcaption>
+  </figure>
+
+  <figure class="mid">
+    <img src="../../../docs/screenshots/recommend-light.png" alt="Page de recommandation" />
+    <figcaption><b>Figure 9.</b> Recommandeur : profil (intérêts, budget, mois, météo), top 5 des villes, composantes du score et bouton « Why this city? » qui révèle les règles déclenchées.</figcaption>
+  </figure>
+
+  <figure class="mid">
+    <img src="../../../docs/screenshots/climate-light.png" alt="Page climat" />
+    <figcaption><b>Figure 10.</b> Page climat : les quatre familles de bandes avec leurs effectifs, puis l’explorateur de règles avec support, confiance, lift et q-value.</figcaption>
+  </figure>
+
+  <p class="note">
+    L’interface est en anglais ; le rapport, le code et la documentation sont en français.
+    Une version bilingue est envisagée en perspective (section 9).
+  </p>
+
+  <h2 id="sec73">7.3 API et déploiement</h2>
+  <p>
+    L’API expose les artefacts et les calculs en lecture seule, à l’exception de
+    <code>POST /api/recommend</code>. Toutes les entrées sont validées par Zod, les erreurs
+    sont normalisées et les routes sensibles sont limitées en débit.
+  </p>
+
+  {{TABLE_API}}
+
+  <p>
+    Le déploiement repose sur une image Docker multi-étapes : une étape de construction
+    compile le client et le serveur, une étape d’exécution ne conserve que les dépendances
+    de production, les fichiers compilés et <code>data/processed</code>. Le conteneur tourne
+    avec l’utilisateur non privilégié <code>node</code> et expose un <em>healthcheck</em> sur
+    <code>/api/health</code>.
+  </p>
+  <p>
+    Le fichier <code>render.yaml</code> décrit un service web Docker gratuit sur Render :
+    construction depuis le dépôt, variable <code>NODE_ENV=production</code>, détection
+    automatique du port fourni par la plateforme et sonde de santé. En local, la même image
+    se lance avec <code>docker compose up --build</code>. Le déploiement ne dépend d’aucune
+    clé secrète : les artefacts sont versionnés dans le dépôt.
+  </p>
+
+  <pre>docker build -t travelmind .
+docker run --rm -p 4000:4000 travelmind
+# puis ouvrir http://localhost:4000</pre>
+</section>
+
+<!-- ================= 8 EVAL ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">8</span>Évaluation, tests et reproductibilité</h1>
+
+  <p>
+    Le projet est vérifié à trois niveaux : les tests unitaires du serveur, les tests Python
+    des algorithmes, et la parité exacte entre la référence Python et le port TypeScript.
+    La CI GitHub exécute l’ensemble à chaque push.
+  </p>
+
+  {{TABLE_TESTS}}
+
+  <h2>Reproductibilité</h2>
+  <p>
+    Les exports sont déterministes : deux exécutions de <code>npm run train:rules</code>
+    produisent le même fichier, dont le SHA-256 est
+    <code>6bac20e0…10e1db</code>. Les scripts n’insèrent aucun horodatage dans les artefacts.
+    Le climat est reconstruit en mémoire par <code>--check</code> et comparé champ par champ,
+    à l’exception des versions d’interpréteur.
+  </p>
+  <p>
+    Le dépôt fournit une commande unique de vérification :
+  </p>
+  <pre>npm ci
+npm run verify          # typecheck + lint + 30 tests serveur + build
+npm run test:rules      # 9 tests Python
+npm run check:artifacts # climat + 49 cas dorés</pre>
+  <p class="note">
+    La vérification complète des 49 cas dorés prend environ cinq minutes sur la machine de
+    mesure ; les tests serveur prennent environ 17 secondes.
+  </p>
+</section>
+
+<!-- ================= 9 LIMITS ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">9</span>Limites et perspectives</h1>
+
+  <div class="two-col">
+    <div class="box">
+      <h4>Limites des données</h4>
+      <ul class="tight small">
+        <li>560 villes seulement ; les petites villes et les îles sont absentes.</li>
+        <li>Les notes sont subjectives et agrégées par un seul auteur.</li>
+        <li>Le budget est une classe grossière, sans prix réel.</li>
+        <li>Les températures sont des moyennes mensuelles, pas des séries journalières.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Limites des modèles</h4>
+      <ul class="tight small">
+        <li>Les règles décrivent des co-occurrences, jamais des causes.</li>
+        <li>Le modèle 1 peut produire des règles redondantes (11 514 au total).</li>
+        <li>Le modèle 2 se limite à des antécédents d’une seule bande.</li>
+        <li>Les lift climatiques restent modestes (1,12–1,34).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="two-col" style="margin-top:4mm">
+    <div class="box">
+      <h4>Limites applicatives</h4>
+      <ul class="tight small">
+        <li>Scores relatifs à une requête, non absolus.</li>
+        <li>Aucun compte, historique ni apprentissage collaboratif.</li>
+        <li>Interface en anglais uniquement.</li>
+        <li>L’offre gratuite Render peut connaître un démarrage à froid.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Perspectives</h4>
+      <ul class="tight small">
+        <li>Étendre le catalogue et ajouter des prix réels.</li>
+        <li>Tester des antécédents climatiques multiples avec correction FDR.</li>
+        <li>Élaguer les règles redondantes par couverture.</li>
+        <li>Interface bilingue français/anglais et retour utilisateur.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p style="margin-top:8pt">
+    Une piste importante concerne la validation externe : les règles sont apprises et évaluées
+    sur le même catalogue. Un test sur un catalogue indépendant, ou une validation par des
+    voyageurs, permettrait de distinguer les associations propres au jeu de données des
+    associations réellement générales.
+  </p>
+</section>
+
+<!-- ================= 10 CONCLUSION ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">10</span>Conclusion</h1>
+
+  <p>
+    TravelMind démontre qu’un recommandeur de destinations peut être construit sans modèle
+    opaque. Le modèle 1 compare 54 configurations d’Apriori et de FP-Growth, sélectionne une
+    configuration à 11 514 règles et atteint un F1 de 0,769 sur un holdout de 112 villes,
+    avec une couverture de 100 %. Le modèle 2 valide statistiquement douze associations
+    climat–intérêts après correction de Benjamini–Hochberg, avec une stabilité bootstrap de
+    0,938.
+  </p>
+  <p>
+    Au-delà des chiffres, le projet met l’accent sur trois qualités : <strong>lisibilité</strong>
+    (chaque score est décomposé et chaque règle est affichée), <strong>rigueur</strong>
+    (holdout, tests exacts, correction FDR, intervalles de stabilité) et
+    <strong>reproductibilité</strong> (artefacts versionnés, parité Python ↔ TypeScript,
+    tests automatisés, image Docker). Ces choix rendent le système auditable et pédagogique,
+    ce qui correspond à l’objectif du mini-projet.
+  </p>
+
+  <table class="avoid">
+    <caption><b>Tableau 13.</b> Bilan par rapport aux exigences de la fiche de mini-projet.</caption>
+    <thead>
+      <tr><th style="width:34%">Exigence</th><th>Réponse apportée</th><th class="c" style="width:11%">État</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Méthode fondée sur l’apprentissage non supervisé par association</td><td>Deux modèles à règles d’association ; aucun regroupement appris</td><td class="c">Atteint</td></tr>
+      <tr><td>Un ou plusieurs jeux de données du domaine</td><td>560 villes, 167 pays, source Kaggle et licence MIT documentées</td><td class="c">Atteint</td></tr>
+      <tr><td>Prétraitement adapté au domaine et aux méthodes</td><td>Discrétisation par seuil, budget catégoriel, bandes fixes, contrôle qualité</td><td class="c">Atteint</td></tr>
+      <tr><td>Plusieurs entraînements en variant algorithmes et hyperparamètres</td><td>54 configurations pour le modèle 1, 36 pour le modèle 2</td><td class="c">Atteint</td></tr>
+      <tr><td>Déploiement du meilleur modèle dans une application</td><td>API, interface React, Docker et blueprint Render</td><td class="c">Atteint</td></tr>
+      <tr><td>Rapport : théorie, avant/après, comparaison, modèle choisi, critères</td><td>Présent document, figures et annexes</td><td class="c">Atteint</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Les prolongements naturels sont l’enrichissement du catalogue, l’élagage des règles
+    redondantes, l’extension du modèle climatique à des antécédents multiples et une
+    interface bilingue. Le déploiement Render fournit une base gratuite pour une démonstration
+    publique, tandis que l’image Docker garantit une exécution identique sur toute machine.
+  </p>
+</section>
+
+<!-- ================= REFERENCES ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">·</span>Références</h1>
+  <ol class="refs">
+    <li>R. Agrawal et R. Srikant, « Fast algorithms for mining association rules », <em>Proceedings of the 20th International Conference on Very Large Data Bases (VLDB)</em>, 1994, p. 487–499. [En ligne]. Disponible : <a href="https://www.vldb.org/conf/1994/P487.PDF">https://www.vldb.org/conf/1994/P487.PDF</a></li>
+    <li>J. Han, J. Pei et Y. Yin, « Mining frequent patterns without candidate generation », <em>Proceedings of the 2000 ACM SIGMOD International Conference on Management of Data</em>, 2000, p. 1–12. <a href="https://doi.org/10.1145/342009.335372">https://doi.org/10.1145/342009.335372</a></li>
+    <li>R. A. Fisher, « On the interpretation of χ² from contingency tables, and the calculation of P », <em>Journal of the Royal Statistical Society</em>, vol. 85, n° 1, 1922, p. 87–94. <a href="https://doi.org/10.2307/2340521">https://doi.org/10.2307/2340521</a></li>
+    <li>Y. Benjamini et Y. Hochberg, « Controlling the false discovery rate: a practical and powerful approach to multiple testing », <em>Journal of the Royal Statistical Society, Series B</em>, vol. 57, n° 1, 1995, p. 289–300. <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">https://doi.org/10.1111/j.2517-6161.1995.tb02031.x</a></li>
+    <li>P. Jaccard, « Étude comparative de la distribution florale dans une portion des Alpes et des Jura », <em>Bulletin de la Société Vaudoise des Sciences Naturelles</em>, vol. 37, 1901, p. 547–579. <a href="https://doi.org/10.5169/seals-266450">https://doi.org/10.5169/seals-266450</a></li>
+    <li>Furkan, <em>Worldwide Travel Cities (Ratings and Climate)</em>, Kaggle, version 1, licence MIT. [En ligne]. Disponible : <span class="mono" style="font-size:7.4pt"><a href="https://www.kaggle.com/datasets/furkanima/worldwide-travel-cities-ratings-and-climate">https://www.kaggle.com/datasets/furkanima/worldwide-travel-cities-ratings-and-climate</a></span> (consulté le 8 décembre 2026).</li>
+    <li>Documentation du dépôt TravelMind : <code>README.md</code>, <code>docs/model_card.md</code>, <code>docs/verification.md</code> et <code>docs/api.md</code>.</li>
+  </ol>
+</section>
+
+<!-- ================= ANNEX A ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">A</span>Annexe A — Les 54 configurations</h1>
+  <p class="small">
+    Le tableau suivant reprend les 54 sessions d’entraînement, triées par algorithme, seuil de
+    note, support puis confiance. Les métriques sont calculées sur les 112 villes du holdout.
+    La ligne surlignée correspond à la configuration retenue.
+  </p>
+  {{TABLE_CONFIGS_ALL}}
+  <p class="table-note">
+    Apriori et FP-Growth produisent des lignes identiques deux à deux ; elles sont conservées
+    pour rendre la comparaison explicite. Le nombre de règles est celui du modèle
+    d’entraînement (448 villes), pas du modèle final (560 villes).
+  </p>
+</section>
+
+<!-- ================= ANNEX B ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">B</span>Annexe B — Reproduction et environnement</h1>
+
+  <h2>Logiciels</h2>
+  <table>
+    <tbody>
+      <tr><th style="width:38%">Node.js</th><td>24.14.1 (le projet exige ≥ 20.19)</td></tr>
+      <tr><th>Python</th><td>3.12</td></tr>
+      <tr><th>numpy · pandas · scipy</th><td>2.4.6 · 3.0.3 · 1.16.3</td></tr>
+      <tr><th>Navigateur de test</th><td>Chrome / Chromium, viewports 375 px et 1 280 px</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Commandes</h2>
+  <pre># Installation
+npm ci
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+
+# Régénération complète des artefacts
+npm run export:all
+
+# Vérification
+npm run verify
+npm run test:rules
+npm run check:artifacts
+
+# Application
+npm run dev        # API :4000 + Vite :5173
+npm run build &amp;&amp; npm start
+docker compose up --build</pre>
+
+  <h2>Artefacts versionnés</h2>
+  <table>
+    <thead><tr><th>Fichier</th><th>Contenu</th><th>Taille</th></tr></thead>
+    <tbody>
+      <tr><td><code>data/processed/cities.json</code></td><td>560 villes, notes, températures, bandes</td><td>1,5 Mo</td></tr>
+      <tr><td><code>data/processed/association_rules_model.json</code></td><td>paramètres, 54 configurations, 11 514 règles</td><td>3,7 Mo</td></tr>
+      <tr><td><code>data/processed/climate_model.json</code></td><td>bandes, grille, tests, 12 règles</td><td>25 Ko</td></tr>
+      <tr><td><code>data/processed/golden_cases_rules.json</code></td><td>49 cas de parité</td><td>54 Ko</td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    Les tailles sont indicatives et peuvent varier de quelques kilo-octets selon le formatage.
+    Les artefacts sont déterministes et vérifiés par <code>npm run check:artifacts</code>.
+  </p>
+</section>
+
+<!-- ================= ANNEX C ================= -->
+<section class="section">
+  <h1 class="section"><span class="num">C</span>Annexe C — Répartition du travail</h1>
+
+  <p>
+    Le projet a été mené en quatre blocs complémentaires. Chaque membre a contribué à la
+    relecture et à la validation des livrables des autres.
+  </p>
+
+  {{TABLE_WORK}}
+
+  <p class="note">
+    Les noms sont donnés dans l’ordre du groupe. Cette répartition décrit les domaines
+    principaux ; elle ne prétend pas quantifier les heures de chaque membre.
+  </p>
+
+  <div class="callout" style="margin-top:16pt">
+    <span class="tag">Déclaration</span>
+    <p>
+      Nous déclarons avoir réalisé ce mini-projet dans le cadre du module Machine Learning
+      de l’École Supérieure en Informatique 08-Mai-1945, année universitaire 2026–2027.
+      Le code source, les données dérivées et le présent rapport sont disponibles dans le
+      dépôt du projet.
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

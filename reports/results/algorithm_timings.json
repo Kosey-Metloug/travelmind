@@ -1,0 +1,13 @@
+{
+  "measuredAt": "2026-12-08",
+  "machine": "Linux workstation, Python 3.12, single process, warm filesystem cache",
+  "protocol": "Median of 5 independent runs of the mining function only (itemset discovery), on the 448 training baskets of the Model 1 split (seed 42). Rule generation and holdout scoring excluded.",
+  "unit": "milliseconds",
+  "runs": 5,
+  "rows": [
+    { "threshold": 3, "minSupport": 0.03, "apriori": 599.4, "fpGrowth": 113.4, "itemsets": 1663 },
+    { "threshold": 3, "minSupport": 0.08, "apriori": 250.8, "fpGrowth": 44.2, "itemsets": 1245 },
+    { "threshold": 4, "minSupport": 0.03, "apriori": 33.5, "fpGrowth": 15.7, "itemsets": 286 },
+    { "threshold": 4, "minSupport": 0.08, "apriori": 14.7, "fpGrowth": 11.4, "itemsets": 106 }
+  ]
+}
