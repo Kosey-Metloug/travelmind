@@ -280,9 +280,9 @@ scripts/         Offline Python
   test_*.py                 Unit and equivalence tests
 data/raw/        Source CSV (never edited)
 data/processed/  Committed runtime artefacts
-notebooks/       climate_rules_model.ipynb: the Model 2 modelling record
+notebooks/       model1_association_rules.ipynb, climate_rules_model.ipynb: executed modelling records
 reports/         Figures, training sessions, Markdown report and PowerPoint
-docs/            Architecture, API contract, model card, plan, verification
+docs/            Architecture, API contract, model card, plan, deployment, verification
 ```
 
 ## Scripts
@@ -411,6 +411,24 @@ The image is a multi-stage Node 22 build: the client and server are built once, 
 dependencies, the bundled API, the client assets and `data/processed/` are copied into the runtime
 layer. A container health check hits `/api/health`.
 
+## Deploy on Render (free plan)
+
+The repository ships a [`render.yaml`](render.yaml) Blueprint for a free Docker web service. No
+database, secret or paid add-on is needed: the API loads the committed JSON artefacts and the same
+container serves the client.
+
+1. Push the branch that contains `render.yaml` to GitHub.
+2. On [Render](https://render.com), choose **New → Blueprint**, select the repository and apply.
+3. Render builds the root `Dockerfile`, exposes the service on `PORT=10000` and probes
+   `/api/health`. The first build takes a few minutes.
+4. Open the generated `https://<service>.onrender.com` URL.
+
+Free instances sleep after inactivity, so the first request after a pause may take a few seconds.
+For a manual service without the Blueprint, create a **Web Service → Docker** with the repository
+root as context, the root `Dockerfile`, and the environment variables `NODE_ENV=production` and
+`PORT=10000`. The deployment steps and the local container check are also documented in
+[`docs/deployment.md`](docs/deployment.md).
+
 ## Quality bar
 
 Full evidence is in [`docs/verification.md`](docs/verification.md).
@@ -444,7 +462,11 @@ Full evidence is in [`docs/verification.md`](docs/verification.md).
 
 ## Credits
 
-Dataset: *Worldwide Travel Cities* (city ratings, descriptions, monthly temperatures and coordinates).
-Map tiles: Esri and CARTO, © OpenStreetMap contributors. Fonts: Fraunces and Manrope (Google Fonts, OFL).
+Dataset: *Worldwide Travel Cities (Ratings and Climate)* by **Furkan** (`furkanima`), published on
+Kaggle under the MIT licence, 560 rows × 19 columns, 478,871 bytes:
+<https://www.kaggle.com/datasets/furkanima/worldwide-travel-cities-ratings-and-climate>
+(accessed 8 December 2026; the raw CSV is committed unchanged under `data/raw/`).
+Map tiles: Esri and CARTO, © OpenStreetMap contributors. Fonts: Fraunces and Manrope (Google Fonts,
+OFL).
 
 Built as an ML course project at ESI-SBA. For discovery, not booking.

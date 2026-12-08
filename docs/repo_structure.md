@@ -10,12 +10,13 @@ travelmind/
 ├── data/
 │   ├── raw/                Source CSV (provided by hand, never edited)
 │   └── processed/          Committed runtime artefacts (generated)
-├── notebooks/              climate_rules_model.ipynb (Model 2 modelling record)
+├── notebooks/              executed records for Model 1 and Model 2, plus early exploration
 ├── reports/                Figures, sessions, Markdown report and PowerPoint
-├── docs/                   API contract, architecture, model card, plan, verification
+├── docs/                   API contract, architecture, model card, plan, deployment, verification
 ├── .github/workflows/      CI: install, typecheck, lint, test, build, export checks
 ├── Dockerfile              Multi-stage production image
 ├── docker-compose.yml      One-command local deployment
+├── render.yaml             Free Render Blueprint (Docker web service)
 └── .env.example            Documented configuration surface
 ```
 
@@ -35,6 +36,7 @@ travelmind/
 | `docs/api.md` | Full API contract with examples |
 | `docs/architecture.md` | Layering, request lifecycle and deployment diagrams |
 | `docs/model_card.md` | Model purpose, evaluation, limits and ethics |
+| `docs/deployment.md` | Local container check, Render Blueprint and troubleshooting |
 | `docs/verification.md` | Final export, test, browser, Docker and accessibility evidence |
 
 ## `client/src/`
