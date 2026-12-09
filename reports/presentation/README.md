@@ -17,7 +17,7 @@ Le script relit les figures de `reports/figures/report/` et les captures de
 `docs/screenshots/`. Les chiffres doivent être mis à jour à la main dans le script
 si un modèle est réentraîné.
 
-## Déroulé (environ 13–15 minutes)
+## Déroulé (environ 22 minutes)
 
 | # | Diapositive | Durée |
 | --- | --- | --- |
@@ -44,6 +44,12 @@ si un modèle est réentraîné.
 
 Chaque diapositive contient des **notes de présentation** dans le fichier PowerPoint
 (onglet « Notes ») avec la durée cible et les phrases clés.
+
+## Version courte (15 minutes)
+
+Si le créneau est plus court : enchaîner le plan en une phrase (diapositive 2), garder
+les diapositives 8, 9, 11 et 14 comme cœur de la démonstration, et résumer les
+diapositives 15 et 16 à l'oral. Les notes signalent les phrases à ne pas sacrifier.
 
 ## Conseils
 

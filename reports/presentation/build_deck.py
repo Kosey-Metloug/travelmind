@@ -477,8 +477,8 @@ def slide_data(prs):
 
     picture(s, FIG / "dataset_regions.png", 6.05, 2.55, 6.55, 3.35, border=True)
 
-    rect(s, M, 4.98, 5.05, 1.22, fill=PAPER, line=LINE, radius=0.07)
-    tf = textbox(s, M + 0.22, 5.10, 4.65, 1.0)
+    rect(s, M, 5.02, 5.05, 0.82, fill=PAPER, line=LINE, radius=0.07)
+    tf = textbox(s, M + 0.22, 5.13, 4.65, 0.7)
     p = para(tf, first=True)
     run(p, "RÉPARTITION DES VILLES", size=7.6, color=GOLD, bold=True, spacing=140)
     p = para(tf, before=4, spacing=1.05)
@@ -488,7 +488,7 @@ def slide_data(prs):
     run(p, "Amérique du Sud 10 % · Océanie 9 % · Moyen-Orient 2 %",
         size=9.2, color=INK)
 
-    takeaway(s, 6.42, "Un catalogue large et documenté : les 560 villes couvrent sept régions, sans biais purement européen.")
+    takeaway(s, 6.42, "Un catalogue large et documenté : les 560 villes couvrent sept régions, sans biais purement européen.", h=0.52)
     notes(s, """
 Durée cible : 1 min.
 Le jeu de données est public, sous licence MIT, et documenté dans le dépôt avec sa
@@ -787,7 +787,6 @@ def slide_model1_rule(prs):
     run(p, "8,9 % des villes combinent ces deux traits ; quand c’est le cas, "
            "la cuisine et le bien-être sont très bien notés dans 100 % des cas, "
            "soit 1,15× plus souvent que la moyenne.", size=9.8, color=INK)
-
     tf = textbox(s, M + 0.30, 5.72, 5.75, 0.45)
     p = para(tf, first=True, spacing=1.05)
     run(p, "Une règle n’est conservée que si son lift dépasse 1 : elle doit apporter "
@@ -827,8 +826,8 @@ def slide_model1_rule(prs):
     notes(s, """
 Durée cible : 1 min 15.
 Une règle n'est pas qu'une phrase : elle a un support, une confiance et un lift. Ici,
-8,9 % des villes déclenchent l'antécédent, et dans ce cas le conséquent est vrai une
-fois sur une ; le lift de 1,15 dit que c'est 15 % plus fréquent que la moyenne.
+8,9 % des villes déclenchent l'antécédent, et dans ce cas le conséquent est vrai
+dans 100 % des cas ; le lift de 1,15 dit que c'est 15 % plus fréquent que la moyenne.
 Côté application, le score combine quatre composantes avec des poids affichés : rien
 n'est caché.
 """)
