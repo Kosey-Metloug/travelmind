@@ -522,18 +522,18 @@ def table_work() -> str:
     rows = [
         (
             "RAHALI Zoheir Abdelwadoud",
-            "Données et modèle 1",
+            "Web complet",
+            "Application React, API Express, intégration des deux modèles, validation, tests, Docker, CI et mise en ligne.",
+        ),
+        (
+            "ABUBAKR Jafar",
+            "Modèle 1",
             "Nettoyage, transactions, implémentation Apriori/FP-Growth, grille de 54 configurations, parité Python ↔ TypeScript.",
         ),
         (
             "METLOUG Kosey",
-            "Modèle 2 et statistiques",
+            "Modèle 2",
             "Bandes climatiques fixes, test exact de Fisher, correction de Benjamini–Hochberg, stabilité bootstrap, export des artefacts.",
-        ),
-        (
-            "ABUBAKR Jafar",
-            "API et intégration",
-            "Services Express, validation Zod, chargement des artefacts, recommandation, tests serveur et gestion des erreurs.",
         ),
         (
             "MEKHALFA Ilyes",
