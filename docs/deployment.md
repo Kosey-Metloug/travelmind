@@ -60,6 +60,24 @@ If the Blueprint is not used, create **New → Web Service → Docker** with:
 in `server/src/config/env.ts`; `EXPOSE 4000` in the Dockerfile is only the local
 default.
 
+### Temporary public preview without an account
+
+When no hosting account is available, a Cloudflare quick tunnel exposes the local
+container on a public HTTPS URL:
+
+```bash
+docker build -t travelmind .
+docker run -d --name travelmind-preview --restart unless-stopped \
+  -p 4010:4010 -e PORT=4010 travelmind
+cloudflared tunnel --url http://localhost:4010
+```
+
+`cloudflared` prints a `https://<random-words>.trycloudflare.com` URL. It is real,
+free and needs no account, but it lives only while the container and the
+`cloudflared` process run; the URL changes on restart. Use the Render Blueprint for
+a durable link. Install `cloudflared` from
+<https://github.com/cloudflare/cloudflared/releases> if it is not already present.
+
 ### Free-plan behaviour
 
 - The service sleeps after a period without traffic; the first request after a
