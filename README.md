@@ -284,7 +284,7 @@ scripts/         Offline Python
 data/raw/        Source CSV (never edited)
 data/processed/  Committed runtime artefacts
 notebooks/       model1_association_rules.ipynb, climate_rules_model.ipynb: executed modelling records
-reports/         Figures, training sessions, Markdown report and PowerPoint
+reports/         Figures, training sessions, Markdown report, PowerPoint and defence deck
 docs/            Architecture, API contract, model card, plan, deployment, verification
 ```
 
