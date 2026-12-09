@@ -125,6 +125,9 @@
   }
   .cover-tags { margin-top: 9pt; font-family: "Liberation Sans", sans-serif; font-size: 8.6pt; color: #14524a; }
   .cover-tags span { border: 0.7pt solid #b9cdc6; border-radius: 10pt; padding: 2pt 7pt; margin-right: 4pt; display: inline-block; }
+  .cover-links { margin-top: 8pt; font-family: "Liberation Sans", sans-serif; font-size: 8.7pt; line-height: 1.5; color: #33433f; }
+  .cover-links .k { font-size: 7.6pt; letter-spacing: 1.2pt; text-transform: uppercase; color: #8a6a2f; margin-right: 4pt; }
+  .cover-links a { color: #14524a; border-bottom: 0.5pt solid #b9cdc6; }
   .cover-bottom { display: flex; justify-content: space-between; gap: 10mm; align-items: flex-end; }
   .team { font-family: "Liberation Sans", sans-serif; }
   .team .head { font-size: 7.8pt; letter-spacing: 1.4pt; text-transform: uppercase; color: #8a6a2f; margin-bottom: 4pt; }
@@ -324,6 +327,10 @@
     <div class="cover-tags">
       <span>Apriori</span><span>FP-Growth</span><span>Test exact de Fisher</span><span>Benjamini–Hochberg</span><span>React · Express</span>
     </div>
+    <div class="cover-links">
+      <div><span class="k">Dépôt</span><a href="https://github.com/Kosey-Metloug/travelmind">github.com/Kosey-Metloug/travelmind</a></div>
+      <div><span class="k">Plateforme</span><a href="https://travelmind-5vv1.onrender.com">travelmind-5vv1.onrender.com</a></div>
+    </div>
   </div>
 
   <div class="cover-bottom">
@@ -430,6 +437,10 @@
     pour chaque ville, les règles déclenchées et leurs mesures. Le dépôt contient les données,
     les scripts d’entraînement, les artefacts, 49 cas de parité Python ↔ TypeScript, 30 tests
     serveur, 9 tests Python, une image Docker et un blueprint de déploiement Render.
+  </p>
+  <p>
+    Le code source est publié sur <a href="https://github.com/Kosey-Metloug/travelmind">github.com/Kosey-Metloug/travelmind</a>
+    et l’application est déployée sur <a href="https://travelmind-5vv1.onrender.com">travelmind-5vv1.onrender.com</a>.
   </p>
   <div class="callout">
     <span class="tag">Mots-clés</span>
@@ -1118,11 +1129,23 @@
     construction depuis le dépôt, variable <code>NODE_ENV=production</code>, détection
     automatique du port fourni par la plateforme et sonde de santé. En local, la même image
     se lance avec <code>docker compose up --build</code>. Le déploiement ne dépend d’aucune
-    clé secrète : les artefacts sont versionnés dans le dépôt. Le service est en ligne à
-    l’adresse <a href="https://travelmind-5vv1.onrender.com">https://travelmind-5vv1.onrender.com</a> ;
-    <code>/api/health</code> y renvoie les 560 villes et les deux jeux de règles. L’offre
-    gratuite peut endormir l’instance, la première requête la réveille.
+    clé secrète : les artefacts sont versionnés dans le dépôt.
   </p>
+
+  <div class="box avoid">
+    <h4>Accès au projet</h4>
+    <ul class="tight small">
+      <li>Code source :
+        <a href="https://github.com/Kosey-Metloug/travelmind">https://github.com/Kosey-Metloug/travelmind</a></li>
+      <li>Application en ligne :
+        <a href="https://travelmind-5vv1.onrender.com">https://travelmind-5vv1.onrender.com</a></li>
+    </ul>
+    <p class="small">
+      L’instance Render gratuite peut s’endormir après une période d’inactivité : la première
+      requête la réveille en quelques secondes, puis le service répond normalement.
+      <code>/api/health</code> renvoie les 560 villes et les deux jeux de règles.
+    </p>
+  </div>
 
   <pre>docker build -t travelmind .
 docker run --rm -p 4000:4000 travelmind
@@ -1256,6 +1279,11 @@ npm run check:artifacts # climat + 49 cas dorés</pre>
     redondantes, l’extension du modèle climatique à des antécédents multiples et une
     interface bilingue. Le déploiement Render fournit une base gratuite pour une démonstration
     publique, tandis que l’image Docker garantit une exécution identique sur toute machine.
+  </p>
+  <p>
+    Le dépôt public <a href="https://github.com/Kosey-Metloug/travelmind">github.com/Kosey-Metloug/travelmind</a>
+    contient l’intégralité du code, des artefacts et des tests ; la plateforme est accessible à
+    l’adresse <a href="https://travelmind-5vv1.onrender.com">travelmind-5vv1.onrender.com</a>.
   </p>
 </section>
 
