@@ -6,4 +6,6 @@ scipy==1.16.3
 mlxtend==0.23.4
 Pillow==12.3.0       # social preview image
 matplotlib==3.11.0   # report charts
+seaborn==0.13.2      # notebook EDA and evaluation plots
+scikit-learn==1.9.1  # notebook split, metrics, mutual information and VIF
 python-pptx==1.0.2   # report presentation

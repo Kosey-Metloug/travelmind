@@ -3,7 +3,7 @@
 | Notebook | Role |
 | --- | --- |
 | `model1_association_rules.ipynb` | Executed modelling record for Model 1: baskets, Apriori vs FP-Growth, the 54 sessions, the selected configuration and the rule table. It imports `scripts/association_rules.py`, so it prints the numbers the application serves. |
-| `climate_rules_model.ipynb` | Executed modelling record for Model 2: four fixed band families, the 36-configuration grid, Fisher exact tests with Benjamini–Hochberg correction and bootstrap Jaccard stability. It imports `scripts/climate_rules_core.py`. |
+| `climate_rules_model.ipynb` | Executed modelling record for Model 2: four fixed band families, the 36-configuration grid, Fisher exact tests with Benjamini–Hochberg correction, the corrected bootstrap Jaccard stability, EDA and a leakage-free held-out evaluation. It imports `scripts/climate_rules_core.py`. |
 | `model.ipynb` | Early exploratory prototype kept for history. It is not part of the shipped pipeline; the final models are the two notebooks above and the scripts they import. |
 
 Both records are committed with their outputs, so they can be read without running anything.
