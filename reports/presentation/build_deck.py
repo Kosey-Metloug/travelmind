@@ -1062,6 +1062,8 @@ Voici le parcours réel : on choisit des intérêts, un budget et une météo, p
 système classe les villes. Le score affiché à droite se décompose en quatre barres,
 avec les poids visibles. Et pour chaque ville, un bouton « Why this city? » liste les
 règles déclenchées avec leurs trois mesures.
+Précision si la question vient : le Lagos affiché est la ville portugaise de l'Algarve,
+telle que nommée dans le jeu de données ; ce n'est pas Lagos au Nigeria.
 """)
     return s
 
