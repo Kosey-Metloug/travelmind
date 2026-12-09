@@ -4,6 +4,9 @@ TravelMind is a single container: Express serves the built React client and the
 `/api/*` routes from the JSON artefacts in `data/processed/`. There is no
 database, no background worker and no secret to configure.
 
+Current free deployment: <https://travelmind-5vv1.onrender.com> (Render, Frankfurt).
+The instance sleeps after inactivity; the first request wakes it.
+
 ## Local container check
 
 ```bash

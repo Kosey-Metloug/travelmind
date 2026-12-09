@@ -7,6 +7,9 @@ with the rules that fired. A second model describes each city's climate with fou
 bands and tests band → interest associations. Nothing is grouped by a learned partition: every label
 is either a fixed threshold or a mined rule with support, confidence, lift and a corrected p-value.
 
+**Live demo:** <https://travelmind-5vv1.onrender.com> — free Render instance, so the first request
+after a pause can take a few seconds.
+
 - **Client:** React 19 + Vite + TypeScript + Tailwind CSS 4, Recharts, Leaflet
 - **API:** Express 5 + TypeScript, Zod validation, Helmet, CORS, rate limiting
 - **Model 1:** Apriori / FP-Growth over city baskets, 54 configurations, selected by held-out F1

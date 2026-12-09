@@ -1118,7 +1118,10 @@
     construction depuis le dépôt, variable <code>NODE_ENV=production</code>, détection
     automatique du port fourni par la plateforme et sonde de santé. En local, la même image
     se lance avec <code>docker compose up --build</code>. Le déploiement ne dépend d’aucune
-    clé secrète : les artefacts sont versionnés dans le dépôt.
+    clé secrète : les artefacts sont versionnés dans le dépôt. Le service est en ligne à
+    l’adresse <a href="https://travelmind-5vv1.onrender.com">https://travelmind-5vv1.onrender.com</a> ;
+    <code>/api/health</code> y renvoie les 560 villes et les deux jeux de règles. L’offre
+    gratuite peut endormir l’instance, la première requête la réveille.
   </p>
 
   <pre>docker build -t travelmind .
