@@ -1,6 +1,24 @@
 # data/
 
 - `raw/Worldwide_Travel_Cities.csv` — source dataset (provided by hand, never edited).
+
+## Provenance of the raw dataset
+
+| Field | Value |
+| --- | --- |
+| Title | *Worldwide Travel Cities (Ratings and Climate)* |
+| Author | Furkan (`furkanima`) |
+| Platform | Kaggle |
+| Licence | MIT |
+| URL | <https://www.kaggle.com/datasets/furkanima/worldwide-travel-cities-ratings-and-climate> |
+| Accessed | 8 December 2026 |
+| File | 478,871 bytes, 560 rows × 19 columns |
+
+The CSV is committed byte for byte as downloaded: city identity and coordinates, region, short
+description, nine editorial ratings (1–5), budget level, ideal durations and twelve monthly
+temperature triples (average, maximum, minimum). `scripts/common.py` reads it directly; no manual
+cell is edited. The rules, figures and application artefacts are derived from it and can be
+regenerated with `npm run export:all`.
 - `processed/` — generated data and model artefacts:
   - `cities.json` — 560 city records with ratings, budget, monthly temperatures, fixed climate bands
     and best months.

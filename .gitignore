@@ -20,3 +20,7 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 .DS_Store
+
+# Report build intermediates (report.html and the final PDF are committed).
+reports/report/build/report_render.html
+reports/report/build/report_pass*.pdf
