@@ -450,7 +450,7 @@ def slide_compliance(prs):
          "Groupe de 4, un seul déposant",
          "Slide 22 · Moodle"],
         ["\u2713", "8", "Soutenance : PPTX, code Jupyter, application",
-         "Ce deck, 3 notebooks, application en ligne",
+         "Ce deck, 4 notebooks, application en ligne",
          "Slides 19 et 23"],
     ]
     compliance_table(s, M, 1.70, SW - 2 * M, data, row_h=0.455)
@@ -1576,8 +1576,8 @@ def slide_deliverables(prs):
         ("02", "SOUTENANCE", "23 slides", "PPTX · notes incluses",
          "Ce deck, avec le scénario de démonstration et les preuves.",
          "Remis au jury"),
-        ("03", "CODE", "3 notebooks", "Jupyter exécutés",
-         "Modèle 1, modèle 2, exploration ; tests et parité.",
+        ("03", "CODE", "4 notebooks", "3 exécutés + 1 prototype",
+         "Modèle 1, modèle 2, évaluations ; prototype d’exploration.",
          "GitHub · 30 + 9 + 49 tests"),
         ("04", "APPLICATION", "En ligne", "4 pages · API",
          "React, Express, Docker ; artefacts JSON versionnés.",
@@ -1632,7 +1632,8 @@ Durée cible : 45 s.
 Les quatre livrables sont là. Le rapport fait 29 pages, avec 10 figures et
 14 tableaux ; il est déposé sur Moodle par un seul membre, comme demandé, pour
 un groupe de quatre. Le deck que vous voyez contient les notes. Le code est
-dans trois notebooks Jupyter exécutés, plus les tests. L'application est en
+dans quatre notebooks Jupyter, dont trois exécutés avec leurs sorties, plus les
+tests. L'application est en
 ligne sur Render.
 La bande du bas donne le parcours de démonstration en trois minutes.
 """)
@@ -1718,8 +1719,7 @@ def slide_conclusion(prs):
          "Profil → top 5 · Render"),
         ("Preuves", "29 p. · 10 fig. · 14 tab.",
          "30 + 9 + 49 tests · CI verte"),
-        ("Code", "3 notebooks Jupyter",
-         "Python ↔ TypeScript · 49 cas"),
+        ("Code", "4 notebooks Jupyter", "3 exécutés · Python ↔ TypeScript"),
     ]
     x0, y0 = 4.55, 1.72
     cw, ch, gap = 3.92, 1.86, 0.16
@@ -1843,7 +1843,7 @@ def slide_thanks(prs):
 
     tf = textbox(s, 0.95, 5.82, 7.0, 0.34)
     p = para(tf, first=True)
-    run(p, "Rapport 29 pages · 10 figures · 14 tableaux · 3 notebooks",
+    run(p, "Rapport 29 pages · 10 figures · 14 tableaux · 4 notebooks (3 exécutés)",
         size=8.8, color=PALE)
 
     tf = textbox(s, 0.95, 6.30, 9.2, 0.62)
